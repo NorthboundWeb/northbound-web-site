@@ -58,6 +58,13 @@ export function SiteNav() {
     }
   }, [open])
 
+  const [originStyle, setOriginStyle] = useState<React.CSSProperties>({})
+  const openMenu = () => {
+    const r = button.current?.getBoundingClientRect()
+    if (r) setOriginStyle({ ['--mx' as string]: `${r.left + r.width / 2}px`, ['--my' as string]: `${r.top + r.height / 2}px` })
+    setOpen(true)
+  }
+
   const close = () => {
     setOpen(false)
     setQ('')
@@ -74,7 +81,7 @@ export function SiteNav() {
             className="pillbar-btn"
             aria-expanded={open}
             aria-controls="site-menu"
-            onClick={() => (open ? close() : setOpen(true))}
+            onClick={() => (open ? close() : openMenu())}
           >
             <span className={`burger${open ? ' x' : ''}`} aria-hidden="true">
               <i />
@@ -91,7 +98,7 @@ export function SiteNav() {
       </header>
 
       {open && (
-        <div id="site-menu" className="menu-full menu-living" role="dialog" aria-modal="true" aria-label="Site menu">
+        <div id="site-menu" className="menu-full menu-living from-button" style={originStyle} role="dialog" aria-modal="true" aria-label="Site menu">
           {/* A living aurora behind the menu (light and dark each have their own look). */}
           <Aurora palette={COOL_PALETTE} base="#0d1226" />
           <div className="split-grain menu-grain" aria-hidden="true" />

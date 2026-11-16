@@ -60,6 +60,11 @@ export function Storefront() {
   const [codeMsg, setCodeMsg] = useState('')
   const loaded = useRef(false)
   const requestBox = useRef<HTMLInputElement>(null)
+  const origin = useRef<DOMRect | null>(null)
+  const openFrom = useCallback((p: Product, rect?: DOMRect) => {
+    origin.current = rect ?? null
+    setOpen(p)
+  }, [])
   const closeSheet = useCallback(() => setOpen(null), [])
   const [hideTools, setHideTools] = useState(false)
   const lastY = useRef(0)
@@ -248,7 +253,7 @@ export function Storefront() {
                     {t('See all')} <span aria-hidden="true">→</span>
                   </button>
                 </div>
-                <Grid items={items} onOpen={setOpen} onAdd={add} />
+                <Grid items={items} onOpen={openFrom} onAdd={add} />
               </section>
             )
           })
@@ -257,12 +262,12 @@ export function Storefront() {
             <p className="st-count" aria-live="polite">
               {results.length === 1 ? t('1 result') : t('{n} results', { n: results.length })}
             </p>
-            <Grid items={results} onOpen={setOpen} onAdd={add} />
+            <Grid items={results} onOpen={openFrom} onAdd={add} />
           </>
         )}
       </div>
 
-      {open && <Sheet product={open} onClose={closeSheet} onAdd={add} />}
+      {open && <Sheet product={open} from={origin.current} onClose={closeSheet} onAdd={add} />}
 
       {/* ---- request bar ---------------------------------------------------- */}
       <div className="st-reqbar" id="st-request">
@@ -378,13 +383,13 @@ export function Storefront() {
   )
 }
 
-function Grid({ items, onOpen, onAdd }: { items: Product[]; onOpen: (p: Product) => void; onAdd: (p: Product) => void }) {
+function Grid({ items, onOpen, onAdd }: { items: Product[]; onOpen: (p: Product, rect?: DOMRect) => void; onAdd: (p: Product) => void }) {
   const t = useT()
   return (
     <ul className="st-grid">
       {items.map((p, i) => (
         <li key={p.id} className="st-item" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-          <button type="button" className="st-item-open" onClick={() => onOpen(p)} onPointerMove={lean} onPointerLeave={unlean}>
+          <button type="button" className="st-item-open" onClick={(e) => onOpen(p, e.currentTarget.getBoundingClientRect())} onPointerMove={lean} onPointerLeave={unlean}>
             <span className="st-art">
               <ProductArt art={p.art} />
             </span>
@@ -402,12 +407,44 @@ function Grid({ items, onOpen, onAdd }: { items: Product[]; onOpen: (p: Product)
   )
 }
 
-function Sheet({ product: p, onClose, onAdd }: { product: Product; onClose: () => void; onAdd: (p: Product, qty?: number, option?: string) => void }) {
+function Sheet({ product: p, from, onClose: finish, onAdd }: { product: Product; from: DOMRect | null; onClose: () => void; onAdd: (p: Product, qty?: number, option?: string) => void }) {
   const t = useT()
   const [option, setOption] = useState(p.options?.choices[0])
   const [qty, setQty] = useState(1)
   const [custom, setCustom] = useState(false)
   const closeBtn = useRef<HTMLButtonElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+  const closing = useRef(false)
+  const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // The tapped card grows into the page, and shrinks back into the card on close.
+  const morph = useCallback((el: HTMLElement, forward: boolean) => {
+    if (!from || still) return null
+    const to = el.getBoundingClientRect()
+    if (!to.width || !to.height) return null
+    const t = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`
+    const frames: Keyframe[] = [
+      { transform: t, borderRadius: '18px', opacity: 0.6 },
+      { transform: 'none', borderRadius: '26px', opacity: 1 },
+    ]
+    return el.animate(forward ? frames : [...frames].reverse(), { duration: forward ? 420 : 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' })
+  }, [from, still])
+
+  useEffect(() => {
+    if (sheet.current) sheet.current.style.transformOrigin = '0 0'
+    if (sheet.current) morph(sheet.current, true)
+  }, [morph])
+
+  const onClose = useCallback(() => {
+    if (closing.current) return
+    closing.current = true
+    const el = sheet.current
+    const a = el ? morph(el, false) : null
+    if (a) {
+      a.onfinish = finish
+      window.setTimeout(finish, 450)
+    } else finish()
+  }, [morph, finish])
 
   useEffect(() => {
     const root = document.documentElement
@@ -424,7 +461,7 @@ function Sheet({ product: p, onClose, onAdd }: { product: Product; onClose: () =
 
   return (
     <div className="st-sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="st-sheet" role="dialog" aria-modal="true" aria-labelledby="st-sheet-h">
+      <div ref={sheet} className={`st-sheet${from && !still ? ' morph' : ''}`} role="dialog" aria-modal="true" aria-labelledby="st-sheet-h">
         <button ref={closeBtn} type="button" className="st-x st-sheet-x" onClick={onClose} aria-label={t('Close')}>
           ×
         </button>

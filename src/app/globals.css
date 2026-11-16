@@ -1535,3 +1535,9 @@ html:has(.demo-bar), body:has(.demo-bar) { overflow-x: clip; max-width: 100%; }
 
 .sf-hint { margin: 14px 2px 0; font-size: 14px; line-height: 1.5; color: var(--muted, #667085); }
 .sf-hint a { color: inherit; text-decoration: underline; font-weight: 600; }
+
+/* Tap becomes the page: the store sheet grows from the tapped card, the menu opens from its button. */
+.st-sheet.morph { animation: none; }
+.menu-full.from-button { animation: nb-menu-grow .55s var(--ease) both; }
+@keyframes nb-menu-grow { from { clip-path: circle(0 at var(--mx, 50%) var(--my, 0)); } to { clip-path: circle(160% at var(--mx, 50%) var(--my, 0)); } }
+@media (prefers-reduced-motion: reduce) { .menu-full.from-button { animation: none; } }
