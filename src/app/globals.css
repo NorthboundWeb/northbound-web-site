@@ -1541,3 +1541,4 @@ html:has(.demo-bar), body:has(.demo-bar) { overflow-x: clip; max-width: 100%; }
 .menu-full.from-button { animation: nb-menu-grow .55s var(--ease) both; }
 @keyframes nb-menu-grow { from { clip-path: circle(0 at var(--mx, 50%) var(--my, 0)); } to { clip-path: circle(160% at var(--mx, 50%) var(--my, 0)); } }
 @media (prefers-reduced-motion: reduce) { .menu-full.from-button { animation: none; } }
+.sf-note { font-size: 14px; opacity: .85; border-left: 2px solid var(--accent, #2f6bff); padding-left: 12px; }

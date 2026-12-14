@@ -538,6 +538,7 @@ export function StartFlow() {
                     {OFFER.headline}
                   </h1>
                   <p className="sub">The model is free. It shows you how your website could look and work. The final website is not free: if you love the model, you buy the full website at the published package price. If you do not, you owe nothing and I will not contact you again. After that, new websites and systems start with a 50% deposit.</p>
+                  <p className="sub sf-note">Please note that previews usually take me a couple of hours to make, so please only request one if you are a serious buyer.</p>
                   <div className="sf-offer">
                     {OFFER.points.map((p) => (
                       <button key={p.id} type="button" className="sf-offer-card" onClick={() => goTo('build')}>
