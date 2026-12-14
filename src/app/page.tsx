@@ -32,14 +32,14 @@ const SERVICES = [
   {
     n: '02',
     href: '/services/ultimate',
-    kicker: 'Ultimate · £349',
+    kicker: 'Ultimate · £249',
     title: 'Enhanced pages, local search, a whole team booked in',
     body: 'Up to eight pages, local SEO set up properly, and bookings across several staff calendars with reminders and payments.',
   },
   {
     n: '03',
     href: '/services/custom',
-    kicker: 'Custom · from £349',
+    kicker: 'Custom · from £249',
     title: 'Work that does not fit a package',
     body: 'Web applications, integrations and specific requirements, scoped and priced in writing before anything starts.',
   },
@@ -55,7 +55,7 @@ const SERVICES = [
 const FAQS = [
   {
     q: 'What does a website cost?',
-    a: `Pro is £249 and Ultimate is £349. Those are the prices, not starting points. Custom work starts from £349 and is quoted in writing before anything begins. Your first website is built with no deposit up front: if you like it you buy it, and if you do not you owe nothing. After that, a 50% deposit starts each new website or system and the rest is due once you have approved it, before it goes live.`,
+    a: `Pro and Ultimate are both £249. Those are the prices, not starting points. Custom work starts from £249 and is quoted in writing before anything begins. Your first website is built with no deposit up front: if you like it you buy it, and if you do not you owe nothing. After that, a 50% deposit starts each new website or system and the rest is due once you have approved it, before it goes live.`,
   },
   {
     q: 'How long does it take?',

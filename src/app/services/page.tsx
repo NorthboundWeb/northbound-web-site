@@ -25,7 +25,7 @@ export default function ServicesPage() {
           <span>One price on each.</span>
         </h1>
         <p className="section-sub">
-          Pro and Ultimate are fixed prices. Custom starts from £349 and is quoted in writing. Monthly management is optional, from £
+          Pro and Ultimate are fixed prices. Custom starts from £249 and is quoted in writing. Monthly management is optional, from £
           {ADVANCED_MANAGEMENT_PRICE}.
         </p>
       </section>

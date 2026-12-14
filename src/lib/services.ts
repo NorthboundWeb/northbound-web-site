@@ -5,7 +5,7 @@
  * These are the real advertised prices, not illustrations. Only the Custom
  * build is variable ("from £349"), because its scope is agreed per project.
  * Do not reintroduce "example price" or "starting from" framing around the
- * £249 and £349 packages — they are the advertised prices.
+ * £249 packages — they are the advertised prices.
  *
  * Everything a customer is promised lives in this file. Do not add
  * deliverables here that have not been agreed as part of the offer, and do not
@@ -78,7 +78,7 @@ export const buildPackages: BuildPackage[] = [
   {
     slug: 'ultimate',
     name: 'Ultimate',
-    price: 349,
+    price: 249,
     badge: 'Most popular',
     freeAdvancedMonth: true,
     summary:
@@ -106,7 +106,7 @@ export const buildPackages: BuildPackage[] = [
   {
     slug: 'custom',
     name: 'Custom',
-    price: 349,
+    price: 249,
     variable: true,
     freeAdvancedMonth: true,
     summary:
@@ -127,7 +127,7 @@ export const buildPackages: BuildPackage[] = [
       'Revisions and timeline set in your quote',
       'Accounts, databases, payments, portals and shops are quoted separately',
     ],
-    note: '£349 is where a custom project starts, not what every custom project costs. Substantial functionality — user accounts, databases, payments, customer portals, ecommerce and the like — is not included in that starting price. Anything of that kind is scoped and quoted separately before any work begins.',
+    note: '£249 is where a custom project starts, not what every custom project costs. Substantial functionality — user accounts, databases, payments, customer portals, ecommerce and the like — is not included in that starting price. Anything of that kind is scoped and quoted separately before any work begins.',
   },
 ]
 
