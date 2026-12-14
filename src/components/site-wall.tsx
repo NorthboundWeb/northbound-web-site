@@ -56,6 +56,8 @@ const FADE = 1.1
 const DOTS_FROM = 8
 const DOTS_TO = 12.5
 
+const DOTS_ENABLED = false
+
 const SPACING = 11
 /** Phones get a coarser, cheaper dot field: about a third of the dots, drawn at 30 fps. */
 const SPACING_SMALL = 17
@@ -262,7 +264,8 @@ export function SiteWall() {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       if (!reduced && !hand.active) t += dt
-      const a = reduced ? 0 : dotPhase(t)
+      // The dot-field morph is switched off: the sites just keep drifting.
+      const a = DOTS_ENABLED && !reduced ? dotPhase(t) : 0
       // Phones draw the dots every other frame; the sites themselves stay at full rate.
       const drawNow = !(small && a > 0 && (skip = !skip))
       if (!hand.active) {
@@ -299,7 +302,7 @@ export function SiteWall() {
           cardsLayer.current.style.visibility = hide ? 'hidden' : 'visible'
         }
       }
-      if (drawNow) draw(a)
+      if (drawNow && a > 0) draw(a)
       raf = requestAnimationFrame(frame)
     }
 
@@ -366,7 +369,7 @@ export function SiteWall() {
             </div>
           ))}
         </div>
-        <canvas ref={canvas} className="wall-dots" style={{ width: PLANE_W, height: PLANE_H }} />
+        <canvas ref={canvas} className="wall-dots" style={{ width: PLANE_W, height: PLANE_H, display: 'none' }} />
       </div>
     </div>
     <p className="wall-hint">
