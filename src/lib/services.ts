@@ -14,9 +14,10 @@
 
 /** Management's starting monthly price, quoted wherever the free month is mentioned. */
 export const ADVANCED_MANAGEMENT_PRICE = 39
-/** The annual deal, stated the same way everywhere: twelve months for the price of ten. */
-export const ANNUAL_TERMS =
-  'Pay for a year up front and you get twelve months for the price of ten — the first and the last month free.'
+/** Management's yearly price, as an alternative to paying monthly. */
+export const MANAGEMENT_YEAR_PRICE = 150
+/** The yearly option, stated the same way everywhere. */
+export const ANNUAL_TERMS = `Management is £${ADVANCED_MANAGEMENT_PRICE} a month, or £${MANAGEMENT_YEAR_PRICE} for the year if you pay up front.`
 
 export type BuildPackage = {
   slug: string
@@ -152,8 +153,8 @@ export type ManagementPlan = {
 
 export const managementPlans: ManagementPlan[] = [
   {
-    slug: 'pro-management',
-    name: 'Pro Management',
+    slug: 'management',
+    name: 'Management',
     price: 39,
     summary:
       'Keeps the site online, secure and current, with hosting included while the plan is active.',
@@ -166,26 +167,8 @@ export const managementPlans: ManagementPlan[] = [
     changeTime:
       'Includes up to 2 hours of requested website updates per billing month.',
     changeTimeShort: 'Up to 2 hours of updates a month',
-    enquiryParam: 'pro-management',
-    cta: 'Choose Pro Management',
-  },
-  {
-    slug: 'ultimate-management',
-    name: 'Ultimate Management',
-    price: 59,
-    summary:
-      'Twice the update time, a regular look at how the site is performing, and your requests go up the queue.',
-    includes: [
-      'Everything in Pro Management',
-      'Analytics and performance check',
-      'Priority support — your requests go ahead of Pro Management ones in the queue',
-      'Safety and security fixes never count against your hours',
-    ],
-    changeTime:
-      'Includes up to 4 hours of requested website updates per billing month.',
-    changeTimeShort: 'Up to 4 hours of updates a month',
-    enquiryParam: 'ultimate-management',
-    cta: 'Choose Ultimate Management',
+    enquiryParam: 'management',
+    cta: 'Choose Management',
   },
   {
     slug: 'custom-management',
@@ -194,7 +177,7 @@ export const managementPlans: ManagementPlan[] = [
     summary:
       'For custom builds and web applications, where what needs looking after is agreed alongside the build.',
     includes: [
-      'Everything in Ultimate Management',
+      'Everything in Management',
       'Monitoring and maintenance scoped to what was built',
       'Quoted with your Custom build',
     ],
@@ -213,7 +196,6 @@ export const managementPlans: ManagementPlan[] = [
 export const managementTerms = [
   'Unused change time does not roll over from one billing month to the next.',
   'Additional work beyond the included allowance can be quoted separately.',
-  'Priority support means Ultimate Management requests are handled ahead of Pro Management ones. It is a place in the queue rather than a guaranteed response time.',
   'Safety and security work — patching, certificate renewals, fixing something that has broken — is done as part of the plan and never counts against your update hours.',
   'You can cancel before your next billing date, which stops future renewals. Amounts already charged for the current billing period are not partially refunded if you cancel part-way through it.',
   'If you end a plan, I will set out your options — either continuing hosting separately, where that is available, or transferring the website to another suitable hosting provider.',
