@@ -36,7 +36,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 50px; padding: 0 24px; border-radius: 2px;
   font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase;
-  text-decoration: none; cursor: pointer; border: 2px solid var(--gold);
+  text-decoration: none; --nbp-click: 1; cursor: var(--nbp, pointer); border: 2px solid var(--gold);
   transition: background-color .15s, color .15s, transform .1s;
 }
 .btn { background: var(--gold); color: var(--on); }
@@ -179,9 +179,9 @@
 .legend { padding: 0; margin-bottom: 12px; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 15px; display: flex; align-items: center; gap: 10px; }
 .stepNo { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 2px; background: var(--gold); color: var(--on); font-family: var(--mono); font-size: 13px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip, .pickCard, .dayCard, .timeCard { position: relative; cursor: pointer; }
+.chip, .pickCard, .dayCard, .timeCard { position: relative; --nbp-click: 1; cursor: var(--nbp, pointer); }
 .chip input, .pickCard input, .dayCard input, .timeCard input {
-  position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; width: 100%; height: 100%;
+  position: absolute; inset: 0; opacity: 0; margin: 0; --nbp-click: 1; cursor: var(--nbp, pointer); width: 100%; height: 100%;
 }
 .chip span, .pickCard span, .timeCard span {
   display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px;

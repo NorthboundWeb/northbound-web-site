@@ -68,7 +68,7 @@
   font: 600 16px/1 var(--display);
   letter-spacing: -0.01em;
   text-decoration: none;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -218,7 +218,7 @@
   font: 500 13px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 .mobileMenu {
   display: none;
@@ -380,7 +380,7 @@
   background: #fff;
   color: var(--ink);
   font: 600 15px/1 var(--display);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 .quickBtn:hover {
@@ -569,7 +569,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--bg);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 .card:hover {
@@ -631,10 +631,10 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--bg);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 div.row {
-  cursor: default;
+  --nbp-click: 0; cursor: var(--nbp, default);
 }
 .row:has(input:checked) {
   background: #fff;
@@ -700,14 +700,14 @@ div.row {
   background: none;
   color: var(--ink);
   font: 500 20px/1 var(--mono);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 .stepper button:hover:not(:disabled) {
   background: var(--soft);
 }
 .stepper button:disabled {
   color: #7f97a8;
-  cursor: default;
+  --nbp-click: 0; cursor: var(--nbp, default);
 }
 .stepper output {
   min-width: 32px;
@@ -886,7 +886,7 @@ div.row {
   padding: 0 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   font-size: 15px;
 }
 .radio:has(input:checked) {
@@ -1052,7 +1052,7 @@ div.row {
   background: #fff;
   color: var(--ink);
   font: 600 14px/1 var(--display);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 .skipBtn:hover {
@@ -1071,7 +1071,7 @@ div.row {
   min-height: 52px;
   margin-top: 8px;
   font-size: 14px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 .track {
   position: relative;
@@ -1193,7 +1193,7 @@ div.row {
   font: 500 13px/1 var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 .dayChips button[aria-pressed='true'] {
   background: var(--ink);
@@ -1271,7 +1271,7 @@ div.row {
   gap: 18px;
   min-height: 68px;
   padding: 12px 0;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   list-style: none;
 }
 .qa summary::-webkit-details-marker {

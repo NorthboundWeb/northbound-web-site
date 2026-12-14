@@ -70,13 +70,32 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   `/privacy` and `/terms` are plain pages; terms are generated from
   `src/lib/services.ts`.
 - "Message me" opens WhatsApp (`src/lib/contact.ts`). No phone calls anywhere.
-- Home hero: `site-wall.tsx` (the demo sites drifting on a tilted plane, with
-  a dot-field morph on a canvas) and `service-ticker.tsx`. Demo sites are in
+- Home hero: `site-wall.tsx` (the demo sites drifting on a tilted plane; the
+  dot-field morph on its canvas is switched off with `DOTS_ENABLED`) and
+  `service-ticker.tsx`. Demo sites are in
   `src/lib/showcase.ts`, drawn by `demo-site.tsx`, full pages at
   `/demos/[slug]`; all made-up businesses, always labelled.
 - `theme-toggle.tsx` (light/dark, circle reveal; every visit opens dark, a
-  switch to light lasts for that tab's session only), `dot-cursor.tsx` (mouse only), `aurora.tsx` (the
+  switch to light lasts for that tab's session only), `aurora.tsx` (the
   pointer-reactive canvas background behind the home "Message me" panel).
+- `pointer.tsx` — the mouse pointer: a plain black arrow that grows over
+  anything clickable, squeezes while the button is held and pops back on
+  release. It is the real system cursor, not an element that follows the
+  mouse: the arrow (drawn by `src/lib/pointer-art.ts`) is the `cursor` of
+  `<html>`, set at the end of `globals.css`, and the component swaps in
+  bigger and smaller copies under the mouse. Mouse only. Three rules:
+  - Clickable things say so and take the arrow:
+    `--nbp-click: 1; cursor: var(--nbp, pointer)`. Never a bare
+    `cursor: pointer`, or the system's own hand shows there. For a plain arrow,
+    `--nbp-click: 0; cursor: var(--nbp, default)`, never `cursor: default`.
+  - A box with a cursor of its own hands it down to the links inside it. So
+    the grab hand on the home wall and the Work wheel sits on a `::before`
+    layer behind the sites, not on the box. The hands are black too:
+    `cursor: var(--nbp-grab, grab)` and `var(--nbp-grabbing, grabbing)`.
+  - The animation stays local: the component puts the bigger and smaller
+    arrows on the clickable thing and a small box around it, as an inline
+    `cursor`. Animating `<html>`'s cursor or a custom property restyles every
+    element that inherits it on every frame (30ms a frame on the home page).
 
 ## Copy rules (same as the live site)
 

@@ -93,7 +93,7 @@
   font-size: 16px;
   letter-spacing: -0.01em;
   text-decoration: none;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   white-space: nowrap;
   transition: transform .18s var(--ease), background-color .18s, box-shadow .18s, border-color .18s;
 }
@@ -156,7 +156,7 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 
 /* ---------- nav ---------- */
@@ -246,7 +246,7 @@
   background: #ffffff;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 
 .burgerTxt {
@@ -853,7 +853,7 @@
   text-align: center;
   font-weight: 700;
   font-size: 14px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   color: var(--muted);
   transition: background-color .15s, color .15s, box-shadow .15s;
 }
@@ -1160,7 +1160,7 @@
   padding: 16px;
   border-radius: 14px;
   border: 2px solid var(--line);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   transition: border-color .15s, background-color .15s;
 }
 
@@ -1206,7 +1206,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
 }
 
 .check input {
@@ -1233,7 +1233,7 @@
   padding: 10px 4px;
   border-radius: 12px;
   border: 2px solid var(--line);
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   scroll-snap-align: start;
   transition: border-color .15s, background-color .15s, color .15s;
 }
@@ -1286,7 +1286,7 @@
   font-family: var(--nb-mono), monospace;
   font-weight: 700;
   font-size: 15px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   transition: border-color .15s, background-color .15s, color .15s;
 }
 
@@ -1615,7 +1615,7 @@
   color: var(--ink);
   font-weight: 700;
   font-size: 14px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   transition: background-color .15s, border-color .15s, color .15s;
 }
 
@@ -1690,7 +1690,7 @@
   gap: 16px;
   min-height: 64px;
   padding: 14px 20px;
-  cursor: pointer;
+  --nbp-click: 1; cursor: var(--nbp, pointer);
   font-weight: 700;
   font-size: 17px;
 }

@@ -5,6 +5,7 @@ import { LangProvider } from '@/components/lang-provider'
 import { LANGS, tr } from '@/lib/i18n'
 import { getLang } from '@/lib/i18n/server'
 import { Intro } from '@/components/intro'
+import { Pointer } from '@/components/pointer'
 import { SwipeBack } from '@/components/swipe-back'
 import { bootScript } from '@/lib/boot-scripts'
 import { site } from '@/lib/site'
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Intro />
         <Curtain />
         <SwipeBack />
+        <Pointer />
         <LangProvider lang={lang}>
           <a className="skip" href="#main">
             {tr(lang, 'Skip to content')}
