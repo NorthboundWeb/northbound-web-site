@@ -573,14 +573,6 @@ html:not([data-nb-intro="seen"]) body { overflow: hidden; }
 @media (max-width: 560px) { .demo-pitch > div { display: none; } }
 
 /* ===== Dot cursor ===== */
-.has-dot-cursor, .has-dot-cursor * { cursor: none; }
-.has-dot-cursor input, .has-dot-cursor textarea, .has-dot-cursor select { cursor: text; }
-.dot-cursor { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; mix-blend-mode: difference; opacity: 0; transition: opacity .2s; }
-.dot-cursor.on { opacity: 1; }
-.dot-cursor.text { opacity: 0; }
-.dot-cursor span { display: block; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease); }
-.dot-cursor.hot span { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
-.dot-cursor.down span { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
 
 /* ===== Theme switch + dark theme ===== */
 .theme-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: transparent; border: 1px solid rgba(255,255,255,.3); color: inherit; margin-inline: 2px; }
@@ -1542,3 +1534,8 @@ html:has(.demo-bar), body:has(.demo-bar) { overflow-x: clip; max-width: 100%; }
 @keyframes nb-menu-grow { from { clip-path: circle(0 at var(--mx, 50%) var(--my, 0)); } to { clip-path: circle(160% at var(--mx, 50%) var(--my, 0)); } }
 @media (prefers-reduced-motion: reduce) { .menu-full.from-button { animation: none; } }
 .sf-note { font-size: 14px; opacity: .85; border-left: 2px solid var(--accent, #2f6bff); padding-left: 12px; }
+
+/* Plain black mouse pointer (thin white edge so it still shows on dark pages). */
+@media (pointer: fine) {
+  html, body { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M4 2l15 9.2-6.4 1.6 3.8 6.6-3 1.7-3.8-6.6L5 18.6z' fill='black' stroke='white' stroke-width='1.4' stroke-linejoin='round'/></svg>") 4 2, auto; }
+}
