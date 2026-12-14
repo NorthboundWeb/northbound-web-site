@@ -16,7 +16,7 @@ export const SEARCH_INDEX: SearchItem[] = [
   {
     href: '/services/management',
     title: 'Website management',
-    kind: 'From £39/month',
+    kind: 'From £29/month',
     words: 'management hosting monthly care updates security monitoring plan first month free',
   },
   ...comparisons.map((c) => ({

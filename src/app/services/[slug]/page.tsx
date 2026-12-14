@@ -154,7 +154,7 @@ export default async function ServicePage({ params }: Props) {
           ))}
           <Link href="/services/management" className="other">
             <b>Management</b>
-            <span>from £39/month</span>
+            <span>from £29/month</span>
             <span className="arr" aria-hidden="true">
               →
             </span>

@@ -13,7 +13,7 @@
  */
 
 /** Management's starting monthly price, quoted wherever the free month is mentioned. */
-export const ADVANCED_MANAGEMENT_PRICE = 39
+export const ADVANCED_MANAGEMENT_PRICE = 29
 /** Management's yearly price, as an alternative to paying monthly. */
 export const MANAGEMENT_YEAR_PRICE = 150
 /** The yearly option, stated the same way everywhere. */
@@ -155,7 +155,7 @@ export const managementPlans: ManagementPlan[] = [
   {
     slug: 'management',
     name: 'Management',
-    price: 39,
+    price: 29,
     summary:
       'Keeps the site online, secure and current, with hosting included while the plan is active.',
     includes: [
@@ -173,7 +173,7 @@ export const managementPlans: ManagementPlan[] = [
   {
     slug: 'custom-management',
     name: 'Custom Management',
-    price: 59,
+    price: 29,
     summary:
       'For custom builds and web applications, where what needs looking after is agreed alongside the build.',
     includes: [

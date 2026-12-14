@@ -230,5 +230,5 @@ export const methods: MethodRow[] = [
   { label: 'Speed on a phone', builder: 'Often slow — heavy scripts', agency: 'Varies', northbound: 'Pre-rendered, served from the edge', best: 'northbound' },
   { label: 'You own it', builder: 'No — it lives on their platform', agency: 'Usually', northbound: 'Yes — code, domain and all', best: 'northbound' },
   { label: 'Can you move it later', builder: 'Not without rebuilding', agency: 'Usually', northbound: 'Yes — hand over the repo', best: 'northbound' },
-  { label: 'Looked after afterwards', builder: 'Up to you', agency: 'Retainer, often £300+/month', northbound: 'From £39/month, first month free', best: 'northbound' },
+  { label: 'Looked after afterwards', builder: 'Up to you', agency: 'Retainer, often £300+/month', northbound: 'From £29/month, first month free', best: 'northbound' },
 ]
