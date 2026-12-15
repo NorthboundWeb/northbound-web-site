@@ -1062,7 +1062,7 @@ html[data-theme="dark"] .ww-floor { background: radial-gradient(ellipse at cente
 /* Split panel: make everything tappable look tappable */
 .split-idea { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.12); padding-left: 12px; gap: 8px; display: inline-flex; align-items: center; box-shadow: 0 6px 16px -10px rgba(0,0,0,.6); }
 .split-idea::before { content: '+'; display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 14px; line-height: 1; transition: transform .2s var(--ease), background-color .15s; }
-.split-idea:hover::before { transform: rotate(90deg); }
+.split-idea:hover::before { transform: scale(1.2); }
 .split-idea:active { transform: scale(.97); }
 .split-idea[aria-pressed="true"]::before { content: '✓'; background: rgba(12,18,32,.12); font-size: 11px; }
 .split-go { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; text-decoration-color: var(--accent); }

@@ -4,7 +4,9 @@ import { useEffect, useRef } from 'react'
 
 /**
  * A living background: soft bands of colour drift and fold over each other
- * like an aurora, and lean towards the pointer when it is over the panel.
+ * like an aurora. It reacts to the mouse: the bands gather under the pointer,
+ * a fast move stirs them along with it, and a click sends a ripple out from
+ * where it landed.
  * Drawn on a low-resolution canvas (a quarter of the panel) and blurred by
  * CSS, so it costs very little; it pauses when off screen and freezes to a
  * single frame for people who prefer reduced motion.
@@ -48,7 +50,9 @@ export function Aurora({ className, palette = PALETTE, base = '#0a0d14' }: { cla
     let raf = 0
     let running = false
     let t = Math.random() * 1000
-    const pointer = { x: 0.5, y: 0.5, on: false, tx: 0.5, ty: 0.5 }
+    const pointer = { x: 0.5, y: 0.5, on: false, tx: 0.5, ty: 0.5, vx: 0, vy: 0 }
+    // Clicks: a ring that spreads from the spot and pushes the bands outwards.
+    const ripples: { x: number; y: number; age: number }[] = []
 
     const blobs: Blob[] = palette.map(([hue, sat], i) => ({
       x: Math.random(),
@@ -80,8 +84,15 @@ export function Aurora({ className, palette = PALETTE, base = '#0a0d14' }: { cla
 
     const frame = () => {
       t += 0.004
-      pointer.x += (pointer.tx - pointer.x) * 0.06
-      pointer.y += (pointer.ty - pointer.y) * 0.06
+      const dx = (pointer.tx - pointer.x) * 0.14
+      const dy = (pointer.ty - pointer.y) * 0.14
+      pointer.x += dx
+      pointer.y += dy
+      // How fast the pointer is going, smoothed: this is what stirs the bands.
+      pointer.vx = pointer.vx * 0.85 + dx * 0.15
+      pointer.vy = pointer.vy * 0.85 + dy * 0.15
+      for (const r of ripples) r.age += 0.022
+      while (ripples.length && ripples[0].age > 1) ripples.shift()
 
       ctx.globalCompositeOperation = 'source-over'
       ctx.fillStyle = lightMode ? '#f1f5ff' : base
@@ -93,8 +104,20 @@ export function Aurora({ className, palette = PALETTE, base = '#0a0d14' }: { cla
         b.x += b.vx + Math.sin(t + b.phase) * 0.0009
         b.y += b.vy + Math.cos(t * 0.8 + b.phase) * 0.0009
         if (pointer.on) {
-          b.x += (pointer.x - b.x) * 0.006
-          b.y += (pointer.y - b.y) * 0.006
+          // Each band keeps its own place in a loose ring round the pointer, so they gather without piling up.
+          const ox = pointer.x + Math.cos(b.phase + t * 0.6) * 0.26 - b.x
+          const oy = pointer.y + Math.sin(b.phase + t * 0.6) * 0.26 - b.y
+          const near = Math.max(0, 1 - Math.hypot(ox, oy) / 0.9)
+          b.x += ox * 0.02 + pointer.vx * near * 1.6
+          b.y += oy * 0.02 + pointer.vy * near * 1.6
+        }
+        for (const r of ripples) {
+          const ox = b.x - r.x
+          const oy = b.y - r.y
+          const d = Math.hypot(ox, oy) || 0.001
+          const push = Math.max(0, 1 - Math.abs(d - r.age * 0.9) / 0.25) * (1 - r.age) * 0.012
+          b.x += (ox / d) * push
+          b.y += (oy / d) * push
         }
         if (b.x < -0.2 || b.x > 1.2) b.vx *= -1
         if (b.y < -0.2 || b.y > 1.2) b.vy *= -1
@@ -123,12 +146,26 @@ export function Aurora({ className, palette = PALETTE, base = '#0a0d14' }: { cla
         ctx.globalCompositeOperation = lightMode ? 'source-over' : 'lighter'
         const px = pointer.x * w
         const py = pointer.y * h
-        const r = Math.max(w, h) * 0.35
+        const r = Math.max(w, h) * (0.42 + Math.min(0.2, Math.hypot(pointer.vx, pointer.vy) * 6))
         const g = ctx.createRadialGradient(px, py, 0, px, py, r)
-        g.addColorStop(0, lightMode ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.06)')
+        g.addColorStop(0, lightMode ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.16)')
         g.addColorStop(1, 'rgba(255,255,255,0)')
         ctx.fillStyle = g
         ctx.fillRect(px - r, py - r, r * 2, r * 2)
+      }
+
+      for (const rp of ripples) {
+        ctx.globalCompositeOperation = lightMode ? 'source-over' : 'lighter'
+        const cx = rp.x * w
+        const cy = rp.y * h
+        const rad = Math.max(w, h) * (0.08 + rp.age * 0.9)
+        const a = (1 - rp.age) * (lightMode ? 0.7 : 0.22)
+        const g = ctx.createRadialGradient(cx, cy, rad * 0.55, cx, cy, rad)
+        g.addColorStop(0, 'rgba(255,255,255,0)')
+        g.addColorStop(0.75, `rgba(255,255,255,${a})`)
+        g.addColorStop(1, 'rgba(255,255,255,0)')
+        ctx.fillStyle = g
+        ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2)
       }
 
       if (running && !reduced) raf = requestAnimationFrame(frame)
@@ -161,6 +198,13 @@ export function Aurora({ className, palette = PALETTE, base = '#0a0d14' }: { cla
     const onLeave = () => {
       pointer.on = false
     }
+    const onDown = (e: PointerEvent) => {
+      if (reduced) return
+      const r = host.getBoundingClientRect()
+      ripples.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, age: 0 })
+      if (ripples.length > 4) ripples.shift()
+    }
+    host.addEventListener('pointerdown', onDown, { passive: true })
     host.addEventListener('pointermove', onMove, { passive: true })
     host.addEventListener('pointerleave', onLeave)
     const onVis = () => (document.hidden ? stop() : start())
@@ -173,6 +217,7 @@ export function Aurora({ className, palette = PALETTE, base = '#0a0d14' }: { cla
       io.disconnect()
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
+      host.removeEventListener('pointerdown', onDown)
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [palette, base])
