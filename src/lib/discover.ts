@@ -223,7 +223,7 @@ export type MethodRow = {
 }
 
 export const methods: MethodRow[] = [
-  { label: 'Up-front cost', builder: 'Free – £20/month', agency: '£2,000 – £10,000+', northbound: '£249 fixed', best: 'builder' },
+  { label: 'Up-front cost', builder: 'Free – £20/month', agency: '£2,000 – £10,000+', northbound: '£249 – £349 fixed', best: 'builder' },
   { label: 'Time to live', builder: 'An afternoon', agency: '6 – 12 weeks', northbound: '7 – 15 working days', best: 'builder' },
   { label: 'Who does the work', builder: 'You do', agency: 'A team, through an account manager', northbound: 'One developer, directly', best: 'northbound' },
   { label: 'Designed for your business', builder: 'A template, adjusted', agency: 'Yes', northbound: 'Yes', best: 'agency' },

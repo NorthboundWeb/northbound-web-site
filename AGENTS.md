@@ -99,7 +99,7 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
 
 ## Copy rules (same as the live site)
 
-Prices are real: Pro £249, Ultimate £249, management £29 a month or £150 a year, and
+Prices are real: Pro £249, Ultimate £349, management £29 a month or £150 a year, and
 Custom management from £29 a month, first month free and optional. No unlimited or guaranteed promises, no invented
 social proof. The free build is for a client's **first** website only (no deposit, buy it
 only if you like it, no further contact if not); every later website or system

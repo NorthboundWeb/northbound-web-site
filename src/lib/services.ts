@@ -5,7 +5,7 @@
  * These are the real advertised prices, not illustrations. Only the Custom
  * build is variable ("from £349"), because its scope is agreed per project.
  * Do not reintroduce "example price" or "starting from" framing around the
- * £249 packages — they are the advertised prices.
+ * £249 and £349 packages — they are the advertised prices.
  *
  * Everything a customer is promised lives in this file. Do not add
  * deliverables here that have not been agreed as part of the offer, and do not
@@ -78,7 +78,7 @@ export const buildPackages: BuildPackage[] = [
   {
     slug: 'ultimate',
     name: 'Ultimate',
-    price: 249,
+    price: 349,
     badge: 'Most popular',
     freeAdvancedMonth: true,
     summary:
