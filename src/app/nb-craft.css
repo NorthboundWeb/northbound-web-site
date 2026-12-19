@@ -206,7 +206,7 @@
   white-space: nowrap;
   transition: color .25s;
 }
-.nbc-pills > :where([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current]) { color: var(--nbc-ink); }
+.nbc-pills > :where([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current]) { color: var(--nbc-pills-on-thumb, var(--nbc-ink)); }
 .nbc-pills > :where(button, a, [role="tab"], [role="radio"]):focus-visible { outline: 2px solid var(--nbc-accent); outline-offset: 1px; }
 
 /* ───────────── 5. Skeleton handoff ─────────────
