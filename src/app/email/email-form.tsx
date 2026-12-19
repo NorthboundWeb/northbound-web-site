@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useEffect, useRef } from 'react'
+import { ProgressButton } from '@/components/craft'
 import { messageHref } from '@/lib/contact'
 import { sendEmailForm, type EmailState } from './actions'
 
@@ -57,9 +58,13 @@ export function EmailForm({ subject, message }: { subject: string; message: stri
           </a>
         </p>
       )}
-      <button className="btn solid" type="submit" disabled={pending}>
-        {pending ? 'Sending…' : 'Send email'}
-      </button>
+      {/* While it sends, the button itself thins into a bar with a segment sweeping along it: there is no real figure to show, so none is made up. */}
+      <ProgressButton className="btn solid" type="submit" disabled={pending} progress={pending ? 'waiting' : null}>
+        Send email
+      </ProgressButton>
+      <p className="sr" role="status">
+        {pending ? 'Sending…' : ''}
+      </p>
       <p className="note">Goes straight to my inbox. I reply by email, no calls.</p>
     </form>
   )

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { unlockStore, type UnlockState } from '@/app/store/actions'
+import { ProgressButton } from '../craft'
 import { useT } from '../lang-provider'
 
 /** What visitors without the admin code see at /store. Plain, like the rest of the site. */
@@ -43,9 +44,12 @@ export function UnderConstruction() {
               {t('Admin code')}
             </label>
             <input id="st-code" name="code" type="password" autoComplete="off" autoFocus placeholder={t('Admin code')} />
-            <button type="submit" className="btn dark" disabled={pending}>
-              {pending ? t('Checking…') : t('Unlock')}
-            </button>
+            <ProgressButton type="submit" className="btn dark" disabled={pending} progress={pending ? 'waiting' : null} barWidth={false}>
+              {t('Unlock')}
+            </ProgressButton>
+            <span className="sr" role="status">
+              {pending ? t('Checking…') : ''}
+            </span>
             {state.status === 'error' && (
               <p className="st-uc-err" role="alert">
                 {state.message}

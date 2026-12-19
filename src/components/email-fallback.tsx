@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { emailRequest, type EmailState } from '@/app/email/actions'
+import { ProgressButton } from './craft'
 
 /** "No WhatsApp?": sends the whole start-flow request to Che's inbox from the site. */
 export function EmailFallback({ name, email, refCode, message }: { name: string; email: string; refCode: string; message: string }) {
@@ -42,10 +43,13 @@ export function EmailFallback({ name, email, refCode, message }: { name: string;
           Your email
         </label>
         <input id="sf-alt-email" type="email" autoComplete="email" inputMode="email" placeholder="Your email" value={addr} onChange={(e) => setAddr(e.target.value)} required />
-        <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'Sending…' : 'Send by email'}
-        </button>
+        <ProgressButton type="submit" className="btn" disabled={busy} progress={busy ? 'waiting' : null} barWidth={false}>
+          Send by email
+        </ProgressButton>
       </div>
+      <p className="sr" role="status">
+        {busy ? 'Sending…' : ''}
+      </p>
       {state.status === 'error' && (
         <p className="err" role="alert">
           {state.errors?.email ?? state.message}

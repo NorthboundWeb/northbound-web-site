@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { HoldButton } from '@/components/craft'
 import { PageShell } from '@/components/page-shell'
 import { fmtDate, listProjects, type Project } from '@/lib/portal/data'
 import { getSession } from '@/lib/portal/session'
@@ -178,14 +179,14 @@ export default async function AdminPage() {
                     ))}
                   </ul>
                 )}
+                {/* Held, not clicked: the form is only sent once the button has been held to the end. */}
                 <form action={deleteProject} className="pa-delete">
                   <input type="hidden" name="id" value={p.id} />
-                  <label>
-                    <input type="checkbox" name="confirm" value="yes" required /> Yes, delete this project and its updates
-                  </label>
-                  <button type="submit" className="btn small">
-                    Delete project
-                  </button>
+                  <input type="hidden" name="confirm" value="yes" />
+                  <HoldButton className="btn small danger" duration={1400} submit done="Deleting…">
+                    Hold to delete project
+                  </HoldButton>
+                  <span>This deletes the project and its updates. It cannot be undone.</span>
                 </form>
               </details>
 

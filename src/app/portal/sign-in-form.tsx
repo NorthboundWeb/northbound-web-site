@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { ProgressButton } from '@/components/craft'
 import { googleSignIn, requestLink, type LinkState } from './actions'
 
 const START: LinkState = { status: 'idle', message: '' }
@@ -101,9 +102,12 @@ export function SignInForm({ googleClientId }: { googleClientId?: string }) {
           {state.message}
         </p>
       )}
-      <button className="btn solid" type="submit" disabled={pending}>
-        {pending ? 'Sending…' : 'Email me a sign-in link'}
-      </button>
+      <ProgressButton className="btn solid" type="submit" disabled={pending} progress={pending ? 'waiting' : null}>
+        Email me a sign-in link
+      </ProgressButton>
+      <p className="sr" role="status">
+        {pending ? 'Sending…' : ''}
+      </p>
     </form>
     </div>
   )

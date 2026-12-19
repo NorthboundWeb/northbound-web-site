@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { usePillGlide } from './craft'
 
 /** One-open-at-a-time answers. Each question is a real button with aria-expanded. */
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
@@ -27,13 +28,19 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
   )
 }
 
-/** "How it works": a row of step tabs with the chosen step's detail beneath. */
+/**
+ * "How it works": a row of step tabs with the chosen step's detail beneath. One dark
+ * pill glides behind the chosen tab (tap pill glide): its front edge arrives first
+ * and the back catches up.
+ */
 export function Process({ steps }: { steps: { step: string; title: string; body: string }[] }) {
   const [at, setAt] = useState(0)
+  const tabs = usePillGlide<HTMLDivElement>()
   const s = steps[at]
   return (
     <div className="process">
-      <div className="process-tabs" role="tablist" aria-label="Project stages">
+      <div ref={tabs} className="process-tabs" role="tablist" aria-label="Project stages">
+        <span className="nbc-pills__thumb" aria-hidden="true" role="presentation" />
         {steps.map((x, i) => (
           <button
             key={x.step}

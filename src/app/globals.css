@@ -576,10 +576,8 @@ html:not([data-nb-intro="seen"]) body { overflow: hidden; }
 @media (max-width: 560px) { .demo-pitch > div { display: none; } }
 
 
-/* ===== Theme switch + dark theme ===== */
-.theme-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: transparent; border: 1px solid rgba(255,255,255,.3); color: inherit; margin-inline: 2px; }
-.theme-btn:hover { background: rgba(255,255,255,.1); }
-.nav.is-open .theme-btn { border-color: rgba(12,18,32,.2); }
+/* ===== Theme switch + dark theme =====
+   The switch itself is a kit toggle: its look is in craft-site.css (.theme-switch). */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-theme="dark"] {
   --bg: #06080d; --soft: #0d1118; --ink: #f2f5fa; --muted: #a3adbd; --faint: #8b95a6;
@@ -591,7 +589,6 @@ html[data-theme="dark"] .pillbar { background: #fff; color: #0c1220; }
 html[data-theme="dark"] .pillbar-btn { color: #0c1220; }
 html[data-theme="dark"] .pillbar-btn:hover { background: rgba(12,18,32,.06); }
 html[data-theme="dark"] .pillbar-chip { background: #eef1f6; }
-html[data-theme="dark"] .theme-btn { border-color: rgba(12,18,32,.2); }
 html[data-theme="dark"] .btn.dark, html[data-theme="dark"] .message-pill { background: #fff; border-color: #fff; color: #0c1220; }
 html[data-theme="dark"] .section-h span, html[data-theme="dark"] .hero-h span { color: #59627a; }
 html[data-theme="dark"] .nav { background: linear-gradient(var(--bg) 60%, rgba(6,8,13,0)); }
@@ -955,7 +952,6 @@ body { overscroll-behavior-y: none; }
 .nav.is-open .pillbar, html[data-theme="dark"] .nav.is-open .pillbar { background: #fff; color: #0c1220; }
 .nav.is-open .pillbar-btn, html[data-theme="dark"] .nav.is-open .pillbar-btn { color: #0c1220; }
 .nav.is-open .pillbar-chip, html[data-theme="dark"] .nav.is-open .pillbar-chip { background: #eef1f6; color: #0c1220; }
-.nav.is-open .theme-btn { color: #0c1220; }
 .nav.is-open .nav-cta, html[data-theme="dark"] .nav.is-open .nav-cta { background: #fff; border-color: #fff; color: #0c1220; }
 .menu-message, html[data-theme="dark"] .menu-message { background: #fff; color: #0c1220; }
 .menu-inner { align-items: center; }
