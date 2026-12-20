@@ -112,6 +112,12 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
     happening, because the bar itself is only something to look at.
   - With `prefers-reduced-motion` everything still works, without the travel.
     The kit sets no cursors, so the pointer rules below hold as they are.
+- **NB Library** — Che's scroll wheel of Northbound's designs and features,
+  kept on claude.ai: https://claude.ai/artifact/CyiMa81WqXGGvd9EHVwTeY. His
+  rule (20 December 2026): every feature added to this site also gets its own
+  stop on that wheel, in the same piece of work. One working demo and one
+  short line on what to do; the steps are at the top of that page's
+  `index.html`.
 - `pointer.tsx` — the mouse pointer: a plain black arrow that grows over
   anything clickable, squeezes while the button is held and pops back on
   release. It is the real system cursor, not an element that follows the
