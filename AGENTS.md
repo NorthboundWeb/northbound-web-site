@@ -85,8 +85,9 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
 - **NB Craft** — ten small, high-craft transitions kept as one kit (v1.0.0).
   Behaviour is `src/lib/craft.ts` and the look is `src/app/nb-craft.css`; both
   are copied unchanged from the Northbound Web design system on claude.ai (its
-  "Craft transitions" section has the reference copy and a demo of each), so
-  change the kit there and copy it across rather than editing it here.
+  `craft/` folder has the reference copy, each transition has a card under
+  Components, and the rules are in its `build-rules.txt`), so change the kit
+  there and copy it across rather than editing it here.
   `src/components/craft.tsx` holds the React bindings (`HoldButton`,
   `ProgressButton`, `useMagnetic`, `usePillGlide`, and `CraftAuto`, which wires
   server-rendered `data-nbc` elements from the root layout).
@@ -115,9 +116,8 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
 - **NB Library** — Che's scroll wheel of Northbound's designs and features,
   kept on claude.ai: https://claude.ai/artifact/CyiMa81WqXGGvd9EHVwTeY. His
   rule (20 December 2026): every feature added to this site also gets its own
-  stop on that wheel, in the same piece of work. One working demo and one
-  short line on what to do; the steps are at the top of that page's
-  `index.html`.
+  stop on that wheel, in the same piece of work. A stop is one working demo
+  and next to no words; the steps are at the top of that page's `index.html`.
 - `pointer.tsx` — the mouse pointer: a plain black arrow that grows over
   anything clickable, squeezes while the button is held and pops back on
   release. It is the real system cursor, not an element that follows the
