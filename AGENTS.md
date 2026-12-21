@@ -61,6 +61,66 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   server-side, never `NEXT_PUBLIC_*`: `PORTAL_SCRIPT_URL`,
   `PORTAL_SCRIPT_TOKEN` (also used to derive the session key unless
   `SESSION_SECRET` is set), `ADMIN_EMAILS` (comma-separated).
+- `/team` — the team's Sales Kit (`src/app/team/`, `src/components/team/`,
+  `src/lib/team/`). One page, five modes behind a bottom tab bar: Pitch (the
+  script, answers, sites to show), Check (the website scanner), Price (package
+  + management, what they pay, a message to send), Clients, and Chat (each
+  team member's conversation with the owner). It is kept small on purpose:
+  before adding anything, ask whether a seller needs it while standing in
+  front of a customer. Each mode has its own colour (`MODE_COLOUR` in
+  `types.ts`) and switching wipes the header from the side of the tab pressed;
+  keep that obvious, and keep it free of rotation. Not linked from the site,
+  noindex, disallowed in robots. Setup steps for Che are in `TEAM-SETUP.md`.
+  - Words and prices: `copy.ts` holds every line a seller is told to say, the
+    one-tap chat requests (`REQUESTS`) and the owner's quick replies
+    (`REPLIES`); `kit.ts` reads prices, contact details and demos from the same
+    files the public site uses. Never type a price into the kit. The copy rules
+    above apply here too: the free thing is a "model", the final website is
+    paid, estimates are never promises, contact is by message and there are no
+    `tel:` links (a client's UK mobile opens WhatsApp, an @handle Instagram).
+  - Sign-in (`auth.ts`): name + code. The owner adds a member, which makes a
+    starter code that stays readable to him until the member sets their own;
+    after that only a scrypt hash exists and nobody can read it back. He can
+    still open any member's page (`sessions.acting_as`), give a new starter
+    code, or pause access. `TEAM_CODE` (12+ characters) makes the owner's
+    account on first sign-in and always lets him back in. Eight wrong tries
+    lock an account for 15 minutes. There is exactly one owner (a unique
+    index enforces it).
+  - Data (`db.ts`, `clients.ts`, `chat.ts`): Postgres on Supabase through
+    `postgres` (postgres.js), server-side only, from `TEAM_DATABASE_URL`,
+    `POSTGRES_URL` or `DATABASE_URL`. Tables live in the `nb_team` schema
+    (`members`, `sessions`, `clients`, `messages`), which makes itself on first
+    use (raise `SCHEMA_VERSION` and append idempotent SQL to change it); RLS is
+    on with no policies and the schema is not exposed to the Supabase API.
+    Everything works out who is signed in and whose page they are on from the
+    session cookie, never from what the browser sends: a seller only ever
+    reads or writes their own clients and their own conversation.
+  - Chat (`chat.ts`, `src/app/team/chat/route.ts`, `chat-store.ts`,
+    `modes/chat.tsx`): one conversation per team member, between them and the
+    owner. It is a Route Handler, not a Server Action, on purpose: Next sends
+    Server Actions one at a time, so a website check would hold every message
+    up behind it. The handler answers same-origin requests only. The browser
+    polls it (every 4 seconds while Chat is open, slower when quiet, off
+    screen or in a background tab, backing off on errors); there are no
+    websockets and no push notifications. A request (build, ready to buy,
+    custom price, change a model, any update) points at a saved client by id,
+    so the owner always sees that client's current details and deleting the
+    client removes them from the chat. "Request a build" also moves the client
+    to "Wants a model". Every send carries a one-off label (`nonce`), so a
+    retry after a dropped connection can never post twice. The owner sends
+    plain messages only. Message text is rendered as text; only http(s)
+    addresses become links.
+  - Check: the server fetches the page (`fetch-site.ts`: public addresses
+    only, ports 80/443, redirects re-checked, 3 MB cap), runs Google PageSpeed
+    (`pagespeed.ts`, optional `PAGESPEED_API_KEY`) and scores it
+    (`analyse.ts`, a pure function: score out of 100, what we'd keep, what
+    we'd change). Sites that block robots are reported as "couldn't check",
+    never as broken. A check started from a client's card saves onto that
+    client.
+  - The root `.tk` element carries `data-noswipe` (the site's swipe-back
+    would take a seller off the kit) and `overflow-x: clip` (the mode slide
+    must never widen the page on a phone). In Chat the message box is
+    `position: sticky` above the fixed tab bar; the page itself scrolls.
 - `/store` — the store, locked while it is built (`src/lib/store/gate.ts`).
   Visitors see an under-construction screen; entering `STORE_CODE` (env var)
   or being signed in as an admin shows the real page
@@ -113,3 +173,13 @@ Supabase is not used (the old `nb_booking` schema can be dropped). Without
 show a friendly "being set up" message and point to WhatsApp.
 
 Run `npm run typecheck && npm run lint && npm run build` before committing.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
