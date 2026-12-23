@@ -106,6 +106,9 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   - A progress bar only ever shows a real figure (`/start` photos: photos done
     out of photos chosen). Where there is no real figure pass
     `progress="waiting"`, which sweeps a segment and shows no number.
+  - A skeleton is never forced (Che's rule, 23 December 2026). It is only for a
+    real wait: under a quarter of a second the content just appears, and there is
+    never a made-up delay to show one.
   - Anything that throws work away is held, not clicked. A hold button never
     acts on a plain click; a screen reader's first activation arms it and the
     second confirms.

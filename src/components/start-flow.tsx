@@ -70,6 +70,9 @@ const KIND_LABEL: Record<DayKind, string> = {
   open: '',
 }
 
+/** Placeholders are only for a real wait: a photo ready sooner than this (ms) just appears. The same figure is in craft-site.css. */
+const SLOW_PHOTO = 250
+
 /** A photo's id: the same before it is prepared (its placeholder) and after (the photo), so the tile is one element throughout. */
 const photoId = (file: File) => `${file.name}-${file.size}-${file.lastModified}`
 
@@ -322,13 +325,15 @@ export function StartFlow() {
       setLanded((prev) => prev.filter((id) => !queue.some((q) => q.id === id)))
       setPending(queue.map((q) => ({ id: q.id, name: q.file.name })))
       setPrep({ done: 0, total: queue.length })
+      const began = performance.now()
       for (let i = 0; i < queue.length; i++) {
         const { id, file } = queue[i]
         const p = await compress(file)
         setPending((prev) => prev.filter((x) => x.id !== id))
         if (p) {
           added++
-          setArrived((prev) => (prev.includes(p.id) ? prev : [...prev, p.id]))
+          const quick = performance.now() - began < SLOW_PHOTO // its placeholder was never seen, so there is nothing to hand over from
+          setArrived((prev) => (quick ? prev.filter((x) => x !== p.id) : prev.includes(p.id) ? prev : [...prev, p.id]))
           setPhotos((prev) => (prev.some((x) => x.id === p.id) ? prev : [...prev, p].slice(0, MAX_PHOTOS)))
           // The handoff normally ends itself (animationend on the tile). This is the backstop, so a
           // browser that never reports the end still shows the photo plainly.

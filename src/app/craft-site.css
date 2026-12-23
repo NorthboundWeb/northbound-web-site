@@ -93,6 +93,9 @@ html[data-theme="dark"] .btn.nbc-hold.danger { --nbc-hold-ink: #ff8f85; }
 .sf-photos li.nbc-skel { display: block; --nbc-skel-base: var(--line); }
 .sf-photos .nbc-skel__ghost, .sf-photos .nbc-skel__real, .sf-photos .nbc-skel__bone { position: absolute; inset: 0; }
 .sf-photos .nbc-skel__bone { border-radius: 0; }
+/* never forced: it only shows once a photo has taken a quarter of a second (SLOW_PHOTO in start-flow.tsx) */
+.sf-photos .nbc-skel:not(.is-ready) .nbc-skel__ghost { animation: sf-wait 0s .25s both; }
+@keyframes sf-wait { from { visibility: hidden; } to { visibility: visible; } }
 
 /* ── 6. Button to progress: the site's buttons, worn by the shape that morphs ── */
 .btn.nbc-prog {
