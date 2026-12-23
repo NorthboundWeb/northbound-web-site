@@ -1,8 +1,11 @@
 # Northbound Web — live site
 
-This repo (`NorthboundWeb/Northbound-Trial`, Vercel project `northbound-trial`)
-is the **live site** at northboundweb.co.uk. `NorthboundWeb/northbound-web-site`
-is now the draft/sandbox copy. The old motorway design is on that repo's
+This repo (`NorthboundWeb/northbound-web-site`) is the **live site**: every push
+to `main` deploys to northboundweb.co.uk through the Vercel project
+`northbound-web-site` (checked in Vercel on 19 December 2026; the trial design
+was merged in here, so this is no longer the sandbox). Work on a branch, look
+at its Vercel preview, then merge. The Vercel project `northbound-draft-sandbox`
+builds the same repo. The old motorway design is on the
 `backup-before-trial-switch` branch. Next.js 16 App Router, Tailwind CSS v4,
 TypeScript, deployed on Vercel. Old routes (/contact, /discover, /projects,
 /approach) redirect in `next.config.ts` and must keep doing so.
@@ -135,9 +138,49 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   `service-ticker.tsx`. Demo sites are in
   `src/lib/showcase.ts`, drawn by `demo-site.tsx`, full pages at
   `/demos/[slug]`; all made-up businesses, always labelled.
-- `theme-toggle.tsx` (light/dark, circle reveal; every visit opens dark, a
-  switch to light lasts for that tab's session only), `aurora.tsx` (the
-  pointer-reactive canvas background behind the home "Message me" panel).
+- `theme-toggle.tsx` (a real switch in the header pill, on for dark; the new
+  theme spreads from it in a circle; every visit opens dark, a switch to light
+  lasts for that tab's session only), `aurora.tsx` (the pointer-reactive canvas
+  background behind the home "Message me" panel).
+- **NB Craft** — ten small, high-craft transitions kept as one kit (v1.0.0).
+  Behaviour is `src/lib/craft.ts` and the look is `src/app/nb-craft.css`; both
+  are copied unchanged from the Northbound Web design system on claude.ai (its
+  `craft/` folder has the reference copy, each transition has a card under
+  Components, and the rules are in its `build-rules.txt`), so change the kit
+  there and copy it across rather than editing it here.
+  `src/components/craft.tsx` holds the React bindings (`HoldButton`,
+  `ProgressButton`, `useMagnetic`, `usePillGlide`, and `CraftAuto`, which wires
+  server-rendered `data-nbc` elements from the root layout).
+  `src/app/craft-site.css` is everything site-specific: the kit's colours taken
+  from the site's tokens, and the size and look of each use. The three
+  stylesheets load in that order in `layout.tsx`; keep it.
+  - In use: toggle squash (the theme switch); hold to confirm ("Hold to start
+    again" on `/start`, "Hold to delete project" in the admin); magnetic button
+    (header "Start a project", floating "Message me"; mouse only); tap pill
+    glide (home "How it works" tabs, the `/start` step rail); skeleton handoff
+    (`/start` photo tiles); button to progress (`/start` photos, Email me,
+    client sign-in, the email fallback, the store code); origin-aware menu (the
+    language list).
+  - In the kit but not on the site, because nothing here calls for them:
+    search expand, velocity tilt, liquid heart.
+  - A progress bar only ever shows a real figure (`/start` photos: photos done
+    out of photos chosen). Where there is no real figure pass
+    `progress="waiting"`, which sweeps a segment and shows no number.
+  - A skeleton is never forced (Che's rule, 23 December 2026). It is only for a
+    real wait: under a quarter of a second the content just appears, and there is
+    never a made-up delay to show one.
+  - Anything that throws work away is held, not clicked. A hold button never
+    acts on a plain click; a screen reader's first activation arms it and the
+    second confirms.
+  - Each use keeps a line for screen readers (`role="status"`) saying what is
+    happening, because the bar itself is only something to look at.
+  - With `prefers-reduced-motion` everything still works, without the travel.
+    The kit sets no cursors, so the pointer rules below hold as they are.
+- **NB Library** — Che's scroll wheel of Northbound's designs and features,
+  kept on claude.ai: https://claude.ai/artifact/CyiMa81WqXGGvd9EHVwTeY. His
+  rule (20 December 2026): every feature added to this site also gets its own
+  stop on that wheel, in the same piece of work. A stop is one working demo
+  and next to no words; the steps are at the top of that page's `index.html`.
 - `pointer.tsx` — the mouse pointer: a plain black arrow that grows over
   anything clickable, squeezes while the button is held and pops back on
   release. It is the real system cursor, not an element that follows the

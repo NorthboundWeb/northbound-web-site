@@ -7,6 +7,7 @@ import { messageHref, messageLabel } from '@/lib/contact'
 import { PAGES } from '@/lib/nav'
 import { search } from '@/lib/search'
 import { Aurora, COOL_PALETTE } from './aurora'
+import { useMagnetic } from './craft'
 import { LangSwitch } from './lang-switch'
 import { useT } from './lang-provider'
 import { LogoLink } from './logo-link'
@@ -14,7 +15,8 @@ import { ThemeToggle } from './theme-toggle'
 
 /**
  * The marketing pages' header: the mark on the left, a dark pill in the middle
- * holding the menu and the light/dark switch, and "Start a project" on the right.
+ * holding the menu and the light/dark switch, and "Start a project" on the right
+ * (a magnetic button: with a mouse it leans towards the pointer).
  *
  * Menu opens a full-screen panel: the header turns white on dark, a search box
  * sits above the pages in large type, with the message pill and the email
@@ -27,6 +29,7 @@ export function SiteNav() {
   const pathname = usePathname()
   const button = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const cta = useMagnetic<HTMLAnchorElement>()
   const [lastPath, setLastPath] = useState(pathname)
 
   // Close the menu when the page changes (adjusting state during render, not in an effect).
@@ -92,8 +95,8 @@ export function SiteNav() {
           <ThemeToggle />
           <LangSwitch />
         </div>
-        <Link className="btn dark nav-cta" href="/start">
-          {t('Start a project')}
+        <Link ref={cta} className="btn dark nav-cta nbc-magnetic" href="/start">
+          <span className="nbc-magnetic__label">{t('Start a project')}</span>
         </Link>
       </header>
 

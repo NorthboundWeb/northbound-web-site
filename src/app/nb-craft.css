@@ -1,0 +1,622 @@
+/*
+  NB Craft v1.0.0 — ten high-craft transitions for Northbound Web builds.
+
+  1 Toggle squash      .nbc-toggle     the knob stretches as it slides, then lands round
+  2 Hold to confirm    .nbc-hold       fills while held, drains back if let go early
+  3 Magnetic button    .nbc-magnetic   leans towards the mouse, the label leans further
+  4 Tap pill glide     .nbc-pills      the front edge moves first, the back catches up
+  5 Skeleton handoff   .nbc-skel       the shimmer itself reveals the content, no hard swap
+  6 Button to progress .nbc-prog       the button becomes the bar, then turns back
+  7 Origin-aware menu  .nbc-menu       grows from the button that was clicked
+  8 Search expand      .nbc-search     the icon unrolls into the field and slides aside
+  9 Velocity tilt      .nbc-range      the value bubble swings with how fast it is dragged
+ 10 Liquid heart       .nbc-heart      fills like a glass, sloshes, then settles
+
+  Colours come from the --nbc-* properties below. Set them once on :root (or on any
+  wrapper) from the site's own palette; nothing here hard-codes a brand colour.
+  Behaviour is in nb-craft.js (NBCraft.init() wires every [data-nbc] element).
+  With prefers-reduced-motion everything still works, without the travel.
+*/
+
+:where(:root) {
+  --nbc-ink: #0c1220;        /* text, dark fills */
+  --nbc-on-ink: #ffffff;     /* text on --nbc-ink */
+  --nbc-surface: #ffffff;    /* cards, menus, the sliding pill */
+  --nbc-soft: #eceef2;       /* tracks, skeleton bones, quiet fills */
+  --nbc-line: #d6dbe4;       /* hairlines */
+  --nbc-muted: #687286;      /* secondary text */
+  --nbc-accent: #2f7bff;     /* the one accent: toggle on, focus ring */
+  --nbc-on-accent: #ffffff;
+  --nbc-danger: #e5484d;     /* hold to delete */
+  --nbc-on-danger: #ffffff;
+  --nbc-ease: cubic-bezier(.2, .8, .2, 1);
+  --nbc-lead: cubic-bezier(.3, .7, .2, 1);       /* the edge that moves first */
+  --nbc-trail: cubic-bezier(.34, 1.45, .5, 1);   /* the edge that catches up, a touch past and back */
+  --nbc-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --nbc-spring-soft: cubic-bezier(.3, 1.3, .45, 1);
+}
+
+:where(.nbc-toggle, .nbc-hold, .nbc-prog, .nbc-heart, .nbc-search__btn, .nbc-pills > *, .nbc-menu > *) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:where(.nbc-toggle, .nbc-hold, .nbc-prog, .nbc-heart):focus-visible {
+  outline: 2px solid var(--nbc-accent);
+  outline-offset: 3px;
+}
+
+/* ───────────── 1. Toggle squash ─────────────
+   The knob is pinned by its left and right edges, not moved as a block. Turning on, the right
+   edge goes first and the left edge follows late, so the knob stretches into a pill on the way
+   and lands round. Turning off is the mirror. */
+.nbc-toggle {
+  --nbc-tw: 52px;
+  --nbc-th: 32px;
+  --nbc-tp: 3px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--nbc-tw);
+  block-size: var(--nbc-th);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nbc-toggle-off, var(--nbc-soft));
+  transition: background-color .3s ease;
+}
+.nbc-toggle[aria-checked="true"] { background: var(--nbc-toggle-on, var(--nbc-accent)); }
+.nbc-toggle__knob {
+  position: absolute;
+  top: var(--nbc-tp);
+  bottom: var(--nbc-tp);
+  left: var(--nbc-tp);
+  right: calc(100% - var(--nbc-th) + var(--nbc-tp));
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--nbc-toggle-knob, #fff);
+  color: var(--nbc-toggle-ink, #0c1220);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .06);
+  pointer-events: none;
+  /* going off: left edge leads, right edge trails */
+  transition: left .22s var(--nbc-lead), right .38s var(--nbc-trail) .06s;
+}
+.nbc-toggle[aria-checked="true"] .nbc-toggle__knob {
+  left: calc(100% - var(--nbc-th) + var(--nbc-tp));
+  right: var(--nbc-tp);
+  /* going on: right edge leads, left edge trails */
+  transition: right .22s var(--nbc-lead), left .38s var(--nbc-trail) .06s;
+}
+/* pressed: the knob swells towards where it is about to go */
+.nbc-toggle:active .nbc-toggle__knob {
+  right: calc(100% - var(--nbc-th) + var(--nbc-tp) - 5px);
+  transition: left .14s ease, right .14s ease;
+}
+.nbc-toggle[aria-checked="true"]:active .nbc-toggle__knob {
+  left: calc(100% - var(--nbc-th) + var(--nbc-tp) - 5px);
+  right: var(--nbc-tp);
+  transition: left .14s ease, right .14s ease;
+}
+.nbc-toggle:disabled { opacity: .5; }
+
+/* ───────────── 2. Hold to confirm ─────────────
+   --nbc-p runs 0 to 1 while the button is held (nb-craft.js). Let go early and it drains back. */
+.nbc-hold {
+  --nbc-p: 0;
+  position: relative;
+  box-sizing: border-box;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--nbc-hold-radius, 12px);
+  background: var(--nbc-hold-bg, var(--nbc-soft));
+  color: var(--nbc-hold-ink, var(--nbc-danger));
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  transition: transform .2s var(--nbc-ease), background-color .25s, color .25s;
+}
+.nbc-hold__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(229, 72, 77, .2);
+  background: var(--nbc-hold-tint, color-mix(in srgb, var(--nbc-danger) 24%, transparent));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--nbc-p));
+  /* fades out under the solid colour as it arrives, so there is no flash between the two */
+  transition: opacity .25s;
+}
+.nbc-hold__label { color: inherit; transition: opacity .2s, filter .2s; }
+.nbc-hold.is-holding { transform: scale(.97); }
+.nbc-hold.is-done {
+  background: var(--nbc-danger);
+  color: var(--nbc-on-danger);
+  animation: nbc-pop .5s var(--nbc-spring-soft);
+}
+.nbc-hold.is-done .nbc-hold__fill { opacity: 0; }
+.nbc-hold:disabled, .nbc-hold[aria-disabled="true"] { opacity: .5; }
+@keyframes nbc-pop {
+  0% { transform: scale(.97); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* ───────────── 3. Magnetic button ─────────────
+   nb-craft.js sets the offsets on a mouse only. `translate` is its own property, so it stacks
+   with whatever `transform` the button already has (centring, press scale). */
+.nbc-magnetic { translate: var(--nbc-mx, 0px) var(--nbc-my, 0px); }
+.nbc-magnetic__label {
+  display: inline-block;
+  translate: var(--nbc-lx, 0px) var(--nbc-ly, 0px);
+  pointer-events: none;
+}
+
+/* ───────────── 4. Tap pill glide ─────────────
+   One thumb slides behind the options. nb-craft.js moves its two edges on different clocks:
+   the edge facing the tap arrives first, the other catches up. */
+.nbc-pills {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--nbc-pills-bg, var(--nbc-soft));
+}
+.nbc-pills__thumb {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--nbc-pills-radius, 999px);
+  background: var(--nbc-pills-thumb, var(--nbc-surface));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 3px 10px rgba(0, 0, 0, .08);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.has-thumb > .nbc-pills__thumb { opacity: 1; }
+.nbc-pills > :where(button, a, [role="tab"], [role="radio"]) {
+  position: relative;
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--nbc-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .25s;
+}
+.nbc-pills > :where([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current]) { color: var(--nbc-pills-on-thumb, var(--nbc-ink)); }
+.nbc-pills > :where(button, a, [role="tab"], [role="radio"]):focus-visible { outline: 2px solid var(--nbc-accent); outline-offset: 1px; }
+
+/* ───────────── 5. Skeleton handoff ─────────────
+   Ghost and real content share one grid cell, so the box never changes size. While loading a
+   light band sweeps the bones. When .is-ready lands, one last sweep wipes the real content in
+   behind its leading edge and the ghost out ahead of it: the shimmer does the reveal. */
+.nbc-skel {
+  --nbc-skel-ms: .8s;
+  position: relative;
+  display: grid;
+}
+.nbc-skel > :where(.nbc-skel__ghost, .nbc-skel__real) { grid-area: 1 / 1; min-width: 0; }
+.nbc-skel__ghost { pointer-events: none; }
+.nbc-skel__real { visibility: hidden; }
+.nbc-skel__bone {
+  display: block;
+  border-radius: 8px;
+  background-color: var(--nbc-skel-base, var(--nbc-soft));
+  background-image: linear-gradient(105deg, transparent 40%, var(--nbc-skel-glow, rgba(255, 255, 255, .7)) 50%, transparent 60%);
+  background-repeat: no-repeat;
+  background-size: 250% 100%;
+  animation: nbc-shimmer 1.5s linear infinite;
+}
+/* once nb-craft.js has measured the bones, every bone draws the same band in the card's own
+   space, so it reads as one light crossing the whole card rather than one per bone */
+.nbc-skel.is-aligned .nbc-skel__bone {
+  background-size: calc(var(--nbc-bw) * 2.5) 100%;
+  animation-name: nbc-shimmer-shared;
+}
+@keyframes nbc-shimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes nbc-shimmer-shared {
+  from { background-position: calc(var(--nbc-bx) - var(--nbc-bw) * 1.5) 0; }
+  to { background-position: var(--nbc-bx) 0; }
+}
+.nbc-skel.is-ready .nbc-skel__real {
+  visibility: visible;
+  -webkit-mask: linear-gradient(105deg, #000 0 40%, transparent 60% 100%) 100% 0 / 250% 100% no-repeat;
+  mask: linear-gradient(105deg, #000 0 40%, transparent 60% 100%) 100% 0 / 250% 100% no-repeat;
+  animation: nbc-wipe var(--nbc-skel-ms) cubic-bezier(.45, 0, .25, 1) both;
+}
+.nbc-skel.is-ready .nbc-skel__ghost {
+  -webkit-mask: linear-gradient(105deg, transparent 0 40%, #000 60% 100%) 100% 0 / 250% 100% no-repeat;
+  mask: linear-gradient(105deg, transparent 0 40%, #000 60% 100%) 100% 0 / 250% 100% no-repeat;
+  animation: nbc-wipe var(--nbc-skel-ms) cubic-bezier(.45, 0, .25, 1) both;
+}
+.nbc-skel.is-ready .nbc-skel__bone { animation-play-state: paused; }
+/* the band that rides the wipe's edge */
+.nbc-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 43%, var(--nbc-skel-glow, rgba(255, 255, 255, .7)) 50%, transparent 57%) 100% 0 / 250% 100% no-repeat;
+}
+.nbc-skel.is-ready::after { animation: nbc-wipe-band var(--nbc-skel-ms) cubic-bezier(.45, 0, .25, 1) both; }
+@keyframes nbc-wipe { to { -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+@keyframes nbc-wipe-band {
+  0% { opacity: 1; background-position: 100% 0; }
+  85% { opacity: 1; }
+  100% { opacity: 0; background-position: 0% 0; }
+}
+/* after the handoff: no mask left on the content, ghost gone */
+.nbc-skel.is-settled .nbc-skel__real { -webkit-mask: none; mask: none; animation: none; }
+.nbc-skel.is-settled .nbc-skel__ghost { display: none; }
+.nbc-skel.is-settled::after { display: none; }
+
+/* ───────────── 6. Button to progress ─────────────
+   The shape behind the label is the thing that morphs: pill, to a thin track, and back. The
+   button's own box only changes width, so nothing around it jumps. --nbc-p is 0 to 1. */
+.nbc-prog {
+  --nbc-p: 0;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--nbc-prog-ink, var(--nbc-on-ink));
+  font: inherit;
+  font-weight: 600;
+  transition: width .5s var(--nbc-ease);
+}
+.nbc-prog__shape {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--nbc-prog-bg, var(--nbc-ink));
+  transition: inset .5s var(--nbc-ease), background-color .35s;
+}
+.nbc-prog__shape i {
+  position: absolute;
+  inset: 0;
+  background: var(--nbc-prog-fill, var(--nbc-ink));
+  -webkit-clip-path: inset(0 calc((1 - var(--nbc-p)) * 100%) 0 0 round 999px);
+  clip-path: inset(0 calc((1 - var(--nbc-p)) * 100%) 0 0 round 999px);
+  opacity: 0;
+  transition: clip-path .3s linear, -webkit-clip-path .3s linear, opacity .2s;
+}
+.nbc-prog__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: opacity .22s, filter .22s, transform .3s var(--nbc-ease);
+}
+.nbc-prog__pct {
+  position: absolute;
+  right: 0;
+  top: calc(50% + 9px);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--nbc-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .1s;
+}
+.nbc-prog.is-busy { pointer-events: none; }
+.nbc-prog.is-busy .nbc-prog__shape { inset: calc(50% - 3px) 0; background: var(--nbc-prog-track, var(--nbc-soft)); }
+.nbc-prog.is-busy .nbc-prog__shape i { opacity: 1; }
+.nbc-prog.is-busy .nbc-prog__label { opacity: 0; filter: blur(4px); transform: scale(.94); }
+.nbc-prog.is-busy.has-pct .nbc-prog__pct { opacity: 1; transition: opacity .25s .3s; }
+/* no real figure to show: a segment sweeps the track. It says "working", not "this far". */
+.nbc-prog.is-waiting .nbc-prog__shape i {
+  -webkit-clip-path: none;
+  clip-path: none;
+  inset: 0 auto 0 0;
+  inline-size: 36%;
+  border-radius: 999px;
+  animation: nbc-prog-sweep 1.15s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+@keyframes nbc-prog-sweep { from { transform: translateX(-20%); } to { transform: translateX(198%); } }
+.nbc-prog.is-failed { --nbc-prog-bg: var(--nbc-danger); --nbc-prog-ink: var(--nbc-on-danger); }
+.nbc-prog:disabled { opacity: .55; }
+
+/* ───────────── 7. Origin-aware menu ─────────────
+   nb-craft.js places the menu by its button and sets --nbc-ox / --nbc-oy to the button's centre,
+   so the menu grows out of the thing that was clicked and shrinks back into it. */
+.nbc-menu {
+  position: absolute;
+  z-index: 50;
+  box-sizing: border-box;
+  min-width: 180px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--nbc-menu-bg, var(--nbc-surface));
+  color: var(--nbc-ink);
+  box-shadow: 0 0 0 1px rgba(12, 18, 32, .08), 0 18px 44px -14px rgba(12, 18, 32, .38);
+  transform-origin: var(--nbc-ox, 100%) var(--nbc-oy, 0%);
+}
+.nbc-menu[hidden] { display: none; }
+.is-opening:where(.nbc-menu, .nbc-origin) { animation: nbc-menu-in .3s var(--nbc-spring-soft) both; }
+.is-closing:where(.nbc-menu, .nbc-origin) { animation: nbc-menu-out .16s ease-in both; pointer-events: none; }
+.nbc-origin { transform-origin: var(--nbc-ox, 100%) var(--nbc-oy, 0%); }
+@keyframes nbc-menu-in { from { opacity: 0; transform: scale(.5); } }
+@keyframes nbc-menu-out { to { opacity: 0; transform: scale(.82); } }
+.nbc-menu > :where(button, a, [role="menuitem"]) {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nbc-menu > :where(button, a, [role="menuitem"]):is(:hover, :focus-visible) { background: var(--nbc-soft); outline: none; }
+.nbc-menu > .is-danger { color: var(--nbc-danger); }
+
+/* ───────────── 8. Search expand ─────────────
+   Closed it is a round icon button. Open, the same shape widens into the field: the icon keeps
+   its seat at the left edge, so as the pill grows the icon slides aside and the field unrolls
+   after it. */
+.nbc-search {
+  --nbc-sh: 40px;
+  --nbc-sw: 260px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  block-size: var(--nbc-sh);
+  inline-size: var(--nbc-sh);
+  max-inline-size: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--nbc-search-bg, var(--nbc-soft));
+  color: var(--nbc-ink);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: inline-size .5s var(--nbc-spring-soft), box-shadow .25s;
+}
+.nbc-search.is-open { inline-size: var(--nbc-sw); box-shadow: inset 0 0 0 1px var(--nbc-line); }
+.nbc-search.is-open:focus-within { box-shadow: inset 0 0 0 1.5px var(--nbc-search-ring, var(--nbc-ink)); }
+.nbc-search__btn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inline-size: var(--nbc-sh);
+  block-size: var(--nbc-sh);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+}
+.nbc-search__btn svg { display: block; }
+/* the pill clips its insides, so the button's focus ring is drawn on the pill itself */
+.nbc-search__btn:focus-visible { outline: none; }
+.nbc-search:has(.nbc-search__btn:focus-visible) { outline: 2px solid var(--nbc-accent); outline-offset: 2px; }
+.nbc-search__input:where(input) {
+  position: absolute;
+  top: 0;
+  left: calc(var(--nbc-sh) - 4px);
+  box-sizing: border-box;
+  inline-size: calc(var(--nbc-sw) - var(--nbc-sh) - 8px);
+  max-inline-size: calc(100% - var(--nbc-sh) + 4px);
+  block-size: var(--nbc-sh);
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  opacity: 0;
+  transform: translateX(-10px);
+  /* closing: the words go first and fast, so nothing drags under the icon */
+  transition: opacity .1s, transform .25s var(--nbc-ease);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.nbc-search__input:where(input):focus { outline: none; box-shadow: none; }
+.nbc-search__input::placeholder { color: var(--nbc-muted); }
+.nbc-search__input::-webkit-search-cancel-button { display: none; }
+.nbc-search.is-open .nbc-search__input { opacity: 1; transform: none; transition: opacity .22s .12s, transform .45s var(--nbc-ease) .1s; }
+.nbc-search:has(.nbc-search__kbd) .nbc-search__input { inline-size: calc(var(--nbc-sw) - var(--nbc-sh) - 48px); }
+.nbc-search__kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 3px 5px;
+  border: 1px solid var(--nbc-line);
+  border-radius: 5px;
+  font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--nbc-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .08s;
+}
+.nbc-search.is-open .nbc-search__kbd { opacity: 1; transition: opacity .25s .24s; }
+
+/* ───────────── 9. Velocity tilt ─────────────
+   A real <input type="range"> underneath, so keys, touch and screen readers all just work.
+   nb-craft.js sets --nbc-v (0 to 1) and --nbc-tilt: the bubble hangs from the thumb and swings
+   back as it is dragged, further the faster the drag, then settles. data-nbc-tilt="0" turns the
+   swing off and the bubble simply follows. */
+.nbc-range {
+  --nbc-v: 0;
+  --nbc-tilt: 0deg;
+  --nbc-thumb: 22px;
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  padding-top: 46px;
+}
+.nbc-range input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--nbc-thumb);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: pan-y;
+}
+.nbc-range input[type="range"]:focus { outline: none; }
+.nbc-range input[type="range"]::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right,
+    var(--nbc-range-fill, var(--nbc-ink)) calc(var(--nbc-thumb) / 2 + var(--nbc-v) * (100% - var(--nbc-thumb))),
+    var(--nbc-range-track, var(--nbc-soft)) 0);
+}
+.nbc-range input[type="range"]::-moz-range-track { block-size: 4px; border-radius: 4px; background: var(--nbc-range-track, var(--nbc-soft)); }
+.nbc-range input[type="range"]::-moz-range-progress { block-size: 4px; border-radius: 4px; background: var(--nbc-range-fill, var(--nbc-ink)); }
+.nbc-range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: var(--nbc-thumb);
+  block-size: var(--nbc-thumb);
+  margin-top: calc((4px - var(--nbc-thumb)) / 2);
+  border-radius: 50%;
+  background: var(--nbc-range-thumb, #fff);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .32), 0 0 0 .5px rgba(0, 0, 0, .1);
+}
+.nbc-range input[type="range"]::-moz-range-thumb {
+  inline-size: var(--nbc-thumb);
+  block-size: var(--nbc-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--nbc-range-thumb, #fff);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .32), 0 0 0 .5px rgba(0, 0, 0, .1);
+}
+.nbc-range input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--nbc-accent); outline-offset: 2px; }
+.nbc-range input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--nbc-accent); outline-offset: 2px; }
+.nbc-range__bubble {
+  position: absolute;
+  top: 2px;
+  left: calc(var(--nbc-thumb) / 2 + var(--nbc-v) * (100% - var(--nbc-thumb)));
+  box-sizing: border-box;
+  min-inline-size: 36px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--nbc-range-bubble, var(--nbc-ink));
+  color: var(--nbc-range-on-bubble, var(--nbc-on-ink));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  translate: -50% 0;
+  rotate: var(--nbc-tilt);
+  /* the pivot is the thumb, below the bubble */
+  transform-origin: 50% calc(100% + 16px);
+}
+.nbc-range__bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  inline-size: 9px;
+  block-size: 9px;
+  margin: -5px 0 0 -4.5px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+/* ───────────── 10. Liquid heart ─────────────
+   nb-craft.js draws the heart and animates the liquid: it rises with a tilting, rippling
+   surface, sloshes as it fills, then the heart gives one small pop and settles. */
+.nbc-heart {
+  --nbc-heart: #f0364f;
+  --nbc-heart-edge: #cf1f3b;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--nbc-ink);
+}
+.nbc-heart svg { display: block; inline-size: 64%; block-size: auto; overflow: visible; }
+.nbc-heart__liquid { fill: var(--nbc-heart); }
+.nbc-heart__outline { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; transition: stroke .3s; }
+.nbc-heart.is-full .nbc-heart__outline { stroke: var(--nbc-heart-edge); }
+.nbc-heart__gloss { fill: #fff; opacity: 0; transition: opacity .2s; }
+.nbc-heart.is-full .nbc-heart__gloss { opacity: .3; transition: opacity .4s .05s; }
+.nbc-heart.is-pop svg { animation: nbc-heart-pop .55s var(--nbc-spring-soft); }
+@keyframes nbc-heart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+/* ───────────── calm mode ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .nbc-toggle, .nbc-toggle__knob, .nbc-hold, .nbc-prog, .nbc-prog__shape, .nbc-prog__label, .nbc-search, .nbc-search__input,
+  .nbc-pills__thumb, .nbc-heart__outline, .nbc-heart__gloss { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .nbc-hold.is-done, .nbc-heart.is-pop svg, .is-opening:where(.nbc-menu, .nbc-origin), .is-closing:where(.nbc-menu, .nbc-origin) { animation: none; }
+  .nbc-skel__bone { animation: none; background-image: none; }
+  .nbc-skel.is-ready .nbc-skel__real, .nbc-skel.is-ready .nbc-skel__ghost { -webkit-mask: none; mask: none; animation: nbc-fade .25s ease both; }
+  .nbc-skel.is-ready .nbc-skel__ghost { animation-direction: reverse; }
+  .nbc-skel.is-ready::after { animation: none; }
+  .nbc-prog.is-waiting .nbc-prog__shape i { animation: nbc-fade 1s ease infinite alternate; inline-size: 100%; }
+  .nbc-range__bubble { rotate: 0deg; }
+  .nbc-magnetic, .nbc-magnetic__label { translate: none; }
+}
+@keyframes nbc-fade { from { opacity: 0; } }

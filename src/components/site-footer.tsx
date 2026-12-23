@@ -55,13 +55,17 @@ export async function SiteFooter() {
   )
 }
 
-/** The floating "Message me" pill at the bottom of the marketing pages. */
+/**
+ * The floating "Message me" pill at the bottom of the marketing pages. With a mouse
+ * it leans towards the pointer and its round icon leans further (magnetic button;
+ * `data-nbc` is picked up by CraftAuto in the root layout).
+ */
 export async function MessagePill() {
   const { t } = await getT()
   return (
-    <a className="message-pill" href={messageHref()} target="_blank" rel="noopener noreferrer" aria-label={t(messageLabel)}>
+    <a className="message-pill nbc-magnetic" data-nbc="magnetic" href={messageHref()} target="_blank" rel="noopener noreferrer" aria-label={t(messageLabel)}>
       {t('Message me')}
-      <span aria-hidden="true">
+      <span className="nbc-magnetic__label" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z" />
         </svg>

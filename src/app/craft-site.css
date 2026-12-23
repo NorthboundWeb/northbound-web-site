@@ -1,0 +1,131 @@
+/*
+  NB Craft on this site.
+
+  nb-craft.css is the kit exactly as it ships (ten transitions; the Northbound Web design system
+  holds the master copy). Do not edit it here: change the kit and copy it in. This file is
+  everything site-specific: the kit's colours taken from the site's own tokens, then the size and
+  look of each transition where the site uses it. It is imported after nb-craft.css, so a rule
+  here wins over the kit's at equal weight.
+
+  In use: toggle squash (theme switch), hold to confirm (Start again, Delete project), magnetic
+  button (header Start a project, floating Message me), tap pill glide (How it works tabs, the
+  /start step rail), skeleton handoff (/start photos), button to progress (/start photos, the
+  email and sign-in forms, the store code), origin-aware menu (language list).
+  Not in use, because the site has nothing they belong on: search expand, velocity tilt, liquid
+  heart.
+*/
+
+/* The kit's colours are the site's. Both live on <html>, so the dark theme carries through. */
+:root {
+  --nbc-ink: var(--ink);
+  --nbc-on-ink: var(--bg);
+  --nbc-surface: var(--bg);
+  --nbc-soft: var(--line);
+  --nbc-line: var(--line2);
+  --nbc-muted: var(--muted);
+  --nbc-accent: var(--accent);
+  --nbc-on-accent: var(--accent-ink);
+  --nbc-danger: var(--bad);
+  --nbc-on-danger: #fff;
+  --nbc-skel-glow: rgba(255, 255, 255, .8);
+}
+html[data-theme="dark"] { --nbc-skel-glow: rgba(255, 255, 255, .1); }
+
+/* ── 1. Toggle squash: the light / dark switch in the header pill ──
+   On means dark. The pill it sits in is dark on the light theme and white on the dark theme and
+   while the menu is open, so the "off" track is a tint of whichever the pill is not. */
+.theme-switch {
+  --nbc-tw: 46px;
+  --nbc-th: 28px;
+  --nbc-tp: 3px;
+  --nbc-toggle-off: rgba(255, 255, 255, .26);
+  --nbc-toggle-on: var(--accent);
+  margin-inline: 4px 6px;
+}
+html[data-theme="dark"] .theme-switch, .nav.is-open .theme-switch { --nbc-toggle-off: rgba(12, 18, 32, .16); }
+/* a finger-sized target around a 28px-tall switch */
+.theme-switch::before { content: ''; position: absolute; inset: -8px -4px; }
+/* sun and moon share the knob and crossfade through a blur */
+.theme-switch svg { grid-area: 1 / 1; transition: opacity .25s, filter .25s, transform .4s var(--nbc-ease); }
+.theme-switch .theme-moon, .theme-switch[aria-checked="true"] .theme-sun { opacity: 0; filter: blur(3px); transform: scale(.5); }
+.theme-switch[aria-checked="true"] .theme-moon { opacity: 1; filter: none; transform: none; }
+/* Until the switch has caught up with the theme this tab is really in (first paint, a page
+   change) it does not slide, and it shows what <html> says rather than its own first guess, so
+   a light tab never flashes a switch that reads dark. */
+.theme-switch.is-still, .theme-switch.is-still * { transition: none !important; }
+html[data-theme="light"] .theme-switch.is-still { background: var(--nbc-toggle-off); }
+html[data-theme="light"] .theme-switch.is-still .nbc-toggle__knob { left: var(--nbc-tp); right: calc(100% - var(--nbc-th) + var(--nbc-tp)); }
+html[data-theme="light"] .theme-switch.is-still .theme-sun { opacity: 1; filter: none; transform: none; }
+html[data-theme="light"] .theme-switch.is-still .theme-moon { opacity: 0; }
+
+/* ── 2. Hold to confirm: Start again on /start, Delete project in the admin ── */
+.btn.nbc-hold {
+  --nbc-hold-radius: 999px;
+  --nbc-hold-bg: var(--bg);
+  --nbc-hold-ink: var(--ink);
+  border: 1px solid var(--line2);
+  font-weight: 500;
+}
+.btn.nbc-hold.danger { --nbc-hold-ink: var(--bad); }
+html[data-theme="dark"] .btn.nbc-hold.danger { --nbc-hold-ink: #ff8f85; }
+.btn.nbc-hold.is-holding, .btn.nbc-hold.is-draining, .btn.nbc-hold.is-done { border-color: var(--bad); }
+/* .sf-resume greys every span inside it; the button's words keep the button's own colour */
+.sf-resume .nbc-hold__label { color: inherit; }
+
+/* ── 4. Tap pill glide ──
+   How it works (home): one dark pill glides behind the tabs. The tabs go see-through once the
+   pill is there, so it shows through on its way across. Without JavaScript nothing here applies
+   and the chosen tab keeps its own dark fill. */
+.process-tabs { position: relative; isolation: isolate; }
+.process-tabs button { transition: color .25s, border-color .25s; }
+.process-tabs .nbc-pills__thumb { --nbc-pills-thumb: var(--ink); box-shadow: none; }
+.process-tabs.has-thumb button { background: transparent; }
+.process-tabs.has-thumb button[aria-selected="true"] { background: transparent; border-color: transparent; }
+/* /start step rail: the outline round the current step glides to the next one */
+.sf-rail ol { position: relative; isolation: isolate; }
+.sf-rail .nbc-pills__thumb { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+.sf-rail ol.has-thumb .sf-rail-btn.on { border-color: transparent; }
+
+/* ── 5. Skeleton handoff: /start photo tiles ──
+   A tile is there from the moment a photo is chosen. The shimmer that fills it while the photo is
+   prepared is the same sweep that then reveals the photo. Tiles are square, so placeholder and
+   photo are laid over the whole tile rather than sharing a grid cell. */
+.sf-photos li.nbc-skel { display: block; --nbc-skel-base: var(--line); }
+.sf-photos .nbc-skel__ghost, .sf-photos .nbc-skel__real, .sf-photos .nbc-skel__bone { position: absolute; inset: 0; }
+.sf-photos .nbc-skel__bone { border-radius: 0; }
+/* never forced: it only shows once a photo has taken a quarter of a second (SLOW_PHOTO in start-flow.tsx) */
+.sf-photos .nbc-skel:not(.is-ready) .nbc-skel__ghost { animation: sf-wait 0s .25s both; }
+@keyframes sf-wait { from { visibility: hidden; } to { visibility: visible; } }
+
+/* ── 6. Button to progress: the site's buttons, worn by the shape that morphs ── */
+.btn.nbc-prog {
+  --nbc-prog-bg: var(--bg);
+  --nbc-prog-ink: var(--ink);
+  --nbc-prog-fill: var(--ink);
+  --nbc-prog-track: var(--line);
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  transition: width .5s var(--nbc-ease), transform .1s;
+}
+.btn.nbc-prog:hover:not(:disabled) { background: none; }
+.btn.small.nbc-prog { min-height: 40px; padding: 0 16px; }
+/* the plain button's hairline, drawn on the shape so it thins away with it */
+.btn.nbc-prog .nbc-prog__shape { box-shadow: inset 0 0 0 1px var(--line2); transition: inset .5s var(--nbc-ease), background-color .35s, box-shadow .2s; }
+.btn.nbc-prog:hover:not(:disabled) .nbc-prog__shape { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.solid.nbc-prog { --nbc-prog-bg: var(--accent); --nbc-prog-ink: var(--accent-ink); --nbc-prog-fill: var(--accent); }
+.btn.solid.nbc-prog:hover:not(:disabled) { --nbc-prog-bg: var(--accent-deep); }
+.btn.dark.nbc-prog { --nbc-prog-bg: #0c1220; --nbc-prog-ink: #fff; --nbc-prog-fill: var(--ink); }
+.btn.dark.nbc-prog:hover:not(:disabled) { --nbc-prog-bg: #000; }
+html[data-theme="dark"] .btn.dark.nbc-prog { --nbc-prog-bg: #fff; --nbc-prog-ink: #0c1220; background: none; }
+html[data-theme="dark"] .btn.dark.nbc-prog:hover:not(:disabled) { --nbc-prog-bg: #eef1f6; }
+.btn.nbc-prog.is-busy .nbc-prog__shape, .btn:is(.solid, .dark).nbc-prog .nbc-prog__shape, .btn:is(.solid, .dark).nbc-prog:hover:not(:disabled) .nbc-prog__shape { box-shadow: none; }
+/* a bar is not a dimmed button */
+.btn.nbc-prog:disabled { opacity: .6; }
+.btn.nbc-prog.is-busy:disabled { opacity: 1; }
+
+/* ── 7. Origin-aware menu: the language list grows out of its chip ──
+   .lang-pop is display: grid, which would otherwise beat the hidden attribute. */
+.lang-pop[hidden] { display: none; }

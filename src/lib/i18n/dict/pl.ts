@@ -7,6 +7,7 @@ export const pl: Record<string, string> = {
   Close: 'Zamknij',
   Search: 'Szukaj',
   'Search the site': 'Szukaj w serwisie',
+  'Dark mode': 'Tryb ciemny',
   Home: 'Start',
   Services: 'Usługi',
   Work: 'Realizacje',

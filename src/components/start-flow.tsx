@@ -27,6 +27,7 @@ import {
   type StepId,
 } from '@/lib/start/options'
 import { clearDraft, loadDraft, loadPhotos, saveDraft, savePhotos, type Draft } from '@/lib/start/draft'
+import { HoldButton, ProgressButton, usePillGlide } from './craft'
 import { goWithCurtain } from './curtain'
 import { EmailFallback } from './email-fallback'
 import { SWIPE_BACK_EVENT } from './swipe-back'
@@ -41,6 +42,13 @@ const FEATURE_COUNT = Math.floor(new Set(demos.flatMap((d) => [...d.shows, ...d.
  * side are both clickable, so wherever you click takes you to the screen that
  * deals with it. Each screen is a history entry (?step=photos and so on), so
  * back, the phone's edge swipe and the site's swipe gesture step back one.
+ *
+ * Four of the NB Craft transitions live here (src/components/craft.tsx): the
+ * outline on the step rail glides to the current step; "Start again" has to be
+ * held, because it throws the saved request away; and on the photos screen the
+ * button turns into a progress bar while photos are prepared (real progress:
+ * photos done out of photos chosen), with each photo's placeholder handing over
+ * to the photo itself as it becomes ready.
  */
 
 const IDS = STEPS.map((s) => s.id)
@@ -61,6 +69,12 @@ const KIND_LABEL: Record<DayKind, string> = {
   maybe: 'May change',
   open: '',
 }
+
+/** Placeholders are only for a real wait: a photo ready sooner than this (ms) just appears. The same figure is in craft-site.css. */
+const SLOW_PHOTO = 250
+
+/** A photo's id: the same before it is prepared (its placeholder) and after (the photo), so the tile is one element throughout. */
+const photoId = (file: File) => `${file.name}-${file.size}-${file.lastModified}`
 
 async function compress(file: File): Promise<Photo | null> {
   if (!file.type.startsWith('image/')) return null
@@ -91,7 +105,7 @@ async function compress(file: File): Promise<Photo | null> {
       fr.readAsDataURL(blob as Blob)
     })
     return {
-      id: `${file.name}-${file.size}-${file.lastModified}`,
+      id: photoId(file),
       name: file.name,
       type: 'image/jpeg',
       data: dataUrl.split(',')[1] ?? '',
@@ -109,6 +123,13 @@ export function StartFlow() {
   const [photos, setPhotos] = useState<Photo[]>([])
   const [photoMsg, setPhotoMsg] = useState('')
   const [processing, setProcessing] = useState(false)
+  /** Photos chosen and still being prepared: each shows as a placeholder tile. */
+  const [pending, setPending] = useState<{ id: string; name: string }[]>([])
+  /** How far through the chosen photos the preparing is. Real counts, shown on the button as it becomes a progress bar. */
+  const [prep, setPrep] = useState<{ done: number; total: number } | null>(null)
+  /** Photos that arrived through a placeholder on this visit (they get the handoff), and those whose handoff has finished. */
+  const [arrived, setArrived] = useState<string[]>([])
+  const [landed, setLanded] = useState<string[]>([])
   const [dragging, setDragging] = useState(false)
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [sent, setSent] = useState<{ ref: string; name: string; replyVia: string; date: string; href: string; files: File[] } | null>(null)
@@ -121,6 +142,7 @@ export function StartFlow() {
   const [saved, setSaved] = useState(false)
 
   const heading = useRef<HTMLHeadingElement>(null)
+  const rail = usePillGlide<HTMLOListElement>()
   const fileInput = useRef<HTMLInputElement>(null)
   const detailsBox = useRef<HTMLTextAreaElement>(null)
   const firstRender = useRef(true)
@@ -278,30 +300,60 @@ export function StartFlow() {
 
   async function addFiles(list: FileList | File[]) {
     const files = Array.from(list)
-    if (!files.length) return
-    setProcessing(true)
+    if (!files.length || processing) return
     setPhotoMsg('')
     const room = MAX_PHOTOS - photos.length
-    const take = files.slice(0, Math.max(0, room))
     const skipped: string[] = []
     if (files.length > room) skipped.push(`${files.length - room} over the limit of ${MAX_PHOTOS}`)
-    const done: Photo[] = []
-    for (const file of take) {
-      const p = await compress(file)
-      if (p) done.push(p)
-      else skipped.push(file.name)
+    // One tile per photo, and never two with the same id: leave out any already added or chosen twice.
+    const seen = new Set(photos.map((p) => p.id))
+    const queue: { id: string; file: File }[] = []
+    let repeats = 0
+    for (const file of files.slice(0, Math.max(0, room))) {
+      const id = photoId(file)
+      if (seen.has(id)) {
+        repeats++
+        continue
+      }
+      seen.add(id)
+      queue.push({ id, file })
     }
-    setPhotos((prev) => {
-      const seen = new Set(prev.map((p) => p.id))
-      return [...prev, ...done.filter((p) => !seen.has(p.id))].slice(0, MAX_PHOTOS)
-    })
-    setProcessing(false)
+    let added = 0
+    if (queue.length) {
+      setProcessing(true)
+      // A photo that was removed and is chosen again gets its handoff again.
+      setLanded((prev) => prev.filter((id) => !queue.some((q) => q.id === id)))
+      setPending(queue.map((q) => ({ id: q.id, name: q.file.name })))
+      setPrep({ done: 0, total: queue.length })
+      const began = performance.now()
+      for (let i = 0; i < queue.length; i++) {
+        const { id, file } = queue[i]
+        const p = await compress(file)
+        setPending((prev) => prev.filter((x) => x.id !== id))
+        if (p) {
+          added++
+          const quick = performance.now() - began < SLOW_PHOTO // its placeholder was never seen, so there is nothing to hand over from
+          setArrived((prev) => (quick ? prev.filter((x) => x !== p.id) : prev.includes(p.id) ? prev : [...prev, p.id]))
+          setPhotos((prev) => (prev.some((x) => x.id === p.id) ? prev : [...prev, p].slice(0, MAX_PHOTOS)))
+          // The handoff normally ends itself (animationend on the tile). This is the backstop, so a
+          // browser that never reports the end still shows the photo plainly.
+          window.setTimeout(() => setLanded((prev) => (prev.includes(p.id) ? prev : [...prev, p.id])), 1400)
+        } else skipped.push(file.name)
+        setPrep({ done: i + 1, total: queue.length })
+      }
+      setProcessing(false)
+      setPrep(null)
+    }
     setPhotoMsg(
-      done.length
-        ? `Added ${done.length} photo${done.length === 1 ? '' : 's'}.${skipped.length ? ` Skipped: ${skipped.join(', ')}.` : ''}`
+      added
+        ? `Added ${added} photo${added === 1 ? '' : 's'}.${skipped.length ? ` Skipped: ${skipped.join(', ')}.` : ''}`
         : skipped.length
           ? `Could not add: ${skipped.join(', ')}. Photos only (JPG, PNG, HEIC from most phones works).`
-          : ''
+          : repeats
+            ? repeats === 1
+              ? 'That photo is already here.'
+              : 'Those photos are already here.'
+            : ''
     )
   }
 
@@ -486,7 +538,8 @@ export function StartFlow() {
       <TopBar count={isOffer ? 'Free model' : `${at} / ${STEPS.length - 1}`} progress={at / (STEPS.length - 1)} />
       <div className="sf-wrap" id="main">
         <nav className="sf-rail" aria-label="Steps">
-          <ol>
+          <ol ref={rail}>
+            <li className="nbc-pills__thumb" aria-hidden="true" role="presentation" />
             {STEPS.map((s, i) => (
               <li key={s.id}>
                 <button
@@ -527,9 +580,9 @@ export function StartFlow() {
                         <button type="button" className="btn solid small" onClick={() => void resume()}>
                           Carry on
                         </button>
-                        <button type="button" className="btn small" onClick={discardDraft}>
-                          Start again
-                        </button>
+                        <HoldButton className="btn small" done="Cleared" onConfirm={() => window.setTimeout(discardDraft, 550)}>
+                          Hold to start again
+                        </HoldButton>
                       </div>
                     </div>
                   )}
@@ -714,25 +767,60 @@ export function StartFlow() {
                           e.target.value = ''
                         }}
                       />
-                      <button type="button" className="btn solid" onClick={() => fileInput.current?.click()} disabled={processing || photos.length >= MAX_PHOTOS}>
-                        {processing ? 'Preparing…' : photos.length ? 'Add more photos' : 'Choose photos'}
-                      </button>
+                      <ProgressButton
+                        type="button"
+                        className="btn solid"
+                        progress={prep ? prep.done / prep.total : null}
+                        barWidth={240}
+                        onClick={() => {
+                          if (!processing) fileInput.current?.click()
+                        }}
+                        disabled={!processing && photos.length >= MAX_PHOTOS}
+                      >
+                        {photos.length ? 'Add more photos' : 'Choose photos'}
+                      </ProgressButton>
+                      <p className="sr" role="status">
+                        {prep ? `Preparing photo ${Math.min(prep.total, prep.done + 1)} of ${prep.total}` : ''}
+                      </p>
                       <p className="note">or drag them here · {photos.length}/{MAX_PHOTOS}</p>
                     </div>
                     <p className="note" aria-live="polite" style={{ marginTop: 10 }}>
                       {photoMsg}
                     </p>
-                    {photos.length > 0 && (
+                    {photos.length + pending.length > 0 && (
                       <ul className="sf-photos">
-                        {photos.map((p) => (
-                          <li key={p.id}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={p.preview} alt={p.name} />
-                            <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPhotos((prev) => prev.filter((x) => x.id !== p.id))}>
-                              ×
-                            </button>
-                          </li>
-                        ))}
+                        {[...photos.map((p) => ({ id: p.id, name: p.name, photo: p as Photo | null })), ...pending.map((q) => ({ id: q.id, name: q.name, photo: null as Photo | null }))].map((tile) => {
+                          const p = tile.photo
+                          // A photo that was already here (a saved request) is simply shown; one that came through a placeholder gets the handoff, once.
+                          const still = p && (!arrived.includes(p.id) || landed.includes(p.id))
+                          return (
+                            <li
+                              key={tile.id}
+                              className={`nbc-skel${p ? ' is-ready' : ''}${still ? ' is-settled' : ''}`}
+                              aria-busy={p ? undefined : true}
+                              onAnimationEnd={(e) => {
+                                if (e.animationName === 'nbc-wipe' || e.animationName === 'nbc-fade') setLanded((prev) => (prev.includes(tile.id) ? prev : [...prev, tile.id]))
+                              }}
+                            >
+                              <span className="nbc-skel__ghost" aria-hidden="true">
+                                <span className="nbc-skel__bone" />
+                              </span>
+                              <span className="nbc-skel__real">
+                                {p ? (
+                                  <>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img src={p.preview} alt={p.name} />
+                                    <button type="button" aria-label={`Remove ${p.name}`} onClick={() => setPhotos((prev) => prev.filter((x) => x.id !== p.id))}>
+                                      ×
+                                    </button>
+                                  </>
+                                ) : (
+                                  <span className="sr">Preparing {tile.name}</span>
+                                )}
+                              </span>
+                            </li>
+                          )
+                        })}
                       </ul>
                     )}
                   </div>
