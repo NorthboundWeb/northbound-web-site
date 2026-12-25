@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { messageHref, messageLabel } from '@/lib/contact'
 import { getT } from '@/lib/i18n/server'
 import { PAGES, SOCIALS } from '@/lib/nav'

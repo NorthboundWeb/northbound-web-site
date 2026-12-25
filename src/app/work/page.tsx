@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { PageShell } from '@/components/page-shell'
 import { WorkWheel } from '@/components/work-wheel'
 import { demos } from '@/lib/showcase'

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { notFound } from 'next/navigation'
 import { DemoSite } from '@/components/demo-site'
 import { demoComponents } from '@/components/demos/registry'
@@ -27,7 +27,7 @@ export default async function DemoPage({ params }: Props) {
   return (
     <>
       <div className="demo-bar" role="note">
-        <Link href="/work" className="demo-bar-back">
+        <Link back href="/work" className="demo-bar-back">
           <span aria-hidden="true">←</span> All work
         </Link>
         <p>

@@ -5,6 +5,7 @@ import { LangProvider } from '@/components/lang-provider'
 import { LANGS, tr } from '@/lib/i18n'
 import { getLang } from '@/lib/i18n/server'
 import { Intro } from '@/components/intro'
+import { PageTurn } from '@/components/page-turn'
 import { Pointer } from '@/components/pointer'
 import { SwipeBack } from '@/components/swipe-back'
 import { bootScript } from '@/lib/boot-scripts'
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <Intro />
         <Curtain />
+        <PageTurn />
         <SwipeBack />
         <Pointer />
         <LangProvider lang={lang}>

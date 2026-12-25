@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { whatsappHref } from '@/lib/contact'
 import { CATEGORIES, PRODUCTS, priceLabel, searchProducts, type CategoryId, type Product } from '@/lib/store/catalog'

@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { whatsappHref } from '@/lib/contact'
 import { demoBySlug, demos } from '@/lib/showcase'

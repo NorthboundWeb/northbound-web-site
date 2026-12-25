@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { notFound } from 'next/navigation'
 import { MockSite } from '@/components/mock-site'
 import { PageShell } from '@/components/page-shell'

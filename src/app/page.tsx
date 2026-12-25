@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { Faq, Process } from '@/components/faq'
 import { ContactSplit } from '@/components/contact-split'
 import { LoopToTop } from '@/components/loop-to-top'

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { turnBack } from '@/lib/turn'
 import { goWithCurtain } from './curtain'
 
 /**
@@ -82,7 +83,9 @@ export function SwipeBack() {
       if (dx < TRIGGER_PX && !fast) return
       const ev = new CustomEvent(SWIPE_BACK_EVENT, { cancelable: true })
       if (!window.dispatchEvent(ev)) return // the page handled it
-      if (window.history.length > 1) window.history.back()
+      if (window.history.length > 1) {
+        if (!turnBack()) window.history.back()
+      }
       else goWithCurtain('/')
     }
 

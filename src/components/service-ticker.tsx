@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 
 /**
  * The column of service tags beside the wall. It scrolls slowly upwards,

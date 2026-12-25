@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { useEffect, useRef } from 'react'
 import { demos } from '@/lib/showcase'
 import { DemoSite } from './demo-site'

@@ -135,6 +135,14 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   `service-ticker.tsx`. Demo sites are in
   `src/lib/showcase.ts`, drawn by `demo-site.tsx`, full pages at
   `/demos/[slug]`; all made-up businesses, always labelled.
+- `page-turn.tsx` — how one page becomes the next. Links use
+  `@/components/turn-link` instead of `next/link`: three mountain ridges climb
+  the screen and the new page is behind them (they come down for links marked
+  `back` and for the swipe back, and wear a demo's colours on the way to it).
+  A demo card on the wall, the wheel or a list grows into its page instead.
+  `turnTo()` in `src/lib/turn.ts` starts one from code. Reduced motion, new
+  tabs and the browser's own back button change page normally; the logo keeps
+  its curtain; `/team` and `/portal` do not use it.
 - `theme-toggle.tsx` (light/dark, circle reveal; every visit opens dark, a
   switch to light lasts for that tab's session only), `aurora.tsx` (the
   pointer-reactive canvas background behind the home "Message me" panel).

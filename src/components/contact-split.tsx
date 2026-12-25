@@ -1,11 +1,12 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { WHATSAPP_NUMBER, whatsappHref } from '@/lib/contact'
 import { Aurora, COOL_PALETTE } from './aurora'
 import { useT } from './lang-provider'
+import { turnTo } from '@/lib/turn'
 
 /**
  * The panel after the home page's first screen. Left: type a message (or tap
@@ -119,7 +120,7 @@ export function ContactSplit() {
         onPointerMove={spot}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a,button')) return
-          router.push('/start')
+          if (!turnTo('/start')) router.push('/start')
         }}
       >
         <Aurora palette={COOL_PALETTE} />

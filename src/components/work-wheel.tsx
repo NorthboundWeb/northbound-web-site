@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import type { Demo } from '@/lib/showcase'
 import { WorkShot } from './work-shot'
 

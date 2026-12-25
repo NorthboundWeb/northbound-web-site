@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { useActionState, useState } from 'react'
 import { unlockStore, type UnlockState } from '@/app/store/actions'
 import { useT } from '../lang-provider'

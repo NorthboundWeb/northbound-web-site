@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/turn-link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { messageHref, messageLabel } from '@/lib/contact'
@@ -70,6 +70,11 @@ export function SiteNav() {
     setQ('')
   }
 
+  // Going elsewhere, the menu stays up until the ridges have covered it.
+  const closeIfHere = (href: string) => {
+    if (href.split(/[?#]/)[0] === pathname) close()
+  }
+
   return (
     <>
       <header className={`nav${open ? ' is-open' : ''}`}>
@@ -128,7 +133,7 @@ export function SiteNav() {
                   <ul>
                     {results.map((r) => (
                       <li key={r.href + r.title}>
-                        <Link href={r.href} onClick={close}>
+                        <Link href={r.href} onClick={() => closeIfHere(r.href)}>
                           <b>{r.title}</b>
                           <span>{r.kind}</span>
                         </Link>
@@ -146,7 +151,7 @@ export function SiteNav() {
                 <ul className="menu-big">
                   {PAGES.map((p, i) => (
                     <li key={p.href} style={{ animationDelay: `${80 + i * 55}ms` }}>
-                      <Link href={p.href} aria-current={pathname === p.href ? 'page' : undefined} onClick={close}>
+                      <Link href={p.href} aria-current={pathname === p.href ? 'page' : undefined} onClick={() => closeIfHere(p.href)}>
                         {t(p.label)}
                       </Link>
                     </li>
@@ -167,7 +172,7 @@ export function SiteNav() {
             <div className="menu-contact">
               <p>{t('Get in touch')}</p>
               <div className="menu-contact-links">
-                <a href="/email">{t('Email me')}</a>
+                <Link href="/email">{t('Email me')}</Link>
                 <a href="/portal">{t('Client login')}</a>
               </div>
             </div>
