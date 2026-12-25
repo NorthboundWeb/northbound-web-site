@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
-import { pageName } from '@/lib/nav'
+import { glyphs } from '@/lib/glyphs'
+import { pageLine, pageName } from '@/lib/nav'
 import { demoBySlug } from '@/lib/showcase'
 import { useT } from './lang-provider'
 import { cornersOf, matrixFor, type Quad, setTurnRunner, type Turn } from '@/lib/turn'
@@ -10,9 +11,9 @@ import { cornersOf, matrixFor, type Quad, setTurnRunner, type Turn } from '@/lib
 /**
  * How one page becomes the next. MOVE picks what plays between pages:
  *
- * Letters. The page's name rolls away letter by letter and the next page's
- * name rolls in behind it, with a flash of blue between the two. Going back,
- * the letters roll down instead.
+ * Letters. "Letter roll" from Che's Menu transitions canvas: the page's name
+ * and the line under it roll away letter by letter as the next page's roll in,
+ * like one reel. Going back, it rolls down instead.
  *
  * Ridges. Three mountain ridges climb the screen, the last one the colour of
  * the page itself. Behind it the page changes, then all three carry on north
@@ -66,22 +67,31 @@ const shade = (r: [number, number][]) =>
 
 // The letter roll: a plain sheet comes up, the names change on it, and it carries on.
 const SHEET = 300
-const ROLL = 410
+const ROLL = 520
 /** The whole word is under way within this long, however many letters it has. */
-const SPREAD = 160
+const SPREAD = 200
 const OFF = 390
-const SNAP = 'cubic-bezier(.7, 0, .15, 1)'
+const SNAP = 'cubic-bezier(.6, 0, .1, 1)'
 
 /** A name as rows of letters, each row a window the letters roll through. On a phone: a word to a row, little ones kept with the word before. */
-function spell(name: string, perLine: boolean): HTMLElement {
+function spell(name: string, under: string, perLine: boolean): HTMLElement {
   const word = document.createElement('div')
   for (const row of perLine ? name.split(/ (?!\S{1,2}(?: |$))/) : [name]) {
     const line = document.createElement('p')
-    for (const ch of row) {
+    for (const ch of glyphs(row)) {
       const s = document.createElement('span')
-      s.textContent = ch === ' ' ? '\u00a0' : ch
+      s.textContent = ch.trim() ? ch : '\u00a0'
       line.append(s)
     }
+    word.append(line)
+  }
+  if (under) {
+    // The line underneath goes over in one piece, along with the fourth letter.
+    const line = document.createElement('p')
+    const s = document.createElement('span')
+    line.className = 'nb-roll-under'
+    s.textContent = under
+    line.append(s)
     word.append(line)
   }
   return word
@@ -120,9 +130,11 @@ export function PageTurn() {
       if (!t.history && !t.href.includes('#')) window.scrollTo({ top: 0, behavior: 'instant' })
     }
 
-    const called = (path: string) => {
-      const demo = /^\/demos\/([\w-]+)/.exec(path)
-      return (demo && demoBySlug(demo[1])?.name) || t(pageName(path))
+    const called = (path: string): [string, string] => {
+      const demo = demoBySlug(/^\/demos\/([\w-]+)/.exec(path)?.[1] ?? '')
+      if (demo) return [demo.name, `${demo.trade}, ${demo.place}`]
+      const under = pageLine(path)
+      return [t(pageName(path)), under && t(under)]
     }
 
     async function letters(go: Turn) {
@@ -131,50 +143,50 @@ export function PageTurn() {
       const paint = (k: string, v?: string) => (v ? sheet!.style.setProperty(k, v) : sheet!.style.removeProperty(k))
       paint('--r-bg', c?.bg)
       paint('--r-ink', c?.ink)
-      paint('--r-flash', c?.accent)
       const up = go.back ? -1 : 1
       const stack = w < 760
 
-      const make = (name: string, cls = '') => {
-        const el = spell(name, stack)
-        el.className = `nb-roll-word ${cls}`
+      const make = ([name, under]: [string, string]) => {
+        const el = spell(name, under, stack)
+        el.className = 'nb-roll-word'
         sheet!.append(el)
         return el
       }
       // One size for both names: as big as the longer one allows.
       const fit = (els: HTMLElement[]) => {
         sheet!.style.fontSize = '100px'
-        const rows = els.flatMap((e) => [...e.children] as HTMLElement[])
+        const rows = els.flatMap((e) => [...e.querySelectorAll<HTMLElement>('p:not(.nb-roll-under)')])
         const wide = Math.max(...rows.map((r) => r.scrollWidth))
         const deep = Math.max(...els.map((e) => e.offsetHeight))
-        sheet!.style.fontSize = `${Math.min((w * 0.88 * 100) / wide, (window.innerHeight * 0.7 * 100) / deep, 230)}px`
+        sheet!.style.fontSize = `${Math.min((w * 0.88 * 100) / wide, (window.innerHeight * 0.6 * 100) / deep, w * 0.22, 210)}px`
       }
       const shift = (el: HTMLElement, a: number, b: number, ms: number, delay = 0, spread = SPREAD) => {
         const all = [...el.querySelectorAll<HTMLElement>('span')]
         const step = Math.min(30, spread / Math.max(1, all.length - 1))
-        return Promise.all(all.map((s, i) => s.animate({ transform: [`translate3d(0, ${a}%, 0)`, `translate3d(0, ${b}%, 0)`] }, { duration: ms, delay: delay + i * step, easing: SNAP, fill: 'both' }).finished))
+        return Promise.all(all.map((s, i) => s.animate({ transform: [`translate3d(0, ${a}%, 0)`, `translate3d(0, ${b}%, 0)`] }, { duration: ms, delay: delay + (s.parentElement?.className ? Math.min(3, all.length) : i) * step, easing: SNAP, fill: 'both' }).finished))
       }
       const slide = (a: string, b: string, ms: number, delay: number, easing: string) =>
         sheet!.animate({ transform: [`translate3d(0, ${a}, 0)`, `translate3d(0, ${b}, 0)`] }, { duration: ms, delay, easing, fill: 'both' }).finished
 
       sheet!.hidden = false
       const old = make(called(location.pathname))
-      const change = (name: string, delay: number) => {
-        const flash = make(name, 'is-flash')
+      const change = (name: [string, string], delay: number) => {
         const next = make(name)
         fit([old, next])
         return {
           next,
           // The last letter is as good as home a moment before it stops: leave then, not after a pause.
-          done: Promise.race([Promise.all([shift(old, 0, -110 * up, ROLL, delay), shift(flash, 110 * up, -110 * up, ROLL * 1.25, delay + 20), shift(next, 110 * up, 0, ROLL, delay + 110)]), wait(delay + 110 + ROLL + SPREAD - 90)]),
+          done: Promise.race([Promise.all([shift(old, 0, -115 * up, ROLL, delay), shift(next, 115 * up, 0, ROLL, delay)]), wait(delay + ROLL + SPREAD - 80)]),
         }
       }
 
+      // From the menu, let the label start rolling to blue before the sheet arrives.
+      const lead = go.from?.closest('.menu-big') ? 150 : 0
       const here = land()
       // Going back through the browser's history, the name is only known once we are there.
-      const early = go.history ? null : change(called(new URL(go.href, location.href).pathname), SHEET * 0.55)
+      const early = go.history ? null : change(called(new URL(go.href, location.href).pathname), lead + SHEET * 0.55)
       if (!early) fit([old])
-      await slide(up > 0 ? '100%' : '-100%', '0', SHEET, 0, 'cubic-bezier(.3, .1, .3, 1)')
+      await slide(up > 0 ? '100%' : '-100%', '0', SHEET, lead, 'cubic-bezier(.3, .1, .3, 1)')
       leave(go)
       await Promise.race([here, wait(go.history ? 1500 : GIVE_UP)])
       toTop(go)
@@ -182,7 +194,7 @@ export function PageTurn() {
       await done
       const main = document.getElementById('main')
       if (main && !document.querySelector('.demo-bar')) main.animate({ transform: [`translate3d(0, ${56 * up}px, 0)`, 'none'] }, { duration: OFF + 120, easing: 'cubic-bezier(.2, .7, .2, 1)' })
-      await Promise.all([shift(next, 0, -110 * up, 280, 0, 90), slide('0', up > 0 ? '-100%' : '100%', OFF, 70, 'cubic-bezier(.6, 0, .2, 1)')])
+      await Promise.all([shift(next, 0, -115 * up, 280, 0, 90), slide('0', up > 0 ? '-100%' : '100%', OFF, 70, 'cubic-bezier(.6, 0, .2, 1)')])
       clearSheet()
     }
 

@@ -10,6 +10,7 @@ import { Aurora, COOL_PALETTE } from './aurora'
 import { LangSwitch } from './lang-switch'
 import { useT } from './lang-provider'
 import { LogoLink } from './logo-link'
+import { RollLabel } from './roll-label'
 import { ThemeToggle } from './theme-toggle'
 
 /**
@@ -24,6 +25,8 @@ export function SiteNav() {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
+  /** The page just chosen: its label rolls to blue at once, before the page has changed. */
+  const [going, setGoing] = useState('')
   const pathname = usePathname()
   const button = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -34,6 +37,7 @@ export function SiteNav() {
     setLastPath(pathname)
     setOpen(false)
     setQ('')
+    setGoing('')
   }
 
   const results = useMemo(() => search(q), [q])
@@ -151,8 +155,8 @@ export function SiteNav() {
                 <ul className="menu-big">
                   {PAGES.map((p, i) => (
                     <li key={p.href} style={{ animationDelay: `${80 + i * 55}ms` }}>
-                      <Link href={p.href} aria-current={pathname === p.href ? 'page' : undefined} onClick={() => closeIfHere(p.href)}>
-                        {t(p.label)}
+                      <Link href={p.href} aria-current={pathname === p.href ? 'page' : undefined} onClick={() => closeIfHere(p.href)} onNavigate={() => setGoing(p.href)}>
+                        <RollLabel text={t(p.label)} on={(going || pathname) === p.href} />
                       </Link>
                     </li>
                   ))}

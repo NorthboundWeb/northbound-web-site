@@ -19,6 +19,16 @@ export function pageName(path: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+/** The line that rolls in under the name. Each is said on the page it belongs to. */
+const LINES: Record<string, string> = {
+  '/': 'Websites that get you found.',
+  '/services': 'One price on each.',
+  '/work': 'Twelve working sites.',
+  '/about': 'Small on purpose.',
+  '/start': 'Free model, then pay if you like it',
+}
+export const pageLine = (path: string): string => LINES[path] ?? ''
+
 export const SOCIALS = [
   { label: 'Instagram', href: 'https://www.instagram.com/northboundweb.uk' },
 ] as const

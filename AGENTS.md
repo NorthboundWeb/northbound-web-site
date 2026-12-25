@@ -137,9 +137,11 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   `/demos/[slug]`; all made-up businesses, always labelled.
 - `page-turn.tsx` — how one page becomes the next. Links use
   `@/components/turn-link` instead of `next/link`. `MOVE` at the top of the
-  file picks what plays: `'letters'` (now) rolls the old page's name away
-  letter by letter and the next one's in (names from `pageName()` in
-  `src/lib/nav.ts`; add new pages there); `'ridges'` sends three mountain
+  file picks what plays: `'letters'` (now) is "Letter roll" from Che's Menu
+  transitions canvas: the old page's name and line roll away letter by letter
+  as the next one's roll in (words from `pageName()` and `pageLine()` in
+  `src/lib/nav.ts`; add new pages there), and the menu's labels roll to blue
+  (`roll-label.tsx`); `'ridges'` sends three mountain
   ridges up the screen. Both run downwards for links marked `back` and for the
   swipe back, and wear a demo's colours on the way to it.
   A demo card on the wall, the wheel or a list grows into its page instead.
