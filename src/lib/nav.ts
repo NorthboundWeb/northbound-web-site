@@ -8,6 +8,17 @@ export const PAGES = [
   { href: '/start', label: 'Start a project' },
 ] as const
 
+/** What a page is called, from its address: what the letter roll spells out on the way there. */
+const OTHER: Record<string, string> = { '/email': 'Email me', '/privacy': 'Privacy', '/terms': 'Terms', '/store': 'Store', '/portal': 'Client area' }
+
+export function pageName(path: string): string {
+  const known = PAGES.find((p) => p.href === path)?.label ?? OTHER[path]
+  if (known) return known
+  const last = path.split('/').filter(Boolean).pop() ?? ''
+  const words = decodeURIComponent(last).replace(/-/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 export const SOCIALS = [
   { label: 'Instagram', href: 'https://www.instagram.com/northboundweb.uk' },
 ] as const

@@ -2,16 +2,24 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { pageName } from '@/lib/nav'
 import { demoBySlug } from '@/lib/showcase'
+import { useT } from './lang-provider'
 import { cornersOf, matrixFor, type Quad, setTurnRunner, type Turn } from '@/lib/turn'
 
 /**
- * How one page becomes the next. Two moves:
+ * How one page becomes the next. MOVE picks what plays between pages:
+ *
+ * Letters. The page's name rolls away letter by letter and the next page's
+ * name rolls in behind it, with a flash of blue between the two. Going back,
+ * the letters roll down instead.
  *
  * Ridges. Three mountain ridges climb the screen, the last one the colour of
  * the page itself. Behind it the page changes, then all three carry on north
- * and the new page is underneath. Going back, they come down instead. On the
- * way to a demo they wear that demo's colours.
+ * and the new page is underneath. Going back, they come down instead. Both
+ * wear a demo's colours on the way to it.
+ *
+ * And whichever it is:
  *
  * Grow. A demo card lifts off the wall (or wheel, or list), straightens up and
  * fills the screen: the thing you tapped is the page you get.
@@ -19,6 +27,8 @@ import { cornersOf, matrixFor, type Quad, setTurnRunner, type Turn } from '@/lib
  * Only transforms move, on the compositor, so a heavy page loading behind
  * never makes it stutter. The logo keeps its own curtain (`curtain.tsx`).
  */
+
+const MOVE: 'letters' | 'ridges' = 'letters'
 
 const COVER = 340
 const LIFT = 500
@@ -54,12 +64,37 @@ const shade = (r: [number, number][]) =>
     })
     .join('')
 
+// The letter roll: a plain sheet comes up, the names change on it, and it carries on.
+const SHEET = 300
+const ROLL = 410
+/** The whole word is under way within this long, however many letters it has. */
+const SPREAD = 160
+const OFF = 390
+const SNAP = 'cubic-bezier(.7, 0, .15, 1)'
+
+/** A name as rows of letters, each row a window the letters roll through. On a phone: a word to a row, little ones kept with the word before. */
+function spell(name: string, perLine: boolean): HTMLElement {
+  const word = document.createElement('div')
+  for (const row of perLine ? name.split(/ (?!\S{1,2}(?: |$))/) : [name]) {
+    const line = document.createElement('p')
+    for (const ch of row) {
+      const s = document.createElement('span')
+      s.textContent = ch === ' ' ? '\u00a0' : ch
+      line.append(s)
+    }
+    word.append(line)
+  }
+  return word
+}
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 export function PageTurn() {
   const router = useRouter()
   const pathname = usePathname()
+  const t = useT()
   const box = useRef<HTMLDivElement>(null)
+  const roll = useRef<HTMLDivElement>(null)
   const busy = useRef(false)
   const arrived = useRef<(() => void) | null>(null)
 
@@ -71,7 +106,8 @@ export function PageTurn() {
 
   useEffect(() => {
     const root = box.current
-    if (!root) return
+    const sheet = roll.current
+    if (!root || !sheet) return
     const layers = [...root.querySelectorAll<HTMLElement>('.nb-ridge')]
     const mark = root.querySelector<HTMLElement>('.nb-ridges-mark')
 
@@ -82,6 +118,78 @@ export function PageTurn() {
     }
     const toTop = (t: Turn) => {
       if (!t.history && !t.href.includes('#')) window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+
+    const called = (path: string) => {
+      const demo = /^\/demos\/([\w-]+)/.exec(path)
+      return (demo && demoBySlug(demo[1])?.name) || t(pageName(path))
+    }
+
+    async function letters(go: Turn) {
+      const w = window.innerWidth
+      const c = demoBySlug(/^\/demos\/([\w-]+)/.exec(go.href)?.[1] ?? '')?.c
+      const paint = (k: string, v?: string) => (v ? sheet!.style.setProperty(k, v) : sheet!.style.removeProperty(k))
+      paint('--r-bg', c?.bg)
+      paint('--r-ink', c?.ink)
+      paint('--r-flash', c?.accent)
+      const up = go.back ? -1 : 1
+      const stack = w < 760
+
+      const make = (name: string, cls = '') => {
+        const el = spell(name, stack)
+        el.className = `nb-roll-word ${cls}`
+        sheet!.append(el)
+        return el
+      }
+      // One size for both names: as big as the longer one allows.
+      const fit = (els: HTMLElement[]) => {
+        sheet!.style.fontSize = '100px'
+        const rows = els.flatMap((e) => [...e.children] as HTMLElement[])
+        const wide = Math.max(...rows.map((r) => r.scrollWidth))
+        const deep = Math.max(...els.map((e) => e.offsetHeight))
+        sheet!.style.fontSize = `${Math.min((w * 0.88 * 100) / wide, (window.innerHeight * 0.7 * 100) / deep, 230)}px`
+      }
+      const shift = (el: HTMLElement, a: number, b: number, ms: number, delay = 0, spread = SPREAD) => {
+        const all = [...el.querySelectorAll<HTMLElement>('span')]
+        const step = Math.min(30, spread / Math.max(1, all.length - 1))
+        return Promise.all(all.map((s, i) => s.animate({ transform: [`translate3d(0, ${a}%, 0)`, `translate3d(0, ${b}%, 0)`] }, { duration: ms, delay: delay + i * step, easing: SNAP, fill: 'both' }).finished))
+      }
+      const slide = (a: string, b: string, ms: number, delay: number, easing: string) =>
+        sheet!.animate({ transform: [`translate3d(0, ${a}, 0)`, `translate3d(0, ${b}, 0)`] }, { duration: ms, delay, easing, fill: 'both' }).finished
+
+      sheet!.hidden = false
+      const old = make(called(location.pathname))
+      const change = (name: string, delay: number) => {
+        const flash = make(name, 'is-flash')
+        const next = make(name)
+        fit([old, next])
+        return {
+          next,
+          // The last letter is as good as home a moment before it stops: leave then, not after a pause.
+          done: Promise.race([Promise.all([shift(old, 0, -110 * up, ROLL, delay), shift(flash, 110 * up, -110 * up, ROLL * 1.25, delay + 20), shift(next, 110 * up, 0, ROLL, delay + 110)]), wait(delay + 110 + ROLL + SPREAD - 90)]),
+        }
+      }
+
+      const here = land()
+      // Going back through the browser's history, the name is only known once we are there.
+      const early = go.history ? null : change(called(new URL(go.href, location.href).pathname), SHEET * 0.55)
+      if (!early) fit([old])
+      await slide(up > 0 ? '100%' : '-100%', '0', SHEET, 0, 'cubic-bezier(.3, .1, .3, 1)')
+      leave(go)
+      await Promise.race([here, wait(go.history ? 1500 : GIVE_UP)])
+      toTop(go)
+      const { next, done } = early ?? change(called(location.pathname), 0)
+      await done
+      const main = document.getElementById('main')
+      if (main && !document.querySelector('.demo-bar')) main.animate({ transform: [`translate3d(0, ${56 * up}px, 0)`, 'none'] }, { duration: OFF + 120, easing: 'cubic-bezier(.2, .7, .2, 1)' })
+      await Promise.all([shift(next, 0, -110 * up, 280, 0, 90), slide('0', up > 0 ? '-100%' : '100%', OFF, 70, 'cubic-bezier(.6, 0, .2, 1)')])
+      clearSheet()
+    }
+
+    function clearSheet() {
+      sheet!.hidden = true
+      sheet!.getAnimations().forEach((a) => a.cancel())
+      sheet!.replaceChildren()
     }
 
     async function ridges(t: Turn) {
@@ -184,9 +292,10 @@ export function PageTurn() {
       }
       busy.current = true
       const shot = shotFor(t)
-      ;(shot ? grow(t, shot) : ridges(t))
+      ;(shot ? grow(t, shot) : MOVE === 'letters' ? letters(t) : ridges(t))
         .catch(() => {
           root.hidden = true
+          clearSheet()
           document.querySelectorAll('.nb-grow').forEach((n) => n.remove())
         })
         .finally(() => {
@@ -196,9 +305,11 @@ export function PageTurn() {
       return true
     })
     return () => setTurnRunner(null)
-  }, [router])
+  }, [router, t])
 
   return (
+    <>
+    <div ref={roll} className="nb-roll" hidden aria-hidden="true" />
     <div ref={box} className="nb-ridges" hidden aria-hidden="true">
       {RIDGES.map((d, i) => (
         <div key={i} className="nb-ridge">
@@ -220,5 +331,6 @@ export function PageTurn() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="nb-ridges-mark" src="/brand/mark.png" alt="" />
     </div>
+    </>
   )
 }

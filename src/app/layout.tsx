@@ -42,10 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <Intro />
         <Curtain />
-        <PageTurn />
         <SwipeBack />
         <Pointer />
         <LangProvider lang={lang}>
+          <PageTurn />
           <a className="skip" href="#main">
             {tr(lang, 'Skip to content')}
           </a>

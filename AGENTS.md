@@ -136,9 +136,12 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   `src/lib/showcase.ts`, drawn by `demo-site.tsx`, full pages at
   `/demos/[slug]`; all made-up businesses, always labelled.
 - `page-turn.tsx` — how one page becomes the next. Links use
-  `@/components/turn-link` instead of `next/link`: three mountain ridges climb
-  the screen and the new page is behind them (they come down for links marked
-  `back` and for the swipe back, and wear a demo's colours on the way to it).
+  `@/components/turn-link` instead of `next/link`. `MOVE` at the top of the
+  file picks what plays: `'letters'` (now) rolls the old page's name away
+  letter by letter and the next one's in (names from `pageName()` in
+  `src/lib/nav.ts`; add new pages there); `'ridges'` sends three mountain
+  ridges up the screen. Both run downwards for links marked `back` and for the
+  swipe back, and wear a demo's colours on the way to it.
   A demo card on the wall, the wheel or a list grows into its page instead.
   `turnTo()` in `src/lib/turn.ts` starts one from code. Reduced motion, new
   tabs and the browser's own back button change page normally; the logo keeps

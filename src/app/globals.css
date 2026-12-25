@@ -433,6 +433,14 @@ html[data-theme="dark"] .nb-ridge:nth-child(3) { --nb-shade: #5b7fc4; }
 .nb-ridges-mark { position: absolute; left: 50%; top: 50%; width: 92px; margin: -20px 0 0 -46px; opacity: 0; transition: opacity .3s; }
 .nb-ridges-mark[data-on] { opacity: 1; }
 html:not([data-theme="dark"]) .nb-ridges-mark { filter: brightness(0); }
+.nb-roll { position: fixed; inset: 0; z-index: 99990; overflow: hidden; contain: strict; background: var(--r-bg, var(--bg)); color: var(--r-ink, var(--ink)); font-family: var(--nb-display); font-weight: 700; letter-spacing: -.05em; will-change: transform; }
+.nb-roll[hidden] { display: none; }
+/* The first row of both names shares one line, whatever is underneath it. */
+.nb-roll-word { position: absolute; left: 6vw; top: calc(50% - .59em); }
+@media (max-width: 759px) { .nb-roll-word { top: 34%; } }
+.nb-roll-word.is-flash { color: var(--r-flash, var(--accent)); }
+.nb-roll-word p { width: max-content; margin: 0; padding: .02em .08em .16em 0; line-height: 1; white-space: nowrap; overflow: hidden; overflow: clip; }
+.nb-roll-word span { display: inline-block; will-change: transform; }
 .nb-grow { position: fixed; inset: 0; z-index: 99990; overflow: hidden; pointer-events: none; }
 .nb-grow > i { position: absolute; inset: 0; background: var(--bg); }
 .nb-grow > div { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; overflow: hidden; transform-origin: 0 0; will-change: transform; box-shadow: 0 40px 90px -20px rgba(0,0,0,.6); }
