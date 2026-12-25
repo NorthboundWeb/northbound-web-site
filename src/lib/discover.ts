@@ -82,7 +82,7 @@ export const comparisons: Comparison[] = [
       phone: 'Tel: 0113 496 0123',
     },
     after: {
-      name: 'Thornley', bg: '#ffffff', ink: '#0c1f3f', accent: '#d7261e', onAccent: '#ffffff', soft: '#f0f3f7',
+      name: 'Thornley', bg: '#a99c90', ink: '#21150f', accent: '#ff5a1f', onAccent: '#21150f', soft: '#f6f2ee',
       kicker: 'Boiler down?',
       headline: "We'll have you warm again today.",
       sub: 'Heating engineers covering the county. A fixed price before any work starts.',
@@ -158,7 +158,7 @@ export const comparisons: Comparison[] = [
       phone: 'Message',
     },
     after: {
-      name: 'Kestrel', bg: '#fff6f7', ink: '#3b1730', accent: '#b4235a', onAccent: '#ffffff', soft: '#f7e3e8',
+      name: 'Kestrel', bg: '#24120d', ink: '#f5ddcf', accent: '#e8442e', onAccent: '#1c0c08', soft: '#371d15',
       kicker: 'Lashes · Brows · Mobile',
       headline: 'Book in seconds. Not in DMs.',
       sub: 'Classic and volume lashes, brow shaping and tinting. Pick a time that suits you.',
@@ -196,7 +196,7 @@ export const comparisons: Comparison[] = [
       phone: 'Contact Us',
     },
     after: {
-      name: 'Bramble & Bone', bg: '#f4fbfa', ink: '#0b3b38', accent: '#0f766e', onAccent: '#ffffff', soft: '#d9f0ec',
+      name: 'Bramble & Bone', bg: '#f7f5f1', ink: '#07403d', accent: '#0b7f79', onAccent: '#ffffff', soft: '#e3e7e3',
       kicker: 'Dog grooming · Two groomers',
       headline: 'Clean dog. Happy dog.',
       sub: 'Full grooms, baths and nails. Prices by size, booked online with either groomer.',

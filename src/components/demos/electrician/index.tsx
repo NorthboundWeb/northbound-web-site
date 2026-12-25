@@ -1,349 +1,270 @@
 'use client'
+/* eslint-disable @next/next/no-img-element -- previews of the visitor's own photos, straight from their device */
 
-import { useEffect, useState } from 'react'
-import type { JSX, MouseEvent } from 'react'
-import { BIZ, evPoints, faqs, howSteps, navLinks, services } from './data'
-import type { JobId } from './data'
-import { Arrow, Bolt, Charger, ConsumerUnit, JobIcon, Mark } from './parts'
-import { Quote } from './quote'
-import { Certs } from './certs'
-import styles from './styles.module.css'
+import { Archivo } from 'next/font/google'
+import { useEffect, useRef, useState } from 'react'
+import { A, base, Done, Field, FOOT, frame, H1, Intro, need, openNow, photos, Pick, Still, useForm, useNow } from '../_kit'
+import { CERTS, HOURS, JOBS, range } from './data'
+import { MAP } from './photos'
+import s from './styles.module.css'
 
-function scrollToId(id: string) {
-  const el = document.getElementById(id)
-  if (!el) return
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  el.focus({ preventScroll: true })
-}
+/* Brightline Electrical: two bulbs hanging from the top of the page, and a
+   switch that really turns them off. */
 
-const ticker = ['EICR certificates', 'EV chargers', 'Fault finding', 'Consumer units', 'Rewires', 'Lighting', 'Landlord packs']
+const face = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--bl', preload: false })
+const root = `${base} ${s.root} ${face.variable}`
+const { Photo, credits } = photos('electrician', MAP)
+const NAV = [
+  ['#price', 'Get a price'],
+  ['#work', 'What we do'],
+  ['#certs', 'Certificates'],
+]
+const gbp = (n: number) => `£${n.toLocaleString('en-GB')}`
 
-export function Site(): JSX.Element {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [job, setJob] = useState<JobId>('eicr')
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
-
-  function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
-    e.preventDefault()
-    setMenuOpen(false)
-    scrollToId(id)
-  }
-
-  function quoteFor(id: JobId) {
-    setJob(id)
-    scrollToId('bl-quote')
-  }
-
+function Top({ still, on = true, flip, line }: { still?: boolean; on?: boolean; flip?: () => void; line?: string }) {
   return (
-    <div className={styles.site}>
-      <header className={styles.nav}>
-        <div className={styles.navIn}>
-          <a href="#bl-top" className={styles.brand} onClick={(e) => jump(e, 'bl-top')}>
-            <Mark />
-            <span className={styles.brandText}>
-              <b>Brightline</b>
-              <span>Electrical · Leicester</span>
-            </span>
-          </a>
-          <nav aria-label="Brightline Electrical" className={styles.navLinks}>
-            {navLinks.map((l) => (
-              <a key={l.id} href={`#${l.id}`} onClick={(e) => jump(e, l.id)}>
-                {l.label}
-              </a>
-            ))}
-          </nav>
-          <a href="#bl-quote" className={`${styles.btnYellow} ${styles.navCta}`} onClick={(e) => jump(e, 'bl-quote')}>
-            Get a quote
-          </a>
-          <button
-            type="button"
-            className={styles.burger}
-            aria-expanded={menuOpen}
-            aria-controls="bl-menu"
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span className={styles.sr}>{menuOpen ? 'Close menu' : 'Open menu'}</span>
-            <span className={`${styles.burgerBars} ${menuOpen ? styles.burgerX : ''}`} aria-hidden="true">
-              <i />
-              <i />
-            </span>
-          </button>
-        </div>
-        <div id="bl-menu" className={styles.menu} hidden={!menuOpen}>
-          {navLinks.map((l, i) => (
-            <a key={l.id} href={`#${l.id}`} onClick={(e) => jump(e, l.id)}>
-              <span className={styles.menuNum}>{String(i + 1).padStart(2, '0')}</span>
-              {l.label}
-            </a>
+    <div className={s.hero} data-off={!on || undefined} id={still ? undefined : 'top'}>
+      <div className={s.bulbs}>{still ? <Still slug="electrician" /> : <Photo n="bulbs" eager alt="Two filament bulbs glowing on bright yellow cords" />}</div>
+      <div className={s.dark} />
+      <div className={s.bar}>
+        <nav aria-label="Brightline Electrical">
+          {NAV.map(([h, l]) => (
+            <A key={h} still={still} href={h}>
+              {l}
+            </A>
           ))}
-          <a href="#bl-quote" className={styles.btnYellow} onClick={(e) => jump(e, 'bl-quote')}>
-            Get a quote <Arrow />
-          </a>
-        </div>
-      </header>
-
-      <section id="bl-top" tabIndex={-1} className={styles.hero}>
-        <div className={styles.heroGrid}>
-          <div className={styles.heroText}>
-            <p className={styles.kicker}>
-              <Bolt /> Domestic and landlord electricians
-            </p>
-            <h1 className={styles.h1}>
-              <span>Power on.</span>{' '}
-              <span className={styles.h1Hi}>
-                <span>Problem</span> <span>sorted.</span>
-              </span>
-            </h1>
-            <p className={styles.lede}>
-              Fault finding, rewires, EV chargers and certificates for landlords. Upload a photo for a quick price.
-            </p>
-            <div className={styles.ctas}>
-              <a href="#bl-quote" className={styles.btnYellow} onClick={(e) => jump(e, 'bl-quote')}>
-                Get a quote <Arrow />
-              </a>
-              <a href="#bl-ev" className={styles.btnOutline} onClick={(e) => jump(e, 'bl-ev')}>
-                EV chargers
-              </a>
-            </div>
-          </div>
-          <div className={styles.heroArt}>
-            <ConsumerUnit />
-            <p className={styles.heroTag} aria-hidden="true">
-              <span>Fault found</span> RCD tripping · circuit 5
-            </p>
-          </div>
-        </div>
-        <div className={styles.ticker} aria-hidden="true">
-          {ticker.map((t, i) => (
-            <span key={t}>
-              {i > 0 ? <i>/</i> : null}
-              {t}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section id="bl-services" tabIndex={-1} className={styles.section} aria-labelledby="bl-services-h">
-        <div className={styles.wrap}>
-          <div className={styles.secHead}>
-            <p className={styles.label}>01 / Services</p>
-            <h2 id="bl-services-h" className={styles.h2}>
-              Prices on the page.
-            </h2>
-            <p className={styles.secLede}>Every job starts from a figure you can see. Tap one to price it with photos.</p>
-          </div>
-          <ul className={styles.svcGrid}>
-            {services.map((s) => (
-              <li key={s.id}>
-                <button type="button" className={styles.svc} onClick={() => quoteFor(s.id)}>
-                  <span className={styles.svcIcon}>
-                    <JobIcon id={s.id} />
-                  </span>
-                  <span className={styles.svcName}>{s.label}</span>
-                  <span className={styles.svcPrice}>{s.price}</span>
-                  <span className={styles.svcNote}>{s.note}</span>
-                  <span className={styles.svcGo}>
-                    Price this job <Arrow />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="bl-quote" tabIndex={-1} className={`${styles.section} ${styles.quoteSec}`} aria-labelledby="bl-quote-h">
-        <div className={styles.wrap}>
-          <div className={styles.secHead}>
-            <p className={styles.label}>02 / Photo quote</p>
-            <h2 id="bl-quote-h" className={styles.h2}>
-              Snap it. <span className={styles.hi}>See a price.</span>
-            </h2>
-            <p className={styles.secLede}>
-              Pick the job, add a few photos, and get a ballpark range now. Send it and an electrician replies with a
-              fixed price the same working day.
-            </p>
-          </div>
-          <Quote job={job} onJob={setJob} />
-        </div>
-      </section>
-
-      <section id="bl-ev" tabIndex={-1} className={styles.section} aria-labelledby="bl-ev-h">
-        <div className={`${styles.wrap} ${styles.evWrap}`}>
-          <Charger />
-          <div>
-            <p className={styles.label}>03 / EV chargers</p>
-            <h2 id="bl-ev-h" className={styles.h2}>
-              Charge at home, from £795.
-            </h2>
-            <p className={styles.secLede}>
-              A seven-kilowatt charger on your wall, fitted in about half a day. We check your supply, notify the
-              network operator and check whether you qualify for any grant.
-            </p>
-            <ul className={styles.evStats}>
-              {evPoints.map((p) => (
-                <li key={p.k}>
-                  <b>{p.k}</b>
-                  <span>{p.v}</span>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className={styles.btnYellow} onClick={() => quoteFor('ev')}>
-              Price a charger <Arrow />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section id="bl-certs" tabIndex={-1} className={`${styles.section} ${styles.certSec}`} aria-labelledby="bl-certs-h">
-        <div className={styles.wrap}>
-          <div className={styles.secHead}>
-            <p className={styles.labelDark}>04 / Certificates</p>
-            <h2 id="bl-certs-h" className={`${styles.h2} ${styles.h2Dark}`}>
-              Lost your EICR? Find it here.
-            </h2>
-            <p className={`${styles.secLede} ${styles.secLedeDark}`}>
-              Landlords and homeowners can look up any report we have issued and download a copy, any time.
-            </p>
-          </div>
-          <Certs />
-        </div>
-      </section>
-
-      <section id="bl-how" tabIndex={-1} className={styles.section} aria-labelledby="bl-how-h">
-        <div className={styles.wrap}>
-          <div className={styles.secHead}>
-            <p className={styles.label}>05 / How it works</p>
-            <h2 id="bl-how-h" className={styles.h2}>
-              Four steps. No mess.
-            </h2>
-          </div>
-          <ol className={styles.circuit}>
-            {howSteps.map((s, i) => (
-              <li key={s.title} style={{ animationDelay: `${i * 90}ms` }}>
-                <span className={styles.node} aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3 className={styles.h3}>{s.title}</h3>
-                <p className={styles.mutedText}>{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="bl-faq" tabIndex={-1} className={styles.section} aria-labelledby="bl-faq-h">
-        <div className={`${styles.wrap} ${styles.faqWrap}`}>
-          <div>
-            <p className={styles.label}>06 / FAQ</p>
-            <h2 id="bl-faq-h" className={styles.h2}>
-              Good questions.
-            </h2>
-            <table className={styles.hours}>
-              <caption className={styles.sr}>Opening hours</caption>
-              <tbody>
-                <tr>
-                  <th scope="row">Mon – Fri</th>
-                  <td>7.30am – 5.30pm</td>
-                </tr>
-                <tr>
-                  <th scope="row">Sat – Sun</th>
-                  <td>Closed</td>
-                </tr>
-                <tr>
-                  <th scope="row">Office</th>
-                  <td className={styles.mono}>{BIZ.phone}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div className={styles.faqList}>
-            {faqs.map((f, i) => (
-              <details key={f.q} className={styles.faq}>
-                <summary>
-                  <span className={styles.faqNum}>{String(i + 1).padStart(2, '0')}</span>
-                  <span className={styles.faqQ}>{f.q}</span>
-                  <span className={styles.faqIcon} aria-hidden="true" />
-                </summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.cta} aria-labelledby="bl-cta-h">
-        <div className={styles.ctaIn}>
-          <h2 id="bl-cta-h" className={styles.ctaH}>
-            Something tripping? <span>Send a photo.</span>
-          </h2>
-          <a href="#bl-quote" className={styles.btnNavy} onClick={(e) => jump(e, 'bl-quote')}>
-            Get a quote <Arrow />
-          </a>
-        </div>
-      </section>
-
-      <footer className={styles.footer}>
-        <div className={styles.footIn}>
-          <span className={styles.footBrand}>
-            <Mark size={28} /> <b>{BIZ.name}</b>
-          </span>
-          <span>{BIZ.place}</span>
-          <span>{BIZ.hours}</span>
-          <p className={styles.footNote}>Concept site by Northbound Web. This business is made up.</p>
-        </div>
-      </footer>
+        </nav>
+      </div>
+      <div className={s.words}>
+        <H1 still={still} className={s.h1}>
+          Bright
+          <br />
+          line
+        </H1>
+        <p>
+          Electrician in Leicester. Fuse boards, sockets, car chargers and landlord certificates. {line}
+        </p>
+      </div>
+      {flip ? (
+        <button type="button" role="switch" aria-checked={on} aria-label="Hero lights" className={s.switch} onClick={flip}>
+          <span />
+        </button>
+      ) : (
+        <span className={s.switch}>
+          <span />
+        </span>
+      )}
     </div>
   )
 }
 
-/** First screen for the home page wall: static, 1280×800. */
-export function Shot(): JSX.Element {
+function Quote() {
+  const [job, setJob] = useState('fault')
+  const [pics, setPics] = useState<string[]>([])
+  const kept = useRef<string[]>([])
+  const f = useForm({ name: '', tel: '', note: '' }, (v) => ({ name: need.name(v.name), tel: need.mobile(v.tel) }))
+  const r = range(job, pics.length)
+  const name = JOBS.find((x) => x.id === job)?.name
+
+  useEffect(
+    () => () => {
+      kept.current.forEach((u) => URL.revokeObjectURL(u))
+    },
+    [],
+  )
+  function add(files: FileList | null) {
+    if (!files) return
+    const urls = [...files].filter((x) => x.type.startsWith('image/')).slice(0, 4 - pics.length).map((x) => URL.createObjectURL(x))
+    kept.current.push(...urls)
+    setPics([...pics, ...urls])
+  }
+
+  if (f.sent) {
+    return (
+      <Done
+        title="Got it"
+        again="Price another job"
+        onAgain={() => {
+          setPics([])
+          f.again()
+        }}
+      >
+        <p>
+          {name}, {pics.length ? `with ${pics.length} photo${pics.length > 1 ? 's' : ''}` : 'no photos yet'}. Somewhere from {gbp(r.from)} to {gbp(r.to)}. We’ll text {f.v.tel.trim()} a fixed price before 6 tonight.
+        </p>
+      </Done>
+    )
+  }
   return (
-    <div className={styles.shot} aria-hidden="true">
-      <div className={styles.shotNav}>
-        <span className={styles.brand}>
-          <Mark />
-          <span className={styles.brandText}>
-            <b>Brightline</b>
-            <span>Electrical · Leicester</span>
-          </span>
-        </span>
-        <span className={styles.shotLinks}>{'Services      Photo quote      EV chargers      Certificates      FAQ'}</span>
-        <span className={`${styles.btnYellow} ${styles.navCta}`}>Get a quote</span>
-      </div>
-      <div className={styles.hero}>
-        <div className={styles.heroGrid}>
-          <div className={styles.heroText}>
-            <p className={styles.kicker}>Domestic and landlord electricians</p>
-            <p className={styles.h1}>
-              <span>Power on.</span>
-              <span className={styles.h1Hi}>
-                <span>Problem</span> <span>sorted.</span>
-              </span>
-            </p>
-            <p className={styles.lede}>
-              Fault finding, rewires, EV chargers and certificates for landlords. Upload a photo for a quick price.
-            </p>
-            <div className={styles.ctas}>
-              <span className={styles.btnYellow}>Get a quote</span>
-              <span className={styles.btnOutline}>EV chargers</span>
-            </div>
+    <form {...f.form} className={s.quote}>
+      <div className={s.ask}>
+        <Pick kind="jobs" legend="What needs doing?" name="job" value={job} onPick={setJob} options={JOBS.map((j) => ({ v: j.id, l: j.name }))} />
+        <div>
+          <p data-k="label">Show us</p>
+          <div className={s.pics}>
+            {pics.map((u, i) => (
+              <figure key={u}>
+                <img src={u} alt={`Your photo ${i + 1}`} />
+                <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => setPics(pics.filter((x) => x !== u))}>
+                  ×
+                </button>
+              </figure>
+            ))}
+            {pics.length < 4 && (
+              <label className={s.add}>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => {
+                    add(e.target.files)
+                    e.target.value = ''
+                  }}
+                />
+                <span>{pics.length ? 'Add another' : 'Add a photo of the fuse box'}</span>
+              </label>
+            )}
           </div>
-          <div className={styles.heroArt}>
-            <ConsumerUnit />
-          </div>
+          <p data-k="hint">Each photo narrows the price. They stay on your phone in this demo.</p>
         </div>
-        <div className={styles.ticker}>EICR certificates / EV chargers / Fault finding / Consumer units / Rewires / Lighting</div>
+      </div>
+      <div className={s.answer}>
+        <p className={s.range} aria-live="polite">
+          {gbp(r.from)} <i>to</i> {gbp(r.to)}
+        </p>
+        <p>{r.how}.</p>
+        <Field label="Your name" err={f.err('name')}>
+          <input {...f.bind('name')} autoComplete="name" />
+        </Field>
+        <Field label="Mobile" err={f.err('tel')}>
+          <input {...f.bind('tel')} type="tel" autoComplete="tel" />
+        </Field>
+        <button type="submit" className={s.btn}>
+          Send it over
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function Certs() {
+  const [ref, setRef] = useState('')
+  const [asked, setAsked] = useState('')
+  const c = CERTS[asked]
+  return (
+    <div className={s.certBox}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          setAsked(ref.trim().toUpperCase())
+        }}
+      >
+        <Field label="Certificate number" hint="Try BL-2041 or BL-2103.">
+          <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="BL-0000" autoComplete="off" />
+        </Field>
+        <button type="submit" className={s.btn}>
+          Find it
+        </button>
+      </form>
+      <div aria-live="polite">
+        {c && (
+          <dl className={s.cert} data-bad={c.result !== 'Satisfactory' || undefined}>
+            <dt>Address</dt>
+            <dd>{c.place}</dd>
+            <dt>Tested</dt>
+            <dd>{c.done}</dd>
+            <dt>Result</dt>
+            <dd>{c.result}</dd>
+            <dt>Next one due</dt>
+            <dd>{c.next}</dd>
+            <dt>Notes</dt>
+            <dd>{c.note}</dd>
+          </dl>
+        )}
+        {asked && !c && <p>We can’t find {asked}. The number is at the top right of the first page.</p>}
+      </div>
+    </div>
+  )
+}
+
+export function Site() {
+  const now = useNow()
+  const [on, setOn] = useState(true)
+  const o = openNow(now, HOURS)
+  return (
+    <div className={root}>
+      <Intro slug="electrician" name="Brightline Electrical" className={s.intro} ms={2600}>
+        <Photo n="strip" alt="" eager />
+        <span className={s.introName}>Brightline</span>
+      </Intro>
+      <div className={frame}>
+        <Top on={on} flip={() => setOn(!on)} line={o.text ? `${o.text}.` : ''} />
+
+        <section className={s.price} id="price">
+          <h2>Get a price without waiting in</h2>
+          <Quote />
+        </section>
+
+        <section className={s.work} id="work">
+          <figure className={s.w1}>
+            <Photo n="tangle" alt="An old open board with a tangle of loose coloured wires" />
+            <figcaption>What we often find</figcaption>
+          </figure>
+          <figure className={s.w2}>
+            <Photo n="board" alt="A new fuse board with a neat row of breakers and tidy blue cables" />
+            <figcaption>What we leave behind</figcaption>
+          </figure>
+          <div className={s.w3}>
+            <h2>Neat behind the cover, too</h2>
+            <p>Every circuit gets a label you can read. We photograph the inside of the board before we close it up and send you the picture, so the next electrician isn’t guessing.</p>
+          </div>
+          <figure className={s.w4}>
+            <Photo n="ev" alt="Someone in a yellow scarf plugging in a car next to a brick wall" />
+            <figcaption>
+              <b>Car chargers from £795.</b> We check your board and your supply first, from photos.
+            </figcaption>
+          </figure>
+          <figure className={s.w5}>
+            <Photo n="loft" alt="Three filament bulbs hanging from a dark ceiling" />
+            <figcaption>
+              <b>Lights and sockets from £90 a room.</b> Holes filled and sanded before we go.
+            </figcaption>
+          </figure>
+          <figure className={s.w6}>
+            <Photo n="tester" alt="A clamp meter, tape and test leads laid out on a stone floor" />
+            <figcaption>
+              <b>Fault finding, £75 for the first hour.</b> Then £35 for each half hour.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section className={s.certs} id="certs">
+          <Photo n="socket" alt="A black double socket on a white block wall" />
+          <div>
+            <h2>Landlord certificates</h2>
+            <p>An electrical safety report is £120 for a flat and £160 for a house. Rented homes need one every five years. We keep yours here, so you can look it up when the agent asks.</p>
+            <Certs />
+          </div>
+        </section>
+
+        <footer className={s.foot}>
+          <p className={s.footName}>Brightline</p>
+          <p>Brightline Electrical, 5 Friday Street, Leicester. Monday to Friday, 7.30am to 5.30pm. 01632 960581</p>
+          <p>
+            {FOOT} {credits}
+          </p>
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+/** Static first screen for the home-page wall: 1280 × 800, no hooks. */
+export function Shot() {
+  return (
+    <div className={`${root} ${s.shot}`} aria-hidden="true">
+      <div className={frame}>
+        <Top still line="Open until 5.30pm." />
       </div>
     </div>
   )

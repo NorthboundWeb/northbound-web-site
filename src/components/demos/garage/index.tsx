@@ -1,383 +1,244 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import type { JSX, MouseEvent } from 'react'
-import { BIZ, faqs, navLinks, priceBoard } from './data'
-import type { Vehicle } from './data'
-import { Arrow, Car, MapSketch, Mark, Tick } from './parts'
-import { CarCard, RegForm } from './reg'
-import { MotCalc } from './mot'
-import { Booking } from './booking'
-import { Approvals } from './repairs'
-import styles from './styles.module.css'
+import { Barlow, Saira_Condensed } from 'next/font/google'
+import { useState } from 'react'
+import { A, base, DayPick, Done, Field, FOOT, frame, H1, Intro, need, nextDays, niceDay, openNow, photos, Pick, pseudo, Still, useForm, useNow } from '../_kit'
+import { type Car, HOURS, JOBS, readReg, REPAIRS, SLOTS } from './data'
+import { MAP } from './photos'
+import s from './styles.module.css'
 
-function scrollToId(id: string) {
-  const el = document.getElementById(id)
-  if (!el) return
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  el.focus({ preventScroll: true })
+/* Northgate Motors: two cars up on the lift and a number plate you can type
+   in. Everything else follows from the plate. */
+
+const cond = Saira_Condensed({ weight: ['600', '700'], subsets: ['latin'], variable: '--ng-cond', preload: false })
+const body = Barlow({ weight: ['500', '700'], subsets: ['latin'], variable: '--ng-body', preload: false })
+const root = `${base} ${s.root} ${cond.variable} ${body.variable}`
+const { Photo, credits } = photos('garage', MAP)
+const NAV = [
+  ['#book', 'Book in'],
+  ['#prices', 'Prices'],
+  ['#garage', 'The garage'],
+  ['#find', 'Find us'],
+]
+
+function Reminder({ car }: { car: Car }) {
+  const f = useForm({ tel: '' }, (v) => ({ tel: need.mobile(v.tel) }))
+  if (f.sent) return <p role="status">Done. We’ll text {f.v.tel.trim()} a month before. (Demo only: nothing has been sent.)</p>
+  return (
+    <form {...f.form} className={s.remind}>
+      <Field label={`Text me a month before ${niceDay(car.due)}`} err={f.err('tel')}>
+        <input {...f.bind('tel')} type="tel" autoComplete="tel" placeholder="Your mobile" />
+      </Field>
+      <button type="submit">Remind me</button>
+    </form>
+  )
 }
 
-export function Site(): JSX.Element {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [found, setFound] = useState<{ v: Vehicle; y: number; m: number } | null>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
-
-  function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
-    e.preventDefault()
-    setMenuOpen(false)
-    scrollToId(id)
-  }
-
-  function onVehicle(v: Vehicle) {
-    const now = new Date()
-    setFound({ v, y: now.getFullYear(), m: now.getMonth() + 1 })
-  }
-
-  const vehicle = found ? found.v : null
-
+function Plate({ now, car, setCar }: { now: Date | null; car: Car | null; setCar: (c: Car | null) => void }) {
+  const [reg, setReg] = useState('')
+  const [bad, setBad] = useState(false)
   return (
-    <div className={styles.site}>
-      <header className={styles.nav}>
-        <div className={styles.navIn}>
-          <a href="#ng-top" className={styles.brand} onClick={(e) => jump(e, 'ng-top')}>
-            <Mark />
-            <span className={styles.brandText}>
-              <b>Northgate Motors</b>
-              <span>MOT · Service · Repair</span>
-            </span>
-          </a>
-          <nav aria-label="Northgate Motors" className={styles.navLinks}>
-            {navLinks.map((l) => (
-              <a key={l.id} href={`#${l.id}`} onClick={(e) => jump(e, l.id)}>
-                {l.label}
-              </a>
-            ))}
-          </nav>
-          <a href="#ng-book" className={`${styles.btnGreen} ${styles.navCta}`} onClick={(e) => jump(e, 'ng-book')}>
-            Book an MOT
-          </a>
-          <button
-            type="button"
-            className={styles.burger}
-            aria-expanded={menuOpen}
-            aria-controls="ng-menu"
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span className={styles.sr}>{menuOpen ? 'Close menu' : 'Open menu'}</span>
-            <span aria-hidden="true" className={styles.burgerTxt}>
-              {menuOpen ? 'Close' : 'Menu'}
-            </span>
-          </button>
+    <>
+      <form
+        className={s.plateForm}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          const c = readReg(reg, now ?? new Date())
+          setCar(c)
+          setBad(!c)
+        }}
+      >
+        <label htmlFor="ng-reg">Type in your reg</label>
+        <div className={s.plate}>
+          <span>UK</span>
+          <input id="ng-reg" value={reg} onChange={(e) => setReg(e.target.value.toUpperCase())} placeholder="AB16 CDE" maxLength={9} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-invalid={bad} />
         </div>
-        <div id="ng-menu" className={styles.menu} hidden={!menuOpen}>
-          {navLinks.map((l) => (
-            <a key={l.id} href={`#${l.id}`} onClick={(e) => jump(e, l.id)}>
-              {l.label}
-              <Arrow />
-            </a>
-          ))}
-          <a href="#ng-book" className={styles.btnGreen} onClick={(e) => jump(e, 'ng-book')}>
-            Book an MOT
-          </a>
-        </div>
-      </header>
+        <button type="submit" className={s.go}>
+          When’s it due?
+        </button>
+      </form>
+      <div aria-live="polite" className={s.found}>
+        {bad && <p>That doesn’t look like a UK reg from after 2001. Two letters, two numbers, three letters.</p>}
+        {car && (
+          <>
+            <p className={s.due}>
+              MOT due {niceDay(car.due)} {car.due.slice(0, 4)}
+            </p>
+            <p>
+              {car.what}, first registered {car.first}. {car.days < 31 ? `That’s ${car.days} days away, so you can book it now and keep the same date.` : `That’s ${car.days} days away.`}
+            </p>
+            {car.days < 31 ? <a href="#book">Pick a day</a> : <Reminder key={car.reg} car={car} />}
+          </>
+        )}
+      </div>
+    </>
+  )
+}
 
-      <section id="ng-top" tabIndex={-1} className={styles.hero}>
-        <div className={styles.heroIn}>
-          <div className={styles.heroText}>
-            <p className={styles.kicker}>
-              <span>MOT</span>
-              <span>Servicing</span>
-              <span>Repairs</span>
-            </p>
-            <h1 className={styles.h1}>
-              Book your MOT in <span className={styles.underline}>under a minute.</span>
-            </h1>
-            <p className={styles.lede}>
-              Enter your reg, pick a time, and we&rsquo;ll text you when it&rsquo;s done. Reminders every year, free.
-            </p>
-            <RegForm id="ng-hero-reg" variant="hero" onFound={onVehicle} />
-            {found ? (
-              <CarCard
-                key={found.v.reg}
-                v={found.v}
-                nowY={found.y}
-                nowM={found.m}
-                onBook={() => scrollToId('ng-book')}
-                onMot={() => scrollToId('ng-mot')}
-              />
-            ) : (
-              <p className={styles.hint}>Any UK plate works, current or older, like MA71 XYZ or R123 ABC.</p>
-            )}
-          </div>
-          <div className={styles.heroArt}>
-            <div className={styles.bay} aria-hidden="true">
-              <span className={styles.bayNo}>BAY 2</span>
-              <span className={styles.bayTag}>
-                {vehicle ? `${vehicle.colour} ${vehicle.make} ${vehicle.model}` : 'MOT · Class 4'}
-              </span>
+function Top({ still, now = null, car = null, setCar }: { still?: boolean; now?: Date | null; car?: Car | null; setCar?: (c: Car | null) => void }) {
+  return (
+    <div className={s.hero} id={still ? undefined : 'top'}>
+      <div className={s.lift}>{still ? <Still slug="garage" /> : <Photo n="lift" eager alt="Two red cars in the garage at night, one up on a blue lift above the other" />}</div>
+      <nav aria-label="Northgate Motors">
+        {NAV.map(([h, l]) => (
+          <A key={h} still={still} href={h}>
+            {l}
+          </A>
+        ))}
+      </nav>
+      <div className={s.upper}>
+        <H1 still={still} className={s.h1}>
+          Northgate Motors
+        </H1>
+        {setCar ? (
+          <Plate now={now} car={car} setCar={setCar} />
+        ) : (
+          <div className={s.plateForm}>
+            <span>Type in your reg</span>
+            <div className={s.plate}>
+              <span>UK</span>
+              <b>AB16 CDE</b>
             </div>
-            <Car colour={vehicle ? vehicle.colourHex : '#15803d'} />
+            <span className={s.go}>When’s it due?</span>
           </div>
-        </div>
-        <ul className={styles.heroStrip}>
-          <li>
-            <Tick /> £45 MOT, free retest within 10 working days
+        )}
+      </div>
+      <ul className={s.lower}>
+        {JOBS.slice(0, 3).map((j) => (
+          <li key={j.id}>
+            <b>{j.name}</b>
+            <strong>£{j.price}</strong>
+            <span>{j.time}</span>
           </li>
-          <li>
-            <Tick /> Text when it&rsquo;s done
-          </li>
-          <li>
-            <Tick /> Approve any repairs online first
-          </li>
-        </ul>
-      </section>
-
-      <section id="ng-prices" tabIndex={-1} className={styles.section} aria-labelledby="ng-prices-h">
-        <div className={`${styles.wrap} ${styles.pricesWrap}`}>
-          <div>
-            <p className={styles.eyebrow}>Prices</p>
-            <h2 id="ng-prices-h" className={styles.h2}>
-              On the board, not on request.
-            </h2>
-            <p className={styles.secLede}>
-              Prices include VAT. Any extra work is priced and shown to you with photos before we do it, and you can
-              say no.
-            </p>
-            <a href="#ng-book" className={styles.btnGreen} onClick={(e) => jump(e, 'ng-book')}>
-              Book a slot <Arrow />
-            </a>
-          </div>
-          <div className={styles.board}>
-            <p className={styles.boardHead}>
-              <span>Workshop prices</span>
-              <span>£ inc. VAT</span>
-            </p>
-            <ul className={styles.boardList}>
-              {priceBoard.map((p) => (
-                <li key={p.name}>
-                  <span className={styles.boardName}>
-                    {p.name}
-                    <small>{p.note}</small>
-                  </span>
-                  <span className={styles.boardDots} aria-hidden="true" />
-                  <b>{p.price}</b>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="ng-mot" tabIndex={-1} className={`${styles.section} ${styles.motSec}`} aria-labelledby="ng-mot-h">
-        <div className={styles.wrap}>
-          <div className={styles.secHead}>
-            <p className={styles.eyebrow}>MOT due date</p>
-            <h2 id="ng-mot-h" className={styles.h2}>
-              When does yours run out?
-            </h2>
-            <p className={styles.secLede}>
-              Put in your last test date and see the exact expiry, the earliest day you can test and keep that date, and
-              set a free reminder.
-            </p>
-          </div>
-          <MotCalc vehicle={vehicle} onBook={() => scrollToId('ng-book')} />
-        </div>
-      </section>
-
-      <section id="ng-book" tabIndex={-1} className={styles.section} aria-labelledby="ng-book-h">
-        <div className={styles.wrap}>
-          <div className={styles.secHead}>
-            <p className={styles.eyebrow}>Book</p>
-            <h2 id="ng-book-h" className={styles.h2}>
-              Pick a bay and a time.
-            </h2>
-            <p className={styles.secLede}>Only free times are shown. Pay when you collect.</p>
-          </div>
-          <Booking vehicle={vehicle} onVehicle={onVehicle} />
-        </div>
-      </section>
-
-      <section id="ng-repairs" tabIndex={-1} className={`${styles.section} ${styles.repSec}`} aria-labelledby="ng-repairs-h">
-        <div className={`${styles.wrap} ${styles.repWrap}`}>
-          <div>
-            <p className={styles.eyebrowLight}>Approve repairs online</p>
-            <h2 id="ng-repairs-h" className={`${styles.h2} ${styles.h2Light}`}>
-              Nothing gets fixed until you say yes.
-            </h2>
-            <p className={styles.repLede}>
-              If we find something, you get a text with a photo, the reason, and a fixed price for each item. Approve
-              what you want done, decline the rest. Try it on the phone.
-            </p>
-            <ol className={styles.repSteps}>
-              <li>
-                <span>
-                  <b>We test</b> and photograph anything we find.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>You choose</b> item by item, from your phone.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>We fix</b> only what you approved, and text when it is ready.
-                </span>
-              </li>
-            </ol>
-          </div>
-          <Approvals />
-        </div>
-      </section>
-
-      <section id="ng-faq" tabIndex={-1} className={styles.section} aria-labelledby="ng-faq-h">
-        <div className={`${styles.wrap} ${styles.faqWrap}`}>
-          <div>
-            <p className={styles.eyebrow}>FAQ</p>
-            <h2 id="ng-faq-h" className={styles.h2}>
-              Before you book.
-            </h2>
-          </div>
-          <div className={styles.faqList}>
-            {faqs.map((f) => (
-              <details key={f.q} className={styles.faq}>
-                <summary>
-                  {f.q}
-                  <span className={styles.chev} aria-hidden="true" />
-                </summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="ng-visit" tabIndex={-1} className={`${styles.section} ${styles.visitSec}`} aria-labelledby="ng-visit-h">
-        <div className={`${styles.wrap} ${styles.visitWrap}`}>
-          <MapSketch />
-          <div>
-            <p className={styles.eyebrow}>Find us</p>
-            <h2 id="ng-visit-h" className={styles.h2}>
-              Two minutes off the ring road.
-            </h2>
-            <p className={styles.secLede}>
-              {BIZ.address}. Free parking on site and a waiting area with wifi.
-            </p>
-            <table className={styles.hours}>
-              <caption className={styles.sr}>Opening hours</caption>
-              <tbody>
-                <tr>
-                  <th scope="row">Monday – Friday</th>
-                  <td>8am – 5.30pm</td>
-                </tr>
-                <tr>
-                  <th scope="row">Saturday</th>
-                  <td>8am – 12pm</td>
-                </tr>
-                <tr>
-                  <th scope="row">Sunday</th>
-                  <td>Closed</td>
-                </tr>
-              </tbody>
-            </table>
-            <p className={styles.mutedText}>
-              Workshop: <span className={styles.mono}>{BIZ.phone}</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.cta} aria-labelledby="ng-cta-h">
-        <div className={styles.ctaIn}>
-          <div>
-            <h2 id="ng-cta-h" className={styles.ctaH}>
-              MOT due? Sorted in a minute.
-            </h2>
-            <p>£45, free retest, a text when it is done.</p>
-          </div>
-          <a href="#ng-top" className={styles.btnWhite} onClick={(e) => jump(e, 'ng-top')}>
-            Enter your reg <Arrow />
-          </a>
-        </div>
-      </section>
-
-      <footer className={styles.footer}>
-        <div className={styles.footIn}>
-          <span className={styles.footBrand}>
-            <Mark size={28} /> <b>{BIZ.name}</b> · {BIZ.place}
-          </span>
-          <span>{BIZ.hours}</span>
-          <p className={styles.footNote}>Concept site by Northbound Web. This business is made up.</p>
-        </div>
-      </footer>
+        ))}
+      </ul>
     </div>
   )
 }
 
-/** First screen for the home page wall: static, 1280×800. */
-export function Shot(): JSX.Element {
+function Book({ now, car }: { now: Date | null; car: Car | null }) {
+  const f = useForm({ job: 'mot', day: '', time: '', name: '', tel: '' }, (v) => ({
+    day: v.day ? '' : 'Pick a day.',
+    time: v.time ? '' : 'Pick a time.',
+    name: need.name(v.name),
+    tel: need.mobile(v.tel),
+  }))
+  const { v, set } = f
+  const j = JOBS.find((x) => x.id === v.job) ?? JOBS[0]
+  const sat = v.day !== '' && new Date(`${v.day}T12:00`).getDay() === 6
+  if (f.sent) {
+    return (
+      <Done title="Booked in" again="Book another car" onAgain={f.again}>
+        <p>
+          {j.name}
+          {car ? ` for ${car.reg}` : ''}, {niceDay(v.day)} at {v.time}. £{j.price}. We’ll text {v.tel.trim()} the day before, and again when it’s ready.
+        </p>
+      </Done>
+    )
+  }
   return (
-    <div className={styles.shot} aria-hidden="true">
-      <div className={styles.shotNav}>
-        <span className={styles.brand}>
-          <Mark />
-          <span className={styles.brandText}>
-            <b>Northgate Motors</b>
-            <span>MOT · Service · Repair</span>
-          </span>
-        </span>
-        <span className={styles.shotLinks}>{'Prices      MOT date      Book      Repairs      FAQ'}</span>
-        <span className={`${styles.btnGreen} ${styles.navCta}`}>Book an MOT</span>
+    <form {...f.form} className={s.form}>
+      <Pick kind="jobs" legend="What’s it in for?" name="job" value={v.job} onPick={(job) => set({ job })} options={JOBS.map((x) => ({ v: x.id, l: `${x.name} £${x.price}` }))} />
+      <DayPick days={nextDays(now, 8, HOURS)} value={v.day} onPick={(day) => set({ day, time: '' })} err={f.err('day')} />
+      <Pick legend="Drop it off at" name="time" value={v.time} onPick={(time) => set({ time })} err={f.err('time')} options={SLOTS.map((t, i) => ({ v: t, l: t, off: (sat && i > 3) || (v.day !== '' && pseudo(v.day + t) < 0.35) }))} />
+      <div className={s.two}>
+        <Field label="Your name" err={f.err('name')}>
+          <input {...f.bind('name')} autoComplete="name" />
+        </Field>
+        <Field label="Mobile" err={f.err('tel')}>
+          <input {...f.bind('tel')} type="tel" autoComplete="tel" />
+        </Field>
       </div>
-      <div className={styles.hero}>
-        <div className={styles.heroIn}>
-          <div className={styles.heroText}>
-            <p className={styles.kicker}>
-              <span>MOT</span>
-              <span>Servicing</span>
-              <span>Repairs</span>
-            </p>
-            <p className={styles.h1}>
-              Book your MOT in <span className={styles.underline}>under a minute.</span>
-            </p>
-            <p className={styles.lede}>
-              Enter your reg, pick a time, and we&rsquo;ll text you when it&rsquo;s done. Reminders every year, free.
-            </p>
-            <div className={styles.regHero}>
-              <span className={styles.regLabel}>Enter your registration</span>
-              <div className={styles.regRow}>
-                <span className={styles.plateInputWrap}>
-                  <span className={styles.plateBand}>UK</span>
-                  <span className={`${styles.plateInput} ${styles.platePh}`}>AB21 CDE</span>
-                </span>
-                <span className={styles.btnGreen}>Find my car</span>
-              </div>
-            </div>
+      <button type="submit" className={s.btn}>
+        Book {car ? car.reg : 'it'} in
+      </button>
+    </form>
+  )
+}
+
+export function Site() {
+  const now = useNow()
+  const [car, setCar] = useState<Car | null>(null)
+  const o = openNow(now, HOURS)
+  return (
+    <div className={root}>
+      <Intro slug="garage" name="Northgate Motors" className={s.intro} ms={2500}>
+        <Photo n="wall" alt="" eager />
+        <span className={s.door}>
+          <span>Northgate Motors</span>
+        </span>
+      </Intro>
+      <div className={frame}>
+        <Top now={now} car={car} setCar={setCar} />
+
+        <section className={s.book} id="book">
+          <div>
+            <h2>Book in</h2>
+            <p>There’s a kettle and a couple of chairs if you’d rather wait. If it fails, we show you why before we fix anything, and the retest’s free for ten working days.</p>
           </div>
-          <div className={styles.heroArt}>
-            <div className={styles.bay}>
-              <span className={styles.bayNo}>BAY 2</span>
-              <span className={styles.bayTag}>MOT · Class 4</span>
-            </div>
-            <Car colour="#15803d" lifted={false} />
+          <Book now={now} car={car} />
+        </section>
+
+        <section className={s.prices} id="prices">
+          <Photo n="tyre" alt="A mechanic in black gloves lifting a wheel onto a car" />
+          <div>
+            <h2>The other jobs</h2>
+            <dl>
+              {REPAIRS.map(([a, b]) => (
+                <div key={a}>
+                  <dt>{a}</dt>
+                  <dd>{b}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>Parts, labour and VAT. We send you a photo and a price by text, and you say yes or no.</p>
           </div>
-        </div>
-        <div className={styles.heroStrip}>
-          <span>£45 MOT, free retest within 10 working days</span>
-          <span>Text when it&rsquo;s done</span>
-          <span>Approve any repairs online first</span>
-        </div>
+        </section>
+
+        <section className={s.garage} id="garage">
+          <Photo n="under" alt="A mechanic standing under a raised car, looking up at the exhaust" className={s.g1} />
+          <div className={s.g2}>
+            <h2>Come and look underneath</h2>
+            <p>If something needs doing, you can walk under the car with us and see it. We keep the old parts in a box until you’ve gone, in case you want them.</p>
+          </div>
+          <Photo n="kit" alt="A worn socket set open on the bench" className={s.g3} />
+          <Photo n="hands" alt="Two mechanics working under the bonnet of a red car" className={s.g4} />
+        </section>
+
+        <section className={s.find} id="find">
+          <h2>Find us</h2>
+          <p>
+            Unit 9, Northgate Works, Preston. Turn in by the tile shop and keep left.
+            {o.text && <b> {o.text}.</b>}
+          </p>
+          <dl>
+            <dt>Monday to Friday</dt>
+            <dd>8am to 5.30pm</dd>
+            <dt>Saturday</dt>
+            <dd>8am to 12pm</dd>
+            <dt>Phone</dt>
+            <dd>01632 960739</dd>
+          </dl>
+        </section>
+
+        <footer className={s.foot}>
+          <p>Northgate Motors, Unit 9, Northgate Works, Preston.</p>
+          <p>
+            {FOOT} {credits}
+          </p>
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+/** Static first screen for the home-page wall: 1280 × 800, no hooks. */
+export function Shot() {
+  return (
+    <div className={`${root} ${s.shot}`} aria-hidden="true">
+      <div className={frame}>
+        <Top still />
       </div>
     </div>
   )

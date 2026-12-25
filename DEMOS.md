@@ -7,15 +7,24 @@ screens drifting past, and each one opens at `/demos/<slug>` as a full site.
 The bar is "would a real owner pay for this today". Each demo must feel like a
 different studio-quality site, not a recoloured template.
 
-## Files (one folder per demo, nothing shared between demos)
+## Files (one folder per demo)
 
 ```
 src/components/demos/<slug>/index.tsx      // exports Site and Shot
 src/components/demos/<slug>/styles.module.css
 ```
 
-Optional extra files inside the same folder (`parts.tsx`, `data.ts`) are fine.
-**Do not edit any file outside your own demo folders.** The registry
+`data.ts` holds prices, hours and words; `photos.ts` lists the photographs in
+`public/demos/<slug>/` with their sizes and photographers.
+
+`src/components/demos/_kit/` is the shared plumbing: the way in (`Intro`, once
+a visit, lets you in by itself), opening hours and dates, form checks
+(`useForm`), radio groups (`Pick`, `DayPick`), the confirmation panel (`Done`)
+and photo credits. It has **no look of its own**: its styles sit in `:where()`
+so a demo always wins, and the parts are styled through `data-k` names and
+`--k-*` variables. Layout, type, colour and copy never go in the kit.
+
+The registry
 (`src/components/demos/registry.ts`), the `/demos/[slug]` page and the wall
 are wired by the integrator.
 
@@ -85,9 +94,8 @@ still be pure (no hooks) so it is safe to render many times.
   `:global()` only for nothing; do not style `html`/`body`. Fonts: use the
   CSS variables already loaded globally — `var(--nb-sans)` (Inter),
   `var(--nb-display)` (Inter Tight), `var(--nb-mono)` (JetBrains Mono) — plus
-  system serif stacks (`Georgia, 'Times New Roman', serif` or
-  `'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif`). Give
-  each demo its own typographic personality from those.
+  one or two faces of the trade's own through `next/font/google` with
+  `preload: false`. Two demos never share a display face.
 - Accessible: semantic landmarks inside Site (`<header>`, `<main>`? — NO,
   the page already has `<main>`; use `<div>`/`<section>`/`<footer>`), one
   `<h1>`, real `<button>`s and `<label>`s, visible focus, 44px touch targets,
@@ -111,7 +119,7 @@ still be pure (no hooks) so it is safe to render many times.
 | photographer | Harbour Light | Date availability checker (calendar with booked dates), package comparison with add-ons and live total, enquiry form |
 | lashes | Kestrel Lash Studio | Booking: treatment → date → time → patch-test question → deposit summary; price list tabs |
 | barber | Fade & Fellow | Live wait-time board per barber (ticks down, simulated), join the queue, book a chair with barber choice |
-| tattoo | Black Fern Tattoo | Artist portfolio filter by style (drawn flash pieces in SVG), idea/booking form with reference image upload previews and placement, deposit summary |
+| tattoo | Black Fern Tattoo | Artist portfolio filter by style, idea/booking form with reference image upload previews and placement, deposit summary |
 | grooming | Bramble & Bone | Price calculator by size/coat/service, two-groomer booking calendar |
 | windows | Clearwater | Instant quote calculator (house type, extras, frequency) with live price and round sign-up; "skip a round" demo |
 | personal-trainer | Ironfield PT | Class timetable (week view, spaces left, book/cancel updates spaces), membership plan picker |

@@ -44,14 +44,6 @@ export default async function DemoPage({ params }: Props) {
         })()}
       </main>
       <aside className="demo-pitch" aria-label="About this demo">
-        <div>
-          <p className="label">What this one shows</p>
-          <ul>
-            {d.shows.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-        </div>
         <Link className="btn solid" href={`/start?like=${d.slug}`}>
           Want one like this?
         </Link>
