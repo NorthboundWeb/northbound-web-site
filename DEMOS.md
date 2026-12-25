@@ -28,7 +28,7 @@ export function Site(): React.JSX.Element
 
 /** The first screen only, for the home page wall: a static, light render at
  *  exactly 1280×800 CSS px, overflow hidden, no hooks, no state, no effects,
- *  no event handlers, no links, no images that load. It must look like the
+ *  no event handlers, no links. One small photo (`shot.webp`, 680px, lazy) at most. It must look like the
  *  top of Site (same nav, same hero) so a click from the wall lands on what
  *  was shown. It will be drawn 36 times on one page, so keep it lean
  *  (well under ~60 elements). */
@@ -47,9 +47,11 @@ still be pure (no hooks) so it is safe to render many times.
 - Every business is fictional. **No testimonials, star ratings, review
   counts, "trusted by", award badges, years-in-business or customer counts.**
   A made-up business with made-up praise still reads as fake social proof.
-- No real brand names, logos or people. No stock-photo URLs or external
-  images at all. Visuals are drawn: CSS gradients, shapes, inline SVG
-  illustration, patterns, type. Make them good: this is where 10/10 lives.
+- No real brand names, logos or named people. **Use real photographs**, not
+  drawn or AI-made pictures: free-licence stock (Unsplash, Pexels), saved into
+  `public/demos/<slug>/` as WebP (about 900px wide), never hot-linked, with
+  the photographers credited in the footer. `bakery` is the reference for the
+  look: photo-led, one strong colour, the trade's own typeface, plain words.
 - No phone-call buttons that dial (`tel:` links) — use "Book", "Message",
   "Get a quote". A displayed phone number is fine as text.
 - Each demo has a short legal-free footer: business name, place, hours, and a
@@ -104,7 +106,7 @@ still be pure (no hooks) so it is safe to render many times.
 | heating | Thornley Heating | Book-a-visit flow (problem type → day → time slot → details → confirm); "Is it an emergency?" triage that changes advice |
 | electrician | Brightline Electrical | Photo-quote form: pick job, upload photos (show previews with FileReader/URL.createObjectURL, revoke on cleanup), get an instant ballpark range; EICR certificate lookup by made-up reference |
 | garage | Northgate Motors | Reg lookup (UK reg format validation, deterministic fake car from the reg string), MOT due-date calculator + reminder sign-up, book MOT slot |
-| bakery | Saltmarsh Bakehouse | Order-ahead menu with basket (add/remove, quantities, totals), collection time picker, sold-out items; "open now?" from the hours |
+| bakery | Honeycomb Bakehouse | Birthday cake order slip with notice built in; "open now?" from the hours |
 | florist | Wild Stem | Shop with filters, product detail drawer, basket, delivery date with 1pm same-day cut-off countdown, card message |
 | photographer | Harbour Light | Date availability checker (calendar with booked dates), package comparison with add-ons and live total, enquiry form |
 | lashes | Kestrel Lash Studio | Booking: treatment → date → time → patch-test question → deposit summary; price list tabs |

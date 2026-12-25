@@ -1,859 +1,421 @@
 'use client'
+/* eslint-disable @next/next/no-img-element -- photos are already sized and compressed in public/demos/bakery */
 
-import { useEffect, useRef, useState, type FormEvent, type JSX, type MouseEvent } from 'react'
+import { Hanken_Grotesk, Libre_Caslon_Display, Libre_Caslon_Text } from 'next/font/google'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DAYS, dayError, firstCakeDay, MENU, MORNING, niceDay, openLine, SIZES, SPONGES, VELVET_EXTRA } from './data'
 import styles from './styles.module.css'
-import { HarbourMap, HeroLoaf, ItemArt, Mark } from './art'
-import { CATEGORIES, DAY_PLAN, FAQS, ITEMS, MAX_QTY, type Category, type Item } from './data'
-import {
-  DAY_NAMES,
-  collectionDays,
-  dateLabel,
-  dowOf,
-  fmtTime,
-  OPEN_DAYS,
-  money,
-  readClock,
-  shopStatus,
-  type Clock,
-  type Status,
-} from './time'
 
+/* Honeycomb Bakehouse: the sign on the bakery door and the price list on the
+   wall. Real photographs, custard yellow, one old bookish typeface. */
+
+const display = Libre_Caslon_Display({ weight: '400', subsets: ['latin'], variable: '--hb-display', preload: false })
+const text = Libre_Caslon_Text({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], variable: '--hb-text', preload: false })
+const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--hb-sans', preload: false })
+const fonts = `${display.variable} ${text.variable} ${sans.variable}`
+
+const SEEN = 'hb-in'
+const photo = (name: string) => `/demos/bakery/${name}.webp`
 const LINKS = [
-  { id: 'sb-order', label: 'Order ahead' },
-  { id: 'sb-day', label: 'The day' },
-  { id: 'sb-story', label: 'Our story' },
-  { id: 'sb-visit', label: 'Visit' },
+  { id: 'morning', label: 'The morning' },
+  { id: 'prices', label: 'Prices' },
+  { id: 'cakes', label: 'Birthday cakes' },
+  { id: 'visit', label: 'Find us' },
 ]
+const PHONE = '01632 960457'
 
-/** Smooth-scroll to an in-page section and move focus there for keyboard users. */
-function jump(e: MouseEvent<HTMLElement>, id: string): void {
-  const el = document.getElementById(id)
-  if (!el) return
-  e.preventDefault()
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  el.focus({ preventScroll: true })
-}
+const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-function cx(...names: (string | false | null | undefined)[]): string {
-  return names.filter(Boolean).join(' ')
-}
+/** Photographs behind the name. Shown once a visit; a click, key or scroll lets you in. */
+function Intro() {
+  const box = useRef<HTMLButtonElement>(null)
 
-type Basket = Record<string, number>
-
-/* ------------------------------------------------------------------ */
-
-export function Site(): JSX.Element {
-  const [clock, setClock] = useState<Clock | null>(null)
-  const [basket, setBasket] = useState<Basket>({})
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const tick = () => setClock(readClock())
-    const first = window.setTimeout(tick, 0)
-    const timer = window.setInterval(tick, 30_000)
+  useBeforePaint(() => {
+    const el = box.current
+    if (!el) return
+    let seen = false
+    try {
+      seen = sessionStorage.getItem(SEEN) !== null
+    } catch {}
+    if (seen) {
+      el.hidden = true
+      return
+    }
+    let timer = 0
+    const enter = () => {
+      if (el.dataset.out) return
+      el.dataset.out = '1'
+      try {
+        sessionStorage.setItem(SEEN, '1')
+      } catch {}
+      timer = window.setTimeout(() => (el.hidden = true), 850)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (['Escape', 'ArrowDown', 'PageDown'].includes(e.key)) enter()
+    }
+    el.addEventListener('click', enter)
+    window.addEventListener('keydown', key)
+    window.addEventListener('scroll', enter, { passive: true })
     return () => {
-      window.clearTimeout(first)
-      window.clearInterval(timer)
+      clearTimeout(timer)
+      el.removeEventListener('click', enter)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('scroll', enter)
     }
   }, [])
 
-  const setQty = (id: string, qty: number) => {
-    setBasket((prev) => {
-      const next: Basket = { ...prev }
-      if (qty <= 0) delete next[id]
-      else next[id] = Math.min(MAX_QTY, qty)
-      return next
-    })
-  }
-
-  const count = Object.values(basket).reduce((a, b) => a + b, 0)
-  const status = clock ? shopStatus(clock) : null
-
   return (
-    <div className={styles.root}>
-      <div className={styles.frame}>
-        <Nav count={count} open={menuOpen} onToggle={() => setMenuOpen((o) => !o)} onClose={() => setMenuOpen(false)} />
-        <Hero status={status} />
-        <Pledge />
-        <Order basket={basket} setQty={setQty} clear={() => setBasket({})} clock={clock} count={count} />
-        <Day />
-        <Story />
-        <Visit clock={clock} status={status} />
-        <Faq />
-        <Closing />
-        <Footer />
-      </div>
-    </div>
+    <button ref={box} type="button" className={styles.intro} aria-label="Come in to Honeycomb Bakehouse">
+      <img className={styles.introPhoto} src={photo('window')} alt="" />
+      <img className={styles.introPhoto} src={photo('hands')} alt="" />
+      <img className={styles.introPhoto} src={photo('loaves')} alt="" />
+      <span className={styles.introMark}>
+        <b>Honeycomb</b>
+        <i>Bakehouse</i>
+      </span>
+      <span className={styles.introEnter}>Tap anywhere to come in</span>
+      <span className={styles.introCredit}>
+        <img src="/brand/mark.png" alt="" />A Northbound Web creation
+      </span>
+    </button>
   )
 }
 
-/* ------------------------------------------------------------------ */
-
-function Nav({
-  count,
-  open,
-  onToggle,
-  onClose,
-}: {
-  count: number
-  open: boolean
-  onToggle: () => void
-  onClose: () => void
-}): JSX.Element {
+function Hours() {
   return (
-    <div
-      className={styles.nav}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose()
-      }}
-    >
-      <div className={styles.navIn}>
-        <a
-          href="#sb-top"
-          className={styles.brand}
-          onClick={(e) => {
-            onClose()
-            jump(e, 'sb-top')
-          }}
-        >
-          <Mark />
-          <span className={styles.brandName}>
-            Saltmarsh <span>Bakehouse</span>
-          </span>
-        </a>
-        <nav aria-label="Saltmarsh Bakehouse" className={styles.navLinks}>
-          <ul id="sb-menu" className={cx(styles.links, open && styles.linksOpen)}>
-            {LINKS.map((l) => (
-              <li key={l.id}>
-                <a
-                  href={`#${l.id}`}
-                  onClick={(e) => {
-                    onClose()
-                    jump(e, l.id)
-                  }}
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <a
-          href="#sb-basket"
-          className={styles.basketLink}
-          aria-label={`Basket, ${count} ${count === 1 ? 'item' : 'items'}`}
-          onClick={(e) => {
-            onClose()
-            jump(e, 'sb-basket')
-          }}
-        >
-          <BagIcon />
-          <span aria-hidden="true">Basket</span>
-          <span className={cx(styles.badge, count > 0 && styles.badgeOn)} aria-hidden="true">
-            {count}
-          </span>
-        </a>
-        <button
-          type="button"
-          className={styles.menuBtn}
-          aria-expanded={open}
-          aria-controls="sb-menu"
-          onClick={onToggle}
-        >
-          <span className={cx(styles.burger, open && styles.burgerOpen)} aria-hidden="true" />
-          <span className={styles.sr}>{open ? 'Close menu' : 'Open menu'}</span>
+    <dl className={styles.hours}>
+      <dt>Tuesday to Friday</dt>
+      <dd>7am to 3pm</dd>
+      <dt>Saturday</dt>
+      <dd>8am to 2pm</dd>
+      <dt>Sunday, Monday</dt>
+      <dd>Closed</dd>
+    </dl>
+  )
+}
+
+function CakeOrder({ first }: { first: string }) {
+  const [size, setSize] = useState(SIZES[0].id)
+  const [sponge, setSponge] = useState(SPONGES[0])
+  const [msg, setMsg] = useState('')
+  const [day, setDay] = useState('')
+  const [who, setWho] = useState('')
+  const [tel, setTel] = useState('')
+  const [errs, setErrs] = useState({ day: '', who: '', tel: '' })
+  const [sent, setSent] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+
+  const s = SIZES.find((x) => x.id === size) ?? SIZES[0]
+  const total = s.price + (sponge === 'Red velvet' ? VELVET_EXTRA : 0)
+  const dayOk = day !== '' && dayError(day, first) === ''
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const next = {
+      day: dayError(day, first),
+      who: who.trim() ? '' : 'Tell us who is collecting.',
+      tel: tel.replace(/\D/g, '').length >= 10 ? '' : 'Add a mobile number so we can text you.',
+    }
+    setErrs(next)
+    const bad = (['day', 'who', 'tel'] as const).find((k) => next[k])
+    if (bad) form.current?.querySelector<HTMLInputElement>(`[name="${bad}"]`)?.focus()
+    else setSent(true)
+  }
+
+  function again() {
+    setMsg('')
+    setDay('')
+    setWho('')
+    setTel('')
+    setSent(false)
+  }
+
+  if (sent) {
+    return (
+      <div className={styles.slip} role="status">
+        <h3 className={styles.doneTitle}>Order sent</h3>
+        <p>
+          Thanks, {who.trim()}. We will text {tel.trim()} today to confirm your {s.label} {sponge.toLowerCase()} cake for {niceDay(day)}.
+        </p>
+        <p className={styles.fine}>Demo only: nothing has been sent.</p>
+        <button type="button" className={styles.again} onClick={again}>
+          Start another order
         </button>
       </div>
-    </div>
-  )
-}
+    )
+  }
 
-function BagIcon(): JSX.Element {
   return (
-    <svg className={styles.bagIcon} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-
-function Hero({ status }: { status: Status | null }): JSX.Element {
-  return (
-    <section id="sb-top" className={styles.hero} aria-labelledby="sb-h1" tabIndex={-1}>
-      <div className={styles.heroText}>
-        <p className={styles.live}>
-          <span className={cx(styles.dot, status?.open && styles.dotOpen)} aria-hidden="true" />
-          {status ? (
-            <span>
-              <b>{status.line}</b> · {status.detail}
-            </span>
-          ) : (
-            <span>Open Tue–Sun · 7am–3pm</span>
-          )}
-        </p>
-        <h1 id="sb-h1" className={styles.h1}>
-          Bread worth <br />
-          the <em>queue.</em>
-        </h1>
-        <p className={styles.lede}>
-          Sourdough, buns and coffee from a little shop by the harbour. Order ahead and skip the line.
-        </p>
-        <div className={styles.ctas}>
-          <a href="#sb-order" className={styles.btn} onClick={(e) => jump(e, 'sb-order')}>
-            Order ahead
-          </a>
-          <a href="#sb-order" className={styles.btnLine} onClick={(e) => jump(e, 'sb-order')}>
-            See the menu
-          </a>
-        </div>
-        <dl className={styles.heroFacts}>
-          <div>
-            <dt>Sourdough</dt>
-            <dd>£4.80</dd>
-          </div>
-          <div>
-            <dt>Cardamom bun</dt>
-            <dd>£3.20</dd>
-          </div>
-          <div>
-            <dt>Celebration cakes</dt>
-            <dd>from £38</dd>
-          </div>
-        </dl>
+    <form ref={form} className={styles.slip} onSubmit={submit} noValidate>
+      <div className={styles.slipHead}>
+        <span>Cake order</span>
+        <small>No. 0148</small>
       </div>
-      <figure className={styles.heroArt}>
-        <HeroLoaf />
-        <figcaption>
-          <span>Fig. 1</span> Country sourdough, scored by hand before dawn.
-        </figcaption>
-      </figure>
-    </section>
-  )
-}
-
-function Pledge(): JSX.Element {
-  const points = [
-    { title: 'Order for collection', body: 'Pick a time, pay online, walk past the queue.' },
-    { title: 'A real menu', body: 'A page, not a PDF. Updated the moment something sells out.' },
-    { title: 'Today’s hours, first', body: 'Open or closed, right at the top.' },
-  ]
-  return (
-    <section className={styles.promise} aria-label="Why order ahead">
-      <ol>
-        {points.map((p, i) => (
-          <li key={p.title}>
-            <span className={styles.num}>No. {i + 1}</span>
-            <h2>{p.title}</h2>
-            <p>{p.body}</p>
-          </li>
+      <fieldset>
+        <legend>Size</legend>
+        {SIZES.map((x) => (
+          <label key={x.id} className={styles.opt}>
+            <input type="radio" name="size" value={x.id} checked={size === x.id} onChange={() => setSize(x.id)} />
+            <span>
+              {x.label}, serves {x.serves}
+            </span>
+            <b>£{x.price}</b>
+          </label>
         ))}
-      </ol>
-    </section>
+      </fieldset>
+      <label className={styles.field}>
+        Sponge
+        <select value={sponge} onChange={(e) => setSponge(e.target.value)}>
+          {SPONGES.map((x) => (
+            <option key={x} value={x}>
+              {x === 'Red velvet' ? `Red velvet (£${VELVET_EXTRA} extra)` : x}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={styles.field}>
+        Piped on top
+        <input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={28} placeholder="Happy birthday Amy" autoComplete="off" />
+      </label>
+      <label className={styles.field}>
+        Collect on
+        <input
+          type="date"
+          name="day"
+          min={first}
+          value={day}
+          aria-invalid={errs.day !== ''}
+          onChange={(e) => {
+            setDay(e.target.value)
+            setErrs({ ...errs, day: dayError(e.target.value, first) })
+          }}
+        />
+        <span className={styles.err}>{errs.day}</span>
+      </label>
+      <div className={styles.two}>
+        <label className={styles.field}>
+          Your name
+          <input name="who" autoComplete="name" value={who} aria-invalid={errs.who !== ''} onChange={(e) => setWho(e.target.value)} />
+          <span className={styles.err}>{errs.who}</span>
+        </label>
+        <label className={styles.field}>
+          Mobile number
+          <input name="tel" type="tel" autoComplete="tel" value={tel} aria-invalid={errs.tel !== ''} onChange={(e) => setTel(e.target.value)} />
+          <span className={styles.err}>{errs.tel}</span>
+        </label>
+      </div>
+      <p className={styles.sum} aria-live="polite">
+        {s.id === '8' ? 'An' : 'A'} {s.label} {sponge.toLowerCase()} cake, serving {s.serves}
+        {msg.trim() && `, with “${msg.trim()}” piped on top`}
+        {dayOk && `, ready to collect on ${niceDay(day)}`}. <b>£{total}</b>, paid when you collect.
+      </p>
+      <button type="submit" className={styles.send}>
+        Send the order
+      </button>
+      <p className={styles.fine}>You pay when you collect. Our kitchen uses wheat, milk, eggs and nuts, so we can’t promise anything is free from them.</p>
+    </form>
   )
 }
 
-/* ------------------------------------------------------------------ */
-
-type Line = { item: Item; qty: number }
-type Errors = { basket?: string; slot?: string; name?: string; contact?: string }
-type Confirmation = {
-  ref: string
-  name: string
-  when: string
-  lines: { name: string; qty: number; total: number }[]
-  total: number
-}
-
-function Order({
-  basket,
-  setQty,
-  clear,
-  clock,
-  count,
-}: {
-  basket: Basket
-  setQty: (id: string, qty: number) => void
-  clear: () => void
-  clock: Clock | null
-  count: number
-}): JSX.Element {
-  const [cat, setCat] = useState<Category | 'all'>('all')
-  const [dayKey, setDayKey] = useState<number | null>(null)
-  const [slotKey, setSlotKey] = useState<number | null>(null)
-  const [name, setName] = useState('')
-  const [contact, setContact] = useState('')
-  const [notes, setNotes] = useState('')
-  const [errors, setErrors] = useState<Errors>({})
-  const [done, setDone] = useState<Confirmation | null>(null)
-  const doneRef = useRef<HTMLHeadingElement>(null)
+export function Site() {
+  const [now, setNow] = useState<{ open: boolean; text: string } | null>(null)
+  const [first, setFirst] = useState('')
 
   useEffect(() => {
-    if (done) doneRef.current?.focus()
-  }, [done])
-
-  const lines: Line[] = ITEMS.filter((i) => (basket[i.id] ?? 0) > 0).map((i) => ({ item: i, qty: basket[i.id] }))
-  const total = lines.reduce((s, l) => s + l.qty * l.item.price, 0)
-  const notice = lines.reduce((n, l) => Math.max(n, l.item.notice ?? 0), 0)
-  const days = clock ? collectionDays(clock, notice) : []
-  const day = days.find((d) => d.serial === dayKey) ?? days[0] ?? null
-  const slot = day && slotKey !== null && day.slots.includes(slotKey) ? slotKey : null
-  const shown = cat === 'all' ? ITEMS : ITEMS.filter((i) => i.cat === cat)
-
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const next: Errors = {}
-    if (lines.length === 0) next.basket = 'Add something from the menu first.'
-    if (!day || slot === null) next.slot = 'Choose a day and a collection time.'
-    if (name.trim().length < 2) next.name = 'Add the name for the bag.'
-    const c = contact.trim()
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)
-    const phoneOk = /^[+\d][\d\s-]{8,}$/.test(c) && c.replace(/\D/g, '').length >= 10
-    if (!emailOk && !phoneOk) next.contact = 'Add an email or a mobile number so we can confirm.'
-    setErrors(next)
-    if (Object.keys(next).length > 0 || !day || slot === null) {
-      const firstId = next.basket ? 'sb-basket-title' : next.slot ? 'sb-time' : next.name ? 'sb-name' : 'sb-contact'
-      document.getElementById(firstId)?.focus()
-      return
+    const tick = () => {
+      const d = new Date()
+      setNow(openLine(d))
+      setFirst(firstCakeDay(d))
     }
-    const ref = `SB-${Date.now().toString(36).slice(-5).toUpperCase()}`
-    setDone({
-      ref,
-      name: name.trim(),
-      when: `${day.label === 'Today' || day.label === 'Tomorrow' ? day.label.toLowerCase() + ', ' : ''}${DAY_NAMES[dowOf(day.serial)]} ${day.sub} at ${fmtTime(slot)}`,
-      lines: lines.map((l) => ({ name: l.item.name, qty: l.qty, total: l.qty * l.item.price })),
-      total,
-    })
-    clear()
-  }
-
-  const restart = () => {
-    setDone(null)
-    setSlotKey(null)
-    setDayKey(null)
-    setNotes('')
-    setErrors({})
-  }
+    const start = setTimeout(tick, 0)
+    const every = setInterval(tick, 60_000)
+    return () => {
+      clearTimeout(start)
+      clearInterval(every)
+    }
+  }, [])
 
   return (
-    <section id="sb-order" className={styles.order} aria-labelledby="sb-order-h" tabIndex={-1}>
-      <header className={styles.sectionHead}>
-        <p className={styles.kicker}>Order ahead · collect from the side hatch</p>
-        <h2 id="sb-order-h" className={styles.h2}>
-          Today’s <em>counter</em>
-        </h2>
-        <p className={styles.sectionLede}>
-          Everything on the shelves this morning. Sold-out bakes are marked the moment the last one goes.
-        </p>
-      </header>
-
-      <div className={styles.orderGrid}>
-        <div className={styles.menuCol}>
-          <div className={styles.filters} role="group" aria-label="Filter the menu">
-            {[{ id: 'all' as const, label: 'Everything' }, ...CATEGORIES].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={styles.chip}
-                aria-pressed={cat === c.id}
-                onClick={() => setCat(c.id)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-          <ul className={styles.menu} aria-label="Menu">
-            {shown.map((item) => (
-              <MenuCard key={item.id} item={item} qty={basket[item.id] ?? 0} onQty={(q) => setQty(item.id, q)} />
-            ))}
-          </ul>
-          {count > 0 && !done && (
-            <a href="#sb-basket" className={styles.mobileBar} onClick={(e) => jump(e, 'sb-basket')}>
-              <span>
-                Basket · {count} {count === 1 ? 'item' : 'items'}
-              </span>
-              <b>{money(total)} →</b>
+    <div className={`${styles.root} ${fonts}`}>
+      <noscript>
+        <style>{`.${styles.intro}{display:none!important}`}</style>
+      </noscript>
+      <Intro />
+      <div className={styles.frame}>
+        <header className={styles.head}>
+          <div className={`${styles.wrap} ${styles.headIn}`}>
+            <a className={styles.logo} href="#top">
+              Honeycomb Bakehouse
             </a>
-          )}
-        </div>
+            <nav className={styles.nav} aria-label="Honeycomb Bakehouse">
+              {LINKS.map((l) => (
+                <a key={l.id} href={`#${l.id}`}>
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+            <span className={styles.tel}>{PHONE}</span>
+          </div>
+        </header>
 
-        <aside id="sb-basket" className={styles.basket} aria-labelledby="sb-basket-title" tabIndex={-1}>
-          <p className={styles.sr} aria-live="polite">
-            {done ? `Order placed. Reference ${done.ref}.` : ''}
-          </p>
-          <div>
-            {done ? (
-              <div className={styles.done}>
-                <p className={styles.kicker}>Order received · {done.ref}</p>
-                <h3 ref={doneRef} tabIndex={-1} className={styles.doneTitle}>
-                  Thank you, {done.name}.
-                </h3>
-                <p>
-                  Your bag will be ready for collection <b>{done.when}</b>. Come to the side hatch and give your
-                  name.
-                </p>
-                <ul className={styles.receipt}>
-                  {done.lines.map((l) => (
-                    <li key={l.name}>
-                      <span>
-                        {l.qty} × {l.name}
-                      </span>
-                      <span>{money(l.total)}</span>
-                    </li>
-                  ))}
-                  <li className={styles.receiptTotal}>
-                    <span>Total</span>
-                    <span>{money(done.total)}</span>
-                  </li>
-                </ul>
-                <p className={styles.demoNote}>Demo only: nothing has been sent and no payment has been taken.</p>
-                <button type="button" className={styles.btnLine} onClick={restart}>
-                  Start a new order
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={submit} noValidate className={styles.basketForm}>
-                <h3 id="sb-basket-title" tabIndex={-1} className={styles.basketTitle}>
-                  Your basket
-                </h3>
-                {lines.length === 0 ? (
-                  <p className={styles.empty}>
-                    Nothing in here yet. Add a loaf or two and pick a time to collect.
-                  </p>
-                ) : (
-                  <ul className={styles.lines}>
-                    {lines.map((l) => (
-                      <li key={l.item.id}>
-                        <div className={styles.lineMain}>
-                          <span className={styles.lineName}>{l.item.name}</span>
-                          <span className={styles.linePrice}>{money(l.qty * l.item.price)}</span>
-                        </div>
-                        <div className={styles.lineCtl}>
-                          <Stepper name={l.item.name} qty={l.qty} onQty={(q) => setQty(l.item.id, q)} />
-                          <button type="button" className={styles.remove} onClick={() => setQty(l.item.id, 0)}>
-                            Remove<span className={styles.sr}> {l.item.name}</span>
-                          </button>
-                        </div>
+        <section className={styles.hero} id="top">
+          <div className={styles.heroPic}>
+            <img src={photo('window')} width={1031} height={1600} alt="The bakery window, with loaves and doughnuts on the shelves and a jug of dried flowers" />
+          </div>
+          <div className={styles.heroTop}>
+            <h1>Honeycomb Bakehouse</h1>
+            <p className={styles.lede}>
+              Sourdough, pastries and birthday cakes, baked overnight on Bakers Lane in Andover. We start at four. When it’s gone, it’s gone.
+            </p>
+          </div>
+          <div className={styles.heroBot}>
+            <Hours />
+            <p className={styles.now}>
+              {now?.open && <b>Open now, </b>}
+              {now?.text}
+            </p>
+            <div className={styles.acts}>
+              <a href="#prices">What’s on the counter</a>
+              <a href="#cakes">Order a birthday cake</a>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.band} id="morning">
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <h2>The morning</h2>
+              <p>Everything on the counter is made here, in this order, on every day we’re open.</p>
+            </div>
+            <ol className={styles.reel}>
+              {MORNING.map((m) => (
+                <li key={m.img}>
+                  <img loading="lazy" src={photo(m.img)} width={m.w} height={m.h} alt={m.alt} />
+                  <time>{m.time}</time>
+                  <p>{m.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={`${styles.band} ${styles.prices}`} id="prices">
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <h2>On the counter</h2>
+              <p>A normal week’s prices. The blackboard by the till has the day’s extras.</p>
+            </div>
+            <div className={styles.menu}>
+              {MENU.map((g) => (
+                <div key={g.title}>
+                  <h3>{g.title}</h3>
+                  <ul>
+                    {g.items.map((x) => (
+                      <li key={x.name}>
+                        <span>{x.name}</span>
+                        <b>{x.price}</b>
+                        {x.note && <i>{x.note}</i>}
                       </li>
                     ))}
                   </ul>
-                )}
-                {errors.basket && lines.length === 0 && <p className={styles.error}>{errors.basket}</p>}
-                <p className={styles.total} aria-live="polite">
-                  <span>Total</span>
-                  <b>{money(total)}</b>
-                </p>
-
-                <fieldset className={styles.fieldset}>
-                  <legend>Collect on</legend>
-                  {notice > 0 && (
-                    <p className={styles.hint}>
-                      Celebration cakes need 48 hours’ notice, so the earliest days are hidden.
-                    </p>
-                  )}
-                  {clock === null ? (
-                    <p className={styles.hint}>Checking today’s times…</p>
-                  ) : (
-                    <div className={styles.days}>
-                      {days.map((d) => (
-                        <button
-                          key={d.serial}
-                          type="button"
-                          className={styles.dayChip}
-                          aria-pressed={day?.serial === d.serial}
-                          onClick={() => {
-                            setDayKey(d.serial)
-                            setSlotKey(null)
-                          }}
-                        >
-                          <b>{d.label}</b>
-                          <span>{d.sub}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </fieldset>
-
-                <div className={styles.field}>
-                  <label htmlFor="sb-time">Collection time</label>
-                  <select
-                    id="sb-time"
-                    value={slot === null ? '' : String(slot)}
-                    onChange={(e) => setSlotKey(e.target.value === '' ? null : Number(e.target.value))}
-                    aria-invalid={Boolean(errors.slot && slot === null)}
-                    aria-describedby={errors.slot && slot === null ? 'sb-time-err' : undefined}
-                    disabled={!day}
-                  >
-                    <option value="">Choose a time</option>
-                    {day?.slots.map((t) => (
-                      <option key={t} value={t}>
-                        {fmtTime(t)}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.slot && slot === null && (
-                    <p id="sb-time-err" className={styles.error}>
-                      {errors.slot}
-                    </p>
-                  )}
                 </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="sb-name">Name for the bag</label>
-                  <input
-                    id="sb-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'sb-name-err' : undefined}
-                  />
-                  {errors.name && (
-                    <p id="sb-name-err" className={styles.error}>
-                      {errors.name}
-                    </p>
-                  )}
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="sb-contact">Email or mobile</label>
-                  <input
-                    id="sb-contact"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    autoComplete="email"
-                    inputMode="email"
-                    aria-invalid={Boolean(errors.contact)}
-                    aria-describedby={errors.contact ? 'sb-contact-err' : 'sb-contact-hint'}
-                  />
-                  {errors.contact ? (
-                    <p id="sb-contact-err" className={styles.error}>
-                      {errors.contact}
-                    </p>
-                  ) : (
-                    <p id="sb-contact-hint" className={styles.hint}>
-                      For your confirmation, and a message if anything sells out.
-                    </p>
-                  )}
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="sb-notes">
-                    Notes <span className={styles.optional}>(optional)</span>
-                  </label>
-                  <textarea
-                    id="sb-notes"
-                    rows={2}
-                    value={notes}
-                    maxLength={200}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Sliced, allergies, a name on the cake…"
-                  />
-                </div>
-                <button type="submit" className={styles.submit}>
-                  Place order{total > 0 ? ` · ${money(total)}` : ''}
-                </button>
-                <p className={styles.demoNote}>Demo only: nothing is sent and no payment is taken.</p>
-              </form>
-            )}
+              ))}
+            </div>
+            <p className={styles.note}>Sourdough often sells out by 11 on Saturdays. Ring before 10 and we’ll put a loaf aside for you.</p>
           </div>
-        </aside>
-      </div>
-    </section>
-  )
-}
+        </section>
 
-function MenuCard({ item, qty, onQty }: { item: Item; qty: number; onQty: (q: number) => void }): JSX.Element {
-  return (
-    <li className={cx(styles.card, item.soldOut && styles.cardOut)}>
-      <div className={styles.cardArt}>
-        <ItemArt kind={item.art} />
-        {item.soldOut && (
-          <span className={styles.stamp} aria-hidden="true">
-            Sold out
-          </span>
-        )}
-      </div>
-      <div className={styles.cardBody}>
-        <div className={styles.cardHead}>
-          <h3>{item.name}</h3>
-          <span className={styles.price}>{money(item.price)}</span>
-        </div>
-        <p className={styles.cardNote}>{item.note}</p>
-        {item.notice ? <p className={styles.tag}>{item.notice} hours’ notice</p> : null}
-        <div className={styles.cardAction}>
-          {item.soldOut ? (
-            <p className={styles.outText}>Sold out today · back tomorrow</p>
-          ) : qty === 0 ? (
-            <button
-              type="button"
-              className={styles.add}
-              onClick={() => onQty(1)}
-              aria-label={`Add ${item.name}, ${money(item.price)}`}
-            >
-              Add <span aria-hidden="true">+</span>
-            </button>
-          ) : (
-            <Stepper name={item.name} qty={qty} onQty={onQty} />
-          )}
-        </div>
-      </div>
-    </li>
-  )
-}
+        <section className={`${styles.band} ${styles.cakes}`} id="cakes">
+          <div className={`${styles.wrap} ${styles.cakeGrid}`}>
+            <div className={styles.cakeText}>
+              <h2>Birthday cakes</h2>
+              <p>Made to order with three days’ notice, and collected from the shop. Choose the size and the sponge, tell us what to pipe on top, and we’ll text you to confirm.</p>
+            </div>
+            <figure className={styles.cakePic}>
+              <img loading="lazy" src={photo('cake')} width={900} height={1358} alt="Candles being lit on a birthday cake" />
+              <figcaption>Eight inch, with piped buttercream, strawberries and blueberries.</figcaption>
+            </figure>
+            <div className={styles.cakeForm}>
+              <CakeOrder first={first} />
+            </div>
+          </div>
+        </section>
 
-function Stepper({ name, qty, onQty }: { name: string; qty: number; onQty: (q: number) => void }): JSX.Element {
-  return (
-    <div className={styles.stepper} role="group" aria-label={`${name} quantity`}>
-      <button type="button" onClick={() => onQty(qty - 1)} aria-label={`One fewer ${name}`}>
-        −
-      </button>
-      <span className={styles.qty} aria-live="polite">
-        {qty}
-      </span>
-      <button type="button" onClick={() => onQty(qty + 1)} disabled={qty >= MAX_QTY} aria-label={`One more ${name}`}>
-        +
-      </button>
+        <section className={styles.band} id="visit">
+          <div className={styles.wrap}>
+            <div className={styles.secHead}>
+              <h2>Find us</h2>
+            </div>
+            <div className={styles.visit}>
+              <div>
+                <p className={styles.addr}>1 Bakers Lane, Andover</p>
+                <p>On the corner, with a bench outside.</p>
+                <dl className={styles.facts}>
+                  <dt>Parking</dt>
+                  <dd>Free for 30 minutes on the street outside</dd>
+                  <dt>Dogs</dt>
+                  <dd>Welcome inside, and there’s a water bowl by the door</dd>
+                  <dt>Paying</dt>
+                  <dd>Card or cash</dd>
+                  <dt>Phone</dt>
+                  <dd>{PHONE}</dd>
+                </dl>
+              </div>
+              <Hours />
+            </div>
+          </div>
+        </section>
+
+        <footer className={styles.foot}>
+          <div className={styles.wrap}>
+            <p className={styles.footName}>Honeycomb Bakehouse</p>
+            <p>
+              1 Bakers Lane, Andover. Open {DAYS[2]} to {DAYS[6]}. Birthday cakes need three days’ notice.
+            </p>
+            <p className={styles.credits}>
+              Concept site by Northbound Web. This business is made up. Photographs by Pinar Kucuk, Tetiana Padurets, Maria Orlova, Sitraka, Siebe Warmoeskerken and Aneta Pawlik on Unsplash.
+            </p>
+          </div>
+        </footer>
+      </div>
     </div>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-
-function Day(): JSX.Element {
-  return (
-    <section id="sb-day" className={styles.day} aria-labelledby="sb-day-h" tabIndex={-1}>
-      <header className={styles.sectionHead}>
-        <p className={styles.kicker}>From the ovens to the hatch</p>
-        <h2 id="sb-day-h" className={styles.h2}>
-          A day at the <em>bakehouse</em>
-        </h2>
-      </header>
-      <svg className={styles.arc} viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M10 112C260 -20 740 -20 990 112" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 7" />
-        <circle cx="500" cy="14" r="12" fill="#e2b05a" />
-      </svg>
-      <ol className={styles.timeline}>
-        {DAY_PLAN.map((s) => (
-          <li key={s.time}>
-            <span className={styles.time}>{s.time}</span>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-function Story(): JSX.Element {
-  return (
-    <section id="sb-story" className={styles.story} aria-labelledby="sb-story-h" tabIndex={-1}>
-      <div className={styles.storyHead}>
-        <p className={styles.kicker}>Our story</p>
-        <h2 id="sb-story-h" className={styles.h2}>
-          Slow dough, <em>small</em> shop.
-        </h2>
-      </div>
-      <div className={styles.storyBody}>
-        <p className={styles.dropcap}>
-          Saltmarsh is one oven, one long table and a window onto the yard. We mill nothing and pretend nothing: the
-          flour comes from growers we can drive to, the salt from the coast, and the starter has been fed every
-          afternoon since the day we opened.
-        </p>
-        <p>
-          Most of our dough rests overnight in the cold. It makes a deeper crust and a loaf that keeps for days, and it
-          means the only thing we rush is the coffee. When something runs out, it runs out. We would rather bake again
-          tomorrow than cut corners today.
-        </p>
-        <blockquote className={styles.pull}>
-          “If the bread is good, the queue looks after itself. Ordering ahead just lets you skip it.”
-        </blockquote>
-        <ul className={styles.values}>
-          <li>
-            <b>Flour</b> Stoneground, from farms within a morning’s drive
-          </li>
-          <li>
-            <b>Waste</b> Day-old loaves half price, the rest to the food bank
-          </li>
-          <li>
-            <b>Packaging</b> Paper bags, and a discount for your own
-          </li>
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-
-const WEEK = [1, 2, 3, 4, 5, 6, 0]
-
-function Visit({ clock, status }: { clock: Clock | null; status: Status | null }): JSX.Element {
-  const today = clock ? dowOf(clock.serial) : -1
-  return (
-    <section id="sb-visit" className={styles.visit} aria-labelledby="sb-visit-h" tabIndex={-1}>
-      <div className={styles.visitText}>
-        <p className={styles.kicker}>Visit</p>
-        <h2 id="sb-visit-h" className={styles.h2}>
-          Find the <em>yard</em>
-        </h2>
-        <div className={cx(styles.statusCard, status?.open && styles.statusOpen)}>
-          <span className={cx(styles.dot, status?.open && styles.dotOpen)} aria-hidden="true" />
-          {status ? (
-            <p>
-              <b>{status.line}</b>
-              <span>{status.detail}</span>
-            </p>
-          ) : (
-            <p>
-              <b>Tue–Sun, 7am–3pm</b>
-              <span>Closed Mondays</span>
-            </p>
-          )}
-        </div>
-        <table className={styles.hours}>
-          <caption className={styles.sr}>Opening hours</caption>
-          <tbody>
-            {WEEK.map((d) => {
-              const open = OPEN_DAYS.includes(d)
-              return (
-                <tr key={d} className={cx(d === today && styles.today)}>
-                  <th scope="row">
-                    {DAY_NAMES[d]}
-                    {d === today && <span className={styles.todayTag}>Today</span>}
-                  </th>
-                  <td>{open ? '7am – 3pm' : 'Closed'}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        <address className={styles.address}>
-          2 Net Loft Yard, Whitstable
-          <br />
-          Two minutes from the harbour car park
-        </address>
-        {clock && (
-          <p className={styles.hint}>
-            Today is {DAY_NAMES[today]} {dateLabel(clock.serial)}.
-          </p>
-        )}
-      </div>
-      <figure className={styles.map}>
-        <HarbourMap />
-        <figcaption>Not to scale. Look for the green door.</figcaption>
-      </figure>
-    </section>
-  )
-}
-
-function Faq(): JSX.Element {
-  return (
-    <section className={styles.faq} aria-labelledby="sb-faq-h">
-      <header className={styles.sectionHead}>
-        <p className={styles.kicker}>Questions</p>
-        <h2 id="sb-faq-h" className={styles.h2}>
-          Before you <em>come</em>
-        </h2>
-      </header>
-      <div className={styles.faqList}>
-        {FAQS.map((f) => (
-          <details key={f.q} className={styles.faqItem}>
-            <summary>
-              <span>{f.q}</span>
-              <span className={styles.plus} aria-hidden="true" />
-            </summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function Closing(): JSX.Element {
-  return (
-    <section className={styles.closing} aria-labelledby="sb-close-h">
-      <p className={styles.kickerLight}>Tomorrow’s dough is already proving</p>
-      <h2 id="sb-close-h" className={styles.closingTitle}>
-        Keep a loaf <em>back</em> for you.
-      </h2>
-      <a href="#sb-order" className={styles.btnLight} onClick={(e) => jump(e, 'sb-order')}>
-        Order ahead
-      </a>
-    </section>
-  )
-}
-
-function Footer(): JSX.Element {
-  return (
-    <footer className={styles.footer}>
-      <div className={styles.footBrand}>
-        <Mark />
-        <div>
-          <p className={styles.footName}>Saltmarsh Bakehouse</p>
-          <p>Bakery and café · Whitstable</p>
-        </div>
-      </div>
-      <p>Tue–Sun · 7am–3pm · Closed Mondays</p>
-      <p className={styles.concept}>Concept site by Northbound Web. This business is made up.</p>
-    </footer>
   )
 }
 
 /* ------------------------------------------------------------------ */
 
 /** Static first screen for the home-page wall: 1280 × 800, no hooks. */
-export function Shot(): JSX.Element {
+export function Shot() {
   return (
-    <div className={cx(styles.root, styles.shot)} aria-hidden="true">
+    <div className={`${styles.root} ${styles.shot} ${fonts}`} aria-hidden="true">
       <div className={styles.frame}>
-        <div className={styles.nav}>
-          <div className={styles.navIn}>
-            <span className={styles.brand}>
-              <Mark />
-              <span className={styles.brandName}>
-                Saltmarsh <span>Bakehouse</span>
-              </span>
+        <div className={styles.head}>
+          <div className={`${styles.wrap} ${styles.headIn}`}>
+            <span className={styles.logo}>Honeycomb Bakehouse</span>
+            <span className={styles.nav}>
+              {LINKS.map((l) => (
+                <span key={l.id}>{l.label}</span>
+              ))}
             </span>
-            <div className={styles.navLinks}>
-              <span className={styles.links}>
-                {LINKS.map((l) => (
-                  <span key={l.id} className={styles.fakeLink}>
-                    {l.label}
-                  </span>
-                ))}
-              </span>
-            </div>
-            <span className={styles.basketLink}>
-              <BagIcon />
-              <span>Basket</span>
-            </span>
+            <span className={styles.tel}>{PHONE}</span>
           </div>
         </div>
         <div className={styles.hero}>
-          <div className={styles.heroText}>
-            <p className={styles.live}>
-              <span className={cx(styles.dot, styles.dotOpen)} />
-              <span>
-                <b>Open today</b> · 7am – 3pm
-              </span>
-            </p>
-            <p className={styles.h1}>
-              Bread worth <br />
-              the <em>queue.</em>
-            </p>
-            <p className={styles.lede}>
-              Sourdough, buns and coffee from a little shop by the harbour. Order ahead and skip the line.
-            </p>
-            <div className={styles.ctas}>
-              <span className={styles.btn}>Order ahead</span>
-              <span className={styles.btnLine}>See the menu</span>
-            </div>
+          <div className={styles.heroPic}>
+            <img src={photo('shot')} width={680} height={1055} alt="" loading="lazy" draggable={false} />
           </div>
-          <div className={styles.heroArt}>
-            <HeroLoaf lean />
+          <div className={styles.heroTop}>
+            <p className={styles.h1}>Honeycomb Bakehouse</p>
+            <p className={styles.lede}>
+              Sourdough, pastries and birthday cakes, baked overnight on Bakers Lane in Andover. We start at four. When it’s gone, it’s gone.
+            </p>
+          </div>
+          <div className={styles.heroBot}>
+            <Hours />
+            <div className={styles.acts}>
+              <span>What’s on the counter</span>
+              <span>Order a birthday cake</span>
+            </div>
           </div>
         </div>
       </div>

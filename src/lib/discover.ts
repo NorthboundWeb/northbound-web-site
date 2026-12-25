@@ -94,7 +94,7 @@ export const comparisons: Comparison[] = [
   },
   {
     slug: 'bakery',
-    business: 'Saltmarsh Bakehouse',
+    business: 'Honeycomb Bakehouse',
     trade: 'Bakery and café',
     who: 'A village bakery with a queue out the door on Saturdays and a website nobody can find the opening hours on.',
     problem:
@@ -102,7 +102,7 @@ export const comparisons: Comparison[] = [
     changes: [
       { title: 'Opening hours on the first screen', detail: 'Today’s hours and whether they are open right now, before anything else.' },
       { title: 'The menu is a page, not a PDF', detail: 'Readable on a phone, searchable by Google, updated in minutes.' },
-      { title: 'Order ahead', detail: 'Collection orders through the site, confirmed by email, no phone tag.' },
+      { title: 'Cake orders', detail: 'Size, sponge, message and collection day in one form, with the three days’ notice built in.' },
       { title: 'Photos that load', detail: 'A handful of real photos, sized properly, instead of a slideshow that stalls.' },
     ],
     facts: [
@@ -113,21 +113,21 @@ export const comparisons: Comparison[] = [
     ],
     before: {
       style: 'template-2016',
-      title: 'Saltmarsh Bakehouse',
+      title: 'Honeycomb Bakehouse',
       tagline: 'Welcome to our website',
       nav: ['Home', 'About', 'Gallery', 'Menu (PDF)', 'Contact'],
-      body: 'Welcome to Saltmarsh Bakehouse! We are passionate about baking and pride ourselves on our delicious range of artisan breads, cakes and pastries. Please browse our site to find out more.',
+      body: 'Welcome to Honeycomb Bakehouse! We are passionate about baking and pride ourselves on our delicious range of artisan breads, cakes and pastries. Please browse our site to find out more.',
       phone: 'Click here for opening times',
     },
     after: {
-      name: 'Saltmarsh', bg: '#1f3d2b', ink: '#f6e7b4', accent: '#f2c94c', onAccent: '#1f3d2b', soft: '#2a4d38',
+      name: 'Honeycomb', bg: '#efcd5f', ink: '#1a1612', accent: '#1a1612', onAccent: '#fffdf8', soft: '#f7f4ed',
       kicker: 'Open today 7am – 3pm',
-      headline: 'Bread worth the queue.',
-      sub: 'Baked before dawn, every day. Order ahead and skip the Saturday line.',
-      ctaA: 'Order ahead', ctaB: 'See the menu',
+      headline: 'Sourdough, pastries, birthday cakes.',
+      sub: 'Baked overnight on Bakers Lane. When it’s gone, it’s gone.',
+      ctaA: 'Order a cake', ctaB: 'See the menu',
       tiles: [['Breakfast', 'From 7am'], ['Lunch', 'Till 3pm'], ['Cakes', 'Order for events']],
-      strip: 'Tuesday to Sunday · Closed Mondays',
-      phone: 'Order ahead',
+      strip: 'Tuesday to Saturday · Closed Sunday and Monday',
+      phone: 'Order a cake',
     },
   },
   {

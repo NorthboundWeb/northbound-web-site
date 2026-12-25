@@ -1,94 +1,88 @@
-/**
- * Saltmarsh Bakehouse — made-up bakery in Whitstable. Prices are the pretend
- * business's own, in pence. Nothing here is sent anywhere.
- */
+export const MORNING = [
+  { img: 'hands', w: 900, h: 1125, time: '4:00', alt: "A baker's hands dusting flour over a seeded loaf", text: 'The dough comes out of the fridge. Every loaf has had two days to rise slowly.' },
+  { img: 'loaves', w: 900, h: 1350, time: '7:00', alt: 'Floury sourdough loaves resting on hessian', text: 'The first sourdough comes out of the oven as we open the door.' },
+  { img: 'croissants', w: 900, h: 900, time: '8:30', alt: 'Croissants piled up in a basket behind the glass', text: 'Croissants and pain au chocolat, folded by hand the afternoon before.' },
+  { img: 'counter', w: 900, h: 1200, time: '10:00', alt: 'A full pastry counter with a label on everything', text: "The counter's full and the coffee's on. On Saturdays, come early for sourdough." },
+]
 
-export type Category = 'bread' | 'buns' | 'cakes' | 'coffee'
+export const MENU: { title: string; items: { name: string; price: string; note?: string }[] }[] = [
+  {
+    title: 'Bread',
+    items: [
+      { name: 'Country sourdough', price: '£4.80', note: '800g, two-day ferment' },
+      { name: 'Seeded rye', price: '£5.20', note: 'Sunflower, pumpkin and linseed' },
+      { name: 'White bloomer', price: '£3.60', note: 'Sliced for you if you ask' },
+      { name: 'Baguette', price: '£2.40', note: 'From 8am' },
+      { name: 'Rosemary focaccia', price: '£3.80', note: 'A slab, with sea salt' },
+    ],
+  },
+  {
+    title: 'Pastry and savoury',
+    items: [
+      { name: 'Butter croissant', price: '£2.60' },
+      { name: 'Pain au chocolat', price: '£2.90' },
+      { name: 'Almond croissant', price: '£3.40', note: "Made with yesterday's croissants" },
+      { name: 'Cinnamon bun', price: '£3.20', note: 'Out at 9' },
+      { name: 'Sausage roll', price: '£3.50', note: 'Pork and fennel, from the butcher next door' },
+    ],
+  },
+  {
+    title: 'Coffee and drinks',
+    items: [
+      { name: 'Espresso', price: '£2.40' },
+      { name: 'Flat white', price: '£3.30' },
+      { name: 'Latte', price: '£3.50', note: 'Oat milk at no extra cost' },
+      { name: 'Pot of tea', price: '£2.80' },
+      { name: 'Hot chocolate', price: '£3.40' },
+    ],
+  },
+]
 
-export type ArtKind =
-  | 'boule'
-  | 'rye'
-  | 'tin'
-  | 'fougasse'
-  | 'bun'
-  | 'knot'
-  | 'croissant'
-  | 'pain'
-  | 'roll'
-  | 'cakeLemon'
-  | 'cakeChoc'
-  | 'galette'
-  | 'cup'
-  | 'filter'
-  | 'beans'
+export const SIZES = [
+  { id: '6', label: '6 inch', serves: '8 to 10', price: 32 },
+  { id: '8', label: '8 inch', serves: '14 to 16', price: 44 },
+  { id: '10', label: '10 inch', serves: '20 to 24', price: 58 },
+]
+export const SPONGES = ['Vanilla', 'Lemon drizzle', 'Chocolate fudge', 'Carrot and walnut', 'Red velvet']
+export const VELVET_EXTRA = 4
 
-export type Item = {
-  id: string
-  name: string
-  /** Price in pence. */
-  price: number
-  note: string
-  cat: Category
-  art: ArtKind
-  soldOut?: boolean
-  /** Hours of notice needed before collection. */
-  notice?: number
+/** Opening hours by day of the week, 0 = Sunday. Days not listed are closed. */
+export const HOURS: Record<number, [number, number] | undefined> = { 2: [7, 15], 3: [7, 15], 4: [7, 15], 5: [7, 15], 6: [8, 14] }
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+const ampm = (h: number) => (h === 12 ? '12pm' : h > 12 ? `${h - 12}pm` : `${h}am`)
+
+export function openLine(now: Date): { open: boolean; text: string } {
+  const day = now.getDay()
+  const h = now.getHours() + now.getMinutes() / 60
+  const today = HOURS[day]
+  if (today && h >= today[0] && h < today[1]) return { open: true, text: `until ${ampm(today[1])}.` }
+  if (today && h < today[0]) return { open: false, text: `Closed right now. We open at ${ampm(today[0])} today.` }
+  for (let i = 1; i <= 7; i++) {
+    const next = HOURS[(day + i) % 7]
+    if (next) return { open: false, text: `Closed right now. We open again ${i === 1 ? 'tomorrow' : `on ${DAYS[(day + i) % 7]}`} at ${ampm(next[0])}.` }
+  }
+  return { open: false, text: '' }
 }
 
-export const CATEGORIES: { id: Category; label: string }[] = [
-  { id: 'bread', label: 'Bread' },
-  { id: 'buns', label: 'Buns & pastries' },
-  { id: 'cakes', label: 'Cakes' },
-  { id: 'coffee', label: 'Coffee' },
-]
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-export const ITEMS: Item[] = [
-  { id: 'sourdough', name: 'Country sourdough', price: 480, note: 'Baked from 4am, every day', cat: 'bread', art: 'boule' },
-  { id: 'rye', name: 'Seeded rye', price: 520, note: 'Sunflower, pumpkin and linseed', cat: 'bread', art: 'rye' },
-  { id: 'tin', name: 'Harbour white tin', price: 390, note: 'Soft crumb, for toast and sandwiches', cat: 'bread', art: 'tin' },
-  { id: 'fougasse', name: 'Olive & rosemary fougasse', price: 420, note: 'Torn and shared, best warm', cat: 'bread', art: 'fougasse', soldOut: true },
-  { id: 'cardamom', name: 'Cardamom bun', price: 320, note: 'Gone by eleven on Saturdays', cat: 'buns', art: 'bun' },
-  { id: 'cinnamon', name: 'Cinnamon knot', price: 320, note: 'Brown butter and muscovado', cat: 'buns', art: 'knot' },
-  { id: 'croissant', name: 'Butter croissant', price: 260, note: 'Laminated over three days', cat: 'buns', art: 'croissant' },
-  { id: 'pain', name: 'Pain au chocolat', price: 290, note: 'Two batons of dark chocolate', cat: 'buns', art: 'pain', soldOut: true },
-  { id: 'roll', name: 'Pork & fennel sausage roll', price: 380, note: 'Rough puff, flaky salt', cat: 'buns', art: 'roll' },
-  { id: 'lemon', name: 'Lemon & elderflower cake', price: 3800, note: 'Celebration cake, serves 12', cat: 'cakes', art: 'cakeLemon', notice: 48 },
-  { id: 'choc', name: 'Chocolate & sea salt cake', price: 4200, note: 'Celebration cake, serves 12', cat: 'cakes', art: 'cakeChoc', notice: 48 },
-  { id: 'galette', name: 'Seasonal fruit galette', price: 1800, note: 'Whole, serves 6. Fruit changes weekly', cat: 'cakes', art: 'galette' },
-  { id: 'flat', name: 'Flat white', price: 330, note: 'Ready at your collection time', cat: 'coffee', art: 'cup' },
-  { id: 'filter', name: 'Filter coffee', price: 280, note: 'This week: a washed coffee, bright and clean', cat: 'coffee', art: 'filter' },
-  { id: 'beans', name: 'House beans, 250g', price: 850, note: 'Whole bean or ground for you', cat: 'coffee', art: 'beans' },
-]
+/** The first day a cake can be collected: three days away, on a day the shop is open. */
+export function firstCakeDay(now: Date): string {
+  const d = new Date(now)
+  d.setDate(d.getDate() + 3)
+  while (!HOURS[d.getDay()]) d.setDate(d.getDate() + 1)
+  return iso(d)
+}
 
-export const MAX_QTY = 12
+export function niceDay(v: string): string {
+  const d = new Date(`${v}T12:00`)
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' })}`
+}
 
-export const DAY_PLAN: { time: string; title: string; body: string }[] = [
-  { time: '4.00am', title: 'The ovens go on', body: 'Yesterday’s dough comes out of the cold room and gets its last shape.' },
-  { time: '5.30am', title: 'First loaves out', body: 'Sourdough cools on the racks by the window. The street smells of crust.' },
-  { time: '7.00am', title: 'Doors open', body: 'Order-ahead bags are lined up by the side hatch, names on, ready.' },
-  { time: '11.00am', title: 'Buns run low', body: 'On Saturdays the cardamom buns are usually gone by now. Order ahead to keep one.' },
-  { time: '3.00pm', title: 'Closed, starter fed', body: 'We mix tomorrow’s dough and leave it to prove slowly overnight.' },
-]
-
-export const FAQS: { q: string; a: string }[] = [
-  {
-    q: 'How does ordering ahead work?',
-    a: 'Add what you want, pick a day and a collection time, and pay online. Your bag waits at the side hatch with your name on it, so you can walk past the queue.',
-  },
-  {
-    q: 'How much notice do celebration cakes need?',
-    a: 'Forty-eight hours. The order form only shows collection times that give us enough notice, so you cannot pick one that is too soon.',
-  },
-  {
-    q: 'Do you list allergens?',
-    a: 'Yes. Every item has a full allergen sheet on the counter, and you can add a note to your order. We bake with wheat, nuts, sesame and dairy in one small room, so we cannot promise anything is free from traces.',
-  },
-  {
-    q: 'What happens to bread that does not sell?',
-    a: 'Day-old loaves go into a half-price basket by the door until we close. Anything left after that goes to a local food bank.',
-  },
-  {
-    q: 'Can I bring my dog?',
-    a: 'Of course. There is a water bowl by the bench outside, and the odd crust for good behaviour.',
-  },
-]
+export function dayError(v: string, first: string): string {
+  if (!v) return 'Pick a day to collect.'
+  if (v < first) return `We need three days, so the first day we can do is ${niceDay(first)}.`
+  if (!HOURS[new Date(`${v}T12:00`).getDay()]) return "We're closed on Sundays and Mondays. Pick Tuesday to Saturday."
+  return ''
+}
