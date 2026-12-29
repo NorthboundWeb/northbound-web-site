@@ -181,9 +181,6 @@ export function Plans() {
       <div className="wrap pl-cta">
         <p className="pl-sum" aria-live="polite">{summaries[1]}</p>
         <div className="pl-acts">
-          <a className="pl-go" href={links[1]} target="_blank" rel="noopener noreferrer">
-            Message me about <span className="pl-who">{ult.name}</span>
-          </a>
           <Link href="/start">Start a project</Link>
         </div>
         <p className="pl-fine">
@@ -197,6 +194,26 @@ export function Plans() {
             </span>
           ))}
         </p>
+      </div>
+
+      {/* small button that stays with you down the page; press it and it opens */}
+      <div className="pl-float">
+        <div className="pl-fbody" id="pl-fbody">
+          <div>
+            <p className="pl-fsum">{summaries[1]}</p>
+            <a className="pl-go" href={links[1]} target="_blank" rel="noopener noreferrer">
+              Message me about <span className="pl-who">{ult.name}</span>
+            </a>
+          </div>
+        </div>
+        <button type="button" className="pl-fbtn" aria-expanded="false" aria-controls="pl-fbody" aria-label="Message me about this plan">
+          <svg className="pl-ichat" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z" />
+          </svg>
+          <svg className="pl-ix" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
     </PlansStage>
   )

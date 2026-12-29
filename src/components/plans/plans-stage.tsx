@@ -98,6 +98,7 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       heads.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)))
       if (changed) {
         fade($('.pl-sum'), () => summaries[cur - 1])
+        fade($('.pl-fsum'), () => summaries[cur - 1])
         fade($('.pl-who'), () => names[cur - 1])
         $<HTMLAnchorElement>('.pl-go').href = links[n - 1]
       }
@@ -252,6 +253,31 @@ export function PlansStage({ summaries, names, links, children }: Props) {
         { signal },
       )
     })
+
+    /* the message button: small until pressed */
+    const float = $('.pl-float')
+    const fbtn = $<HTMLButtonElement>('.pl-fbtn')
+    const setFloat = (open: boolean) => {
+      float.classList.toggle('pl-open', open)
+      fbtn.setAttribute('aria-expanded', String(open))
+    }
+    fbtn.addEventListener('click', () => setFloat(!float.classList.contains('pl-open')), { signal })
+    /* pressing elsewhere closes it, but choosing a plan just changes what it says */
+    document.addEventListener(
+      'click',
+      (e) => {
+        const t = e.target as Element
+        if (!t.closest('.pl-float, .pl-tb, .pl-sky')) setFloat(false)
+      },
+      { signal },
+    )
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape') setFloat(false)
+      },
+      { signal },
+    )
 
     /* the sunrise starts when the site's opening curtain has lifted */
     root.classList.add('pl-ready')
