@@ -32,13 +32,14 @@ export function PlansStage({ summaries, names, links, children }: Props) {
     const sun = $('.pl-sun')
     const disc = $('.pl-disc')
     const glow = $('.pl-glow')
+    const lights = $$('.pl-sky-glow, .pl-water')
     const glints = $$('.pl-t.pl-r')
 
     /* pos is where the sun stands: 0 Pro, 1 Ultimate, 2 Custom, and anything between */
     let pos = 1, vel = 0, goal = 1, cur = 2, born = 0, last = 0, raf = 0
     let drag: { x: number; from: number; w: number; at: number; moved: boolean } | null = null
     const lag = glints.map(() => 1)
-    const height = (p: number) => Math.min(0.9, 0.38 + 0.24 * p)
+    const height = (p: number) => Math.min(0.9, 0.56 + 0.14 * p)
     const place = (el: HTMLElement, p: number, extra = '') => {
       el.style.transform = `translateX(${((p - 1) * 100).toFixed(2)}%)${extra}`
     }
@@ -55,17 +56,18 @@ export function PlansStage({ summaries, names, links, children }: Props) {
           pos += vel * dt
         }
       }
-      const up = calm ? 1 : out(clamp((now - born) / 1100, 0, 1))
+      const up = calm ? 1 : out(clamp((now - born) / 2600, 0, 1))
       let busy = !!drag || up < 1 || Math.abs(goal - pos) > 0.0005 || Math.abs(vel) > 0.003
       place(sun, pos)
       place(glow, pos)
+      lights.forEach((el) => place(el, pos))
       glow.style.opacity = String(up)
       disc.style.transform = `translateY(${((1 - height(pos) * up) * 100).toFixed(2)}%)`
       let lead = pos
       glints.forEach((el, i) => {
         lag[i] += (lead - lag[i]) * (calm ? 1 : 1 - Math.exp(-dt / 0.022))
         const behind = Math.abs(lead - lag[i])
-        const grown = calm ? 1 : out(clamp((now - born - 420 - i * 60) / 620, 0, 1))
+        const grown = calm ? 1 : out(clamp((now - born - 1300 - i * 75) / 700, 0, 1))
         place(el, lag[i], ` scaleX(${(grown * (1 + Math.min(0.55, behind * 3))).toFixed(3)})`)
         if (grown < 1 || behind > 0.0005) busy = true
         lead = lag[i]
@@ -303,6 +305,7 @@ export function PlansStage({ summaries, names, links, children }: Props) {
     root.classList.add('pl-ready')
     const rise = () => {
       born = performance.now()
+      root.classList.add('pl-risen')
       run()
     }
     const first = document.documentElement.dataset.nbIntro !== 'seen'
