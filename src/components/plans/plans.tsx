@@ -205,7 +205,17 @@ export function Plans() {
             </div>
             {[a, b, c].map((v, k) => (
               <div key={k} className={`pl-c pl-c${k + 1}`} role="cell">
-                {value(v)}
+                {v === true ? (
+                  <span className="pl-sunny">
+                    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                      <circle cx="18" cy="18" r="17" />
+                      <path pathLength="1" d="M11.5 18.8 16.2 23.4 25 13.4" />
+                    </svg>
+                    <span className="sr">Included</span>
+                  </span>
+                ) : (
+                  value(v)
+                )}
               </div>
             ))}
           </div>

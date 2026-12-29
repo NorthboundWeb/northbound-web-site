@@ -215,3 +215,19 @@ html:not([data-theme="dark"]) .pl-dawn { background: radial-gradient(45% 72% at 
   .pl-stars i, .pl-sea b, .pl-sea s { animation: none; }
   .pl-dawn, .pl-stars, .pl-water div, .pl-ridge g, .pl-hz i, .pl-hd button, body:has(.pl) .page-head > * { transition: none; }
 }
+
+/* Work system's tick: a small sun that rises over its line, then lights with Custom */
+.pl-c svg { display: inline-block; }
+.pl-sunny { display: inline-block; width: 36px; height: 36px; margin-top: -4px; clip-path: inset(-24px -24px 0); vertical-align: middle; }
+.pl-sunny.pl-up { clip-path: inset(-24px); transition: clip-path 0s .8s; }
+.pl-c .pl-sunny svg { display: block; width: 100%; height: 100%; border-radius: 50%; transform: translateY(105%); transition: transform .8s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.pl-c .pl-sunny.pl-up svg { transform: none; }
+.pl-sunny circle { fill: transparent; stroke: currentColor; stroke-width: 1.5; transition: fill .35s, stroke .35s; }
+.pl-sunny path { stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.1; transition: stroke .35s, stroke-dashoffset .4s ease-out .6s; }
+.pl-sunny.pl-up path { stroke-dashoffset: 0; }
+.pl-tb[data-s="3"] .pl-sunny circle { fill: var(--light); stroke: var(--light); }
+.pl-tb[data-s="3"] .pl-sunny path { stroke: var(--bg); }
+.pl-tb[data-s="3"] .pl-sunny svg { box-shadow: 0 0 12px 1px rgba(205,222,255,.45), 0 0 30px 8px rgba(47,123,255,.38); }
+html:not([data-theme="dark"]) .pl-tb[data-s="3"] .pl-sunny svg { box-shadow: 0 0 26px 6px rgba(47,123,255,.22); }
+@media (min-width: 820px) { .pl-sunny { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .pl-c .pl-sunny svg, .pl-sunny path { transition: none; } }

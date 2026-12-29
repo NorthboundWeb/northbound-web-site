@@ -301,6 +301,18 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       { signal },
     )
 
+    /* the little sun beside Work system comes up when you reach it */
+    const small = $('.pl-sunny')
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        small.classList.add('pl-up')
+        seen.disconnect()
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    )
+    seen.observe(small.parentElement as Element)
+
     /* the sunrise starts when the site's opening curtain has lifted */
     root.classList.add('pl-ready')
     const rise = () => {
@@ -313,6 +325,7 @@ export function PlansStage({ summaries, names, links, children }: Props) {
 
     return () => {
       off.abort()
+      seen.disconnect()
       clearTimeout(start)
       timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
