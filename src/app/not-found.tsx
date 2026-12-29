@@ -8,7 +8,7 @@ export default function NotFound() {
         That page is not here<span className="kick">.</span>
       </h1>
       <p className="sub" style={{ marginInline: 'auto' }}>
-        It may have moved. Head home, or get a free model built.
+        It may have moved. Head home, or tell me what you need.
       </p>
       <p style={{ marginTop: 28, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
         <Link className="btn solid" href="/">

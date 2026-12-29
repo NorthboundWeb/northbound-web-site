@@ -177,7 +177,7 @@ export type SendInput = { kind: ChatKind; body: string; clientId: string | null;
 /**
  * Adds a message to a conversation. A request must be about a client that
  * belongs to the team member whose conversation it is. "Request a build" also
- * moves that client from "Talked to" to "Wants a model".
+ * moves that client from "Talked to" to "Wants a website".
  *
  * `moved` says whether a client changed, so the caller knows to send the list again.
  */

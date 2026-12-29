@@ -20,7 +20,7 @@ export function PitchMode() {
   const qa = useMemo(() => answers(kit), [kit])
   const line = script(kit)
   const c = kit.contact
-  const startMsg = `Here’s the link to start the free model of your website: ${c.startHost}. It takes a couple of minutes and goes straight to Che. The model is free. You only pay if you want the final site.`
+  const startMsg = `Here’s the link to start your website: ${c.startHost}. It takes a couple of minutes and goes straight to Che.`
 
   return (
     <>

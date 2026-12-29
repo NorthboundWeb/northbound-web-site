@@ -1,0 +1,203 @@
+import Link from '@/components/turn-link'
+import { whatsappHref } from '@/lib/contact'
+import { buildPackages } from '@/lib/services'
+import { PlansStage } from './plans-stage'
+import './plans.css'
+
+/**
+ * The plan comparison: a sun stands on the horizon over the chosen plan and its
+ * reflection runs down that column as the lines of the table. This file is the
+ * markup; the movement is in plans-stage.tsx. Prices come from
+ * src/lib/services.ts, so change them there.
+ */
+const [pro, ult, custom] = buildPackages
+const PLANS = [pro, ult, custom]
+
+type Val = string | true | null
+
+/* feature, Pro, Ultimate, Custom, what it means */
+const ROWS: [string, Val, Val, Val, string][] = [
+  ['Setup', `£${pro.setup}`, `£${ult.setup}`, 'Quoted', 'A one-off payment, made before I start, to get your website designed, built and online.'],
+  ['Pages', '5', '8', 'Agreed', 'How many pages your website is built with. Each one is designed for phones and computers.'],
+  ['Priority', 'Standard', 'High', 'High', 'High priority requests go to the front of the queue.'],
+  ['Small edits a month', '2', '6', 'Agreed', 'Quick changes such as text, photos, prices or opening hours.'],
+  ['New page', null, 'Every 3 months', 'Agreed', 'An extra page added to your website, such as a gallery, a new service or an offer.'],
+  ['Google profile updates', null, 'Monthly', 'Monthly', 'I keep your Google business listing fresh with new posts and details.'],
+  ['Visitor report', null, 'Monthly', 'Monthly', 'A simple summary of how many people visited and what they looked at.'],
+  ['Work system', null, null, true, 'A private tool built for your business, such as job tracking, stock or staff logs.'],
+  ['A year up front', `£${pro.yearly}`, `£${ult.yearly}`, 'Quoted', 'Pay for a year in one go instead of monthly. It works out a bit cheaper. Setup is paid as well.'],
+]
+
+const EVERY: [string, Val, string][] = [
+  ['Hosting and backups', true, 'I keep your website online and save copies, so it can be restored if something goes wrong.'],
+  ['Security', '24/7', 'Automatic protection runs day and night to help keep your website safe.'],
+  ['Site health check', 'Monthly', 'Every month I check speed, links and forms, then fix any problems I find.'],
+  ['Reply time', 'ASAP', 'Send me a message and I will get back to you as soon as I can.'],
+  ['Booking and ordering', true, 'Your customers can book or order straight from your website.'],
+]
+
+/* The reflection under the horizon: distance down, width as a share of a column, and a small stray glint (offset, width). */
+const SEA: [number, number, [number, number] | null][] = [
+  [5, 0.74, null],
+  [11, 0.55, [0.36, 0.07]],
+  [17, 0.66, null],
+  [24, 0.42, [-0.31, 0.1]],
+  [32, 0.54, null],
+  [41, 0.34, [0.27, 0.06]],
+]
+/* then one glint on every line of the table, wider the closer it gets */
+const WIDTHS = [0.42, 0.52, 0.47, 0.6, 0.54, 0.68, 0.62, 0.78, 0.9]
+const INSETS = [[1, 4], [0, 0], [3, 1], [0, 2], [1, 0]]
+
+const vars = (o: Record<string, string | number>) => o as React.CSSProperties
+
+function value(v: Val) {
+  if (v === true)
+    return (
+      <>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3.5 9.5 7.3 13.2 14.5 5" />
+        </svg>
+        <span className="sr">Included</span>
+      </>
+    )
+  if (v === null)
+    return (
+      <>
+        <span className="pl-no" aria-hidden="true" />
+        <span className="sr">Not included</span>
+      </>
+    )
+  return v
+}
+
+/** A feature's name (press it) and the explanation whose words fly out of it. */
+function Name({ id, name }: { id: string; name: string }) {
+  return (
+    <button type="button" className="pl-q" aria-expanded="false" aria-controls={id}>
+      <span className="pl-tx">{name}</span>
+      <span className="pl-ic" aria-hidden="true" />
+    </button>
+  )
+}
+
+function Meaning({ id, text }: { id: string; text: string }) {
+  return (
+    <div className="pl-p" id={id}>
+      <div>
+        <p>
+          {text.split(' ').map((w, i) => (
+            <span key={i}>
+              <i>{w}</i>{' '}
+            </span>
+          ))}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export function Plans() {
+  const summaries = PLANS.map((p) =>
+    p.setup === null ? `Quoted in writing before anything starts. From £${p.monthly} a month.` : `£${p.setup} to set up, then £${p.monthly} a month.`,
+  )
+  const links = PLANS.map((p) => whatsappHref(`Hi Che, I’d like to talk about the ${p.name} plan.`))
+
+  return (
+    <PlansStage summaries={summaries} names={PLANS.map((p) => p.name)} links={links}>
+      <div className="pl-sky pl-g" data-noswipe aria-hidden="true">
+        <div className="pl-track">
+          <div className="pl-t pl-sun">
+            <div className="pl-disc" />
+          </div>
+        </div>
+      </div>
+      <div className="pl-hz" aria-hidden="true">
+        <div className="pl-g">
+          <div className="pl-track">
+            <div className="pl-t pl-glow">
+              <i />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="pl-tb" role="table" aria-label="Compare the Pro, Ultimate and Custom plans" data-s="2">
+        <div className="pl-sea pl-g" aria-hidden="true">
+          <div className="pl-track">
+            {SEA.map(([y, w, stray], n) => (
+              <div key={y} className="pl-t pl-r">
+                <b style={vars({ '--y': `${y}px`, '--w': w, '--h': `${(1.6 + n * 0.12).toFixed(2)}px`, '--a': (1 - n * 0.04).toFixed(2) })} />
+                {stray && <s style={vars({ '--y': `${y + 1}px`, '--o': stray[0], '--w': stray[1], '--h': '1.5px', '--a': 0.8 })} />}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="pl-hd pl-g" role="row">
+          <span className="sr" role="columnheader">Feature</span>
+          {PLANS.map((p, i) => (
+            <div key={p.slug} className={`pl-c pl-c${i + 1}`} role="columnheader">
+              <button type="button" aria-pressed={i === 1}>
+                <b>{p.name}</b>
+                <strong>£{p.monthly}</strong>
+                <small>{p.variable ? 'a month or more' : 'a month'}</small>
+              </button>
+            </div>
+          ))}
+        </div>
+        {ROWS.map(([name, a, b, c, info], i) => (
+          <div key={name} className={`pl-rw pl-g pl-f${i === ROWS.length - 1 ? ' pl-tot' : ''}`} role="row" style={vars({ '--i': i + 2 })}>
+            <div className="pl-lb" role="rowheader">
+              <Name id={`pl-p${i}`} name={name} />
+              <Meaning id={`pl-p${i}`} text={info} />
+            </div>
+            <div className="pl-lt" aria-hidden="true">
+              <div className="pl-t pl-r">
+                <b style={vars({ '--w': WIDTHS[i], '--h': '2.4px', '--a': (0.95 - i * 0.03).toFixed(2) })} />
+              </div>
+            </div>
+            {[a, b, c].map((v, k) => (
+              <div key={k} className={`pl-c pl-c${k + 1}`} role="cell">
+                {value(v)}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <section className="pl-all wrap" aria-labelledby="pl-all-h">
+        <h2 id="pl-all-h">In every plan</h2>
+        <ul>
+          {EVERY.map(([name, v, info], i) => (
+            <li key={name} className="pl-f" style={vars({ '--l': `${INSETS[i][0]}%`, '--r': `${INSETS[i][1]}%` })}>
+              <Name id={`pl-e${i}`} name={name} />
+              <span className="pl-v">{value(v)}</span>
+              <Meaning id={`pl-e${i}`} text={info} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="wrap pl-cta">
+        <p className="pl-sum" aria-live="polite">{summaries[1]}</p>
+        <div className="pl-acts">
+          <a className="pl-go" href={links[1]} target="_blank" rel="noopener noreferrer">
+            Message me about <span className="pl-who">{ult.name}</span>
+          </a>
+          <Link href="/start">Start a project</Link>
+        </div>
+        <p className="pl-fine">
+          The setup cost is paid before I start. Monthly payments are due on the 1st. Your domain and content are always yours, and the website is yours after 12 months. Leave sooner and you can buy it for £{pro.buyout} on Pro or £{ult.buyout} on Ultimate. <Link href="/terms">Full terms</Link>
+        </p>
+        <p className="pl-fine">
+          Full details of each build: {PLANS.map((p, i) => (
+            <span key={p.slug}>
+              {i > 0 && ', '}
+              <Link href={`/services/${p.slug}`}>{p.name}</Link>
+            </span>
+          ))}
+        </p>
+      </div>
+    </PlansStage>
+  )
+}

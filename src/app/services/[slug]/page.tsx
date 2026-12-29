@@ -2,19 +2,10 @@ import type { Metadata } from 'next'
 import Link from '@/components/turn-link'
 import { notFound } from 'next/navigation'
 import { PageShell } from '@/components/page-shell'
-import {
-  ANNUAL_TERMS,
-  COMPLIMENTARY_MONTH_TERMS,
-  TIMELINE_TERMS,
-  buildPackages,
-  managementPlans,
-  managementTerms,
-} from '@/lib/services'
-
-const SLUGS = [...buildPackages.map((p) => p.slug), 'management']
+import { TIMELINE_TERMS, buildPackages, everyPlan, priceLine } from '@/lib/services'
 
 export function generateStaticParams() {
-  return SLUGS.map((slug) => ({ slug }))
+  return buildPackages.map(({ slug }) => ({ slug }))
 }
 
 type Props = { params: Promise<{ slug: string }> }
@@ -22,64 +13,11 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const p = buildPackages.find((x) => x.slug === slug)
-  return { title: p ? `${p.name} website` : 'Website management' }
+  return { title: p ? `${p.name} website` : 'Services' }
 }
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params
-
-  if (slug === 'management') {
-    return (
-      <PageShell>
-        <section className="page-head wrap">
-          <p className="eyebrow">
-            <Link href="/services">Services</Link> / Management
-          </p>
-          <h1 className="section-h big">
-            Looked after.
-            <span>Once it is live.</span>
-          </h1>
-          <p className="section-sub">{COMPLIMENTARY_MONTH_TERMS}</p>
-        </section>
-        <section className="band wrap">
-          <div className="pkg-grid">
-            {managementPlans.map((m) => (
-              <article key={m.slug} className="pkg">
-                <h2 className="pkg-h">{m.name}</h2>
-                <p className="pkg-price">
-                  {m.slug === 'custom-management' && <small>from </small>}£{m.price}
-                  <small>/month</small>
-                </p>
-                <p className="pkg-sum">{m.summary}</p>
-                <ul className="ticks">
-                  {m.includes.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-                <p className="pkg-time">{m.changeTime}</p>
-              </article>
-            ))}
-          </div>
-          <p className="note" style={{ marginTop: 20 }}>
-            {ANNUAL_TERMS}
-          </p>
-          <ul className="terms">
-            {managementTerms.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          <div className="detail-cta">
-            <Link className="btn solid" href="/start">
-              Start a project
-            </Link>
-            <Link className="text-link" href="/services">
-              All services
-            </Link>
-          </div>
-        </section>
-      </PageShell>
-    )
-  }
 
   const p = buildPackages.find((x) => x.slug === slug)
   if (!p) notFound()
@@ -93,10 +31,7 @@ export default async function ServicePage({ params }: Props) {
         </p>
         <h1 className="section-h big">
           {p.name}.
-          <span>
-            {p.variable ? 'From ' : ''}£{p.price}
-            {p.variable ? ', quoted in writing.' : ', fixed.'}
-          </span>
+          <span>{priceLine(p)}.</span>
         </h1>
         <p className="section-sub">{p.summary}</p>
       </section>
@@ -106,6 +41,12 @@ export default async function ServicePage({ params }: Props) {
           <h2 className="detail-h">What you get</h2>
           <ul className="ticks big">
             {p.includes.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <h2 className="detail-h" style={{ marginTop: 36 }}>Every month</h2>
+          <ul className="ticks big">
+            {[...p.everyMonth, ...everyPlan].map((x) => (
               <li key={x}>{x}</li>
             ))}
           </ul>
@@ -120,18 +61,21 @@ export default async function ServicePage({ params }: Props) {
           <p>
             <b>{p.timeline}.</b> {TIMELINE_TERMS}
           </p>
-          {p.freeAdvancedMonth && (
-            <>
-              <p className="label" style={{ marginTop: 20 }}>
-                Management
-              </p>
-              <p>{COMPLIMENTARY_MONTH_TERMS}</p>
-            </>
-          )}
           <p className="label" style={{ marginTop: 20 }}>
             Payment
           </p>
-          <p>Half to start, half once the site is complete and approved, before it goes live.</p>
+          <p>
+            {p.setup === null
+              ? `Setup and monthly price quoted in writing, from £${p.monthly} a month.`
+              : `£${p.setup} to set up, paid before I start. Then £${p.monthly} a month, taken on the 1st, or £${p.yearly} for a year up front.`}
+          </p>
+          <p className="label" style={{ marginTop: 20 }}>
+            Ownership
+          </p>
+          <p>
+            Your domain and content are always yours. The website is yours after 12 months
+            {p.buyout === null ? '.' : `, or buy it sooner for £${p.buyout}.`}
+          </p>
           <Link className="btn solid wide-btn" href="/start">
             {p.cta}
           </Link>
@@ -145,16 +89,16 @@ export default async function ServicePage({ params }: Props) {
             <Link key={o.slug} href={`/services/${o.slug}`} className="other">
               <b>{o.name}</b>
               <span>
-                {o.variable ? 'from ' : ''}£{o.price}
+                {o.variable ? 'from ' : ''}£{o.monthly} a month
               </span>
               <span className="arr" aria-hidden="true">
                 →
               </span>
             </Link>
           ))}
-          <Link href="/services/management" className="other">
-            <b>Management</b>
-            <span>from £29/month</span>
+          <Link href="/services" className="other">
+            <b>All plans</b>
+            <span>side by side</span>
             <span className="arr" aria-hidden="true">
               →
             </span>

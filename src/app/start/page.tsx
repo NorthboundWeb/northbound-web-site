@@ -3,7 +3,7 @@ import { StartFlow } from '@/components/start-flow'
 
 export const metadata: Metadata = {
   title: 'Start a project',
-  description: 'Get a free model of your website built. The final website is paid for, and only if you like the model.',
+  description: 'Tell me what you need built. Plans from £39 a month, after a one-off setup.',
 }
 
 export default function StartPage() {

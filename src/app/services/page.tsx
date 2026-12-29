@@ -1,17 +1,7 @@
 import type { Metadata } from 'next'
-import Link from '@/components/turn-link'
 import { PageShell } from '@/components/page-shell'
-import {
-  ADVANCED_MANAGEMENT_PRICE,
-  ANNUAL_TERMS,
-  COMPLIMENTARY_MONTH_TERMS,
-  TIMELINE_TERMS,
-  buildPackages,
-  commercialTerms,
-  managementPlans,
-  managementTerms,
-  standards,
-} from '@/lib/services'
+import { Plans } from '@/components/plans/plans'
+import { commercialTerms, managementTerms, standards} from '@/lib/services'
 
 export const metadata: Metadata = { title: 'Services' }
 
@@ -19,91 +9,15 @@ export default function ServicesPage() {
   return (
     <PageShell>
       <section className="page-head wrap">
-        <p className="eyebrow">Services</p>
+        <p className="eyebrow">Services / Management</p>
         <h1 className="section-h big">
-          Three builds.
-          <span>One price on each.</span>
+          Looked after.
+          <span>Once it is live.</span>
         </h1>
-        <p className="section-sub">
-          Pro and Ultimate are fixed prices. Custom starts from £249 and is quoted in writing. Monthly management is optional, from £
-          {ADVANCED_MANAGEMENT_PRICE}.
-        </p>
+        <p className="section-sub">Press a plan to see what you get. Press a feature to see what it means.</p>
       </section>
 
-      <section className="band wrap" aria-labelledby="builds">
-        <h2 id="builds" className="sr">
-          Website builds
-        </h2>
-        <div className="pkg-grid">
-          {buildPackages.map((p) => (
-            <article key={p.slug} className={`pkg${p.badge ? ' feat' : ''}`}>
-              <div className="pkg-top">
-                <h3>{p.name}</h3>
-                {p.badge && <span className="badge">{p.badge}</span>}
-              </div>
-              <p className="pkg-price">
-                {p.variable && <small>from </small>}£{p.price}
-              </p>
-              <p className="pkg-sum">{p.summary}</p>
-              <ul className="ticks">
-                {p.includes.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-              <p className="pkg-time">
-                <b>{p.timeline}.</b> {TIMELINE_TERMS}
-              </p>
-              <div className="pkg-actions">
-                <Link className="btn solid" href="/start">
-                  {p.cta}
-                </Link>
-                <Link className="text-link" href={`/services/${p.slug}`}>
-                  Full details
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="band wrap" aria-labelledby="mgmt">
-        <h2 id="mgmt" className="section-h">
-          Management.
-          <span>Optional. First month free.</span>
-        </h2>
-        <p className="section-sub">{COMPLIMENTARY_MONTH_TERMS}</p>
-        <div className="pkg-grid">
-          {managementPlans.map((m) => (
-            <article key={m.slug} className="pkg">
-              <h3>{m.name}</h3>
-              <p className="pkg-price">
-                {m.slug === 'custom-management' && <small>from </small>}£{m.price}
-                <small>/month</small>
-              </p>
-              <p className="pkg-sum">{m.summary}</p>
-              <ul className="ticks">
-                {m.includes.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-              <p className="pkg-time">{m.changeTime}</p>
-            </article>
-          ))}
-        </div>
-        <p className="note" style={{ marginTop: 20 }}>
-          {ANNUAL_TERMS}
-        </p>
-        <ul className="terms">
-          {managementTerms.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        <p style={{ marginTop: 20 }}>
-          <Link className="text-link" href="/services/management">
-            More on management
-          </Link>
-        </p>
-      </section>
+      <Plans />
 
       <section className="band wrap" aria-labelledby="standards">
         <h2 id="standards" className="section-h">
@@ -137,6 +51,14 @@ export default function ServicesPage() {
               </ul>
             </div>
           ))}
+          <div>
+            <h3>Your plan</h3>
+            <ul>
+              {managementTerms.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
     </PageShell>

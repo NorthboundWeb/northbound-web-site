@@ -5,32 +5,32 @@
  * price the website doesn't.
  */
 import { INSTAGRAM_HANDLE, WHATSAPP_NUMBER } from '@/lib/contact'
-import { ADVANCED_MANAGEMENT_PRICE, COMPLIMENTARY_MONTH_TERMS, MANAGEMENT_YEAR_PRICE, buildPackages } from '@/lib/services'
+import { buildPackages } from '@/lib/services'
 import { demos } from '@/lib/showcase'
 import { site } from '@/lib/site'
 
 export type KitPackage = {
   slug: string
   name: string
-  price: number
+  monthly: number
+  yearly: number | null
+  setup: number | null
+  buyout: number | null
   /** True where the price is a starting point that Che quotes, not a fixed figure. */
   variable: boolean
   badge: string | null
   highlights: string[]
-  freeMonth: boolean
 }
 
 export type Kit = {
   packages: KitPackage[]
-  management: { monthly: number; yearly: number }
-  freeMonthTerms: string
   contact: {
     whatsappDigits: string
     whatsappDisplay: string
     instagram: string
     siteHost: string
     siteUrl: string
-    /** The public "get a free model" page: where a customer starts. */
+    /** The public "Start a project" page: where a customer starts. */
     startUrl: string
     startHost: string
   }
@@ -51,14 +51,14 @@ export function kitData(): Kit {
     packages: buildPackages.map((p) => ({
       slug: p.slug,
       name: p.name,
-      price: p.price,
+      monthly: p.monthly,
+      yearly: p.yearly,
+      setup: p.setup,
+      buyout: p.buyout,
       variable: !!p.variable,
       badge: p.badge ?? null,
       highlights: p.highlights,
-      freeMonth: !!p.freeAdvancedMonth,
     })),
-    management: { monthly: ADVANCED_MANAGEMENT_PRICE, yearly: MANAGEMENT_YEAR_PRICE },
-    freeMonthTerms: COMPLIMENTARY_MONTH_TERMS,
     contact: {
       whatsappDigits: WHATSAPP_NUMBER,
       whatsappDisplay: ukDisplay(WHATSAPP_NUMBER),

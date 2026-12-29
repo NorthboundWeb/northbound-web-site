@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from '@/components/turn-link'
 import { PageShell } from '@/components/page-shell'
 import { BANK_DETAILS } from '@/lib/contact'
-import { COMPLIMENTARY_MONTH_TERMS, commercialTerms, managementTerms } from '@/lib/services'
+import { commercialTerms, managementTerms } from '@/lib/services'
 
 export const metadata: Metadata = { title: 'Terms' }
 
@@ -35,9 +35,8 @@ export default function TermsPage() {
           ))}
 
           <div style={{ marginBottom: 28 }}>
-            <h2 className="section-h" style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}>Website management plans</h2>
+            <h2 className="section-h" style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}>Your plan</h2>
             <ul style={{ maxWidth: '46rem', paddingLeft: 20, display: 'grid', gap: 8 }}>
-              <li>{COMPLIMENTARY_MONTH_TERMS}</li>
               {managementTerms.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -56,10 +55,10 @@ export default function TermsPage() {
           </div>
 
           <p style={{ maxWidth: '46rem' }}>
-            Prices and packages are on the <Link href="/services">services page</Link>. How I handle your details is in the{' '}
+            Prices and plans are on the <Link href="/services">services page</Link>. How I handle your details is in the{' '}
             <Link href="/privacy">privacy notice</Link>. Questions about any of this: <Link href="/email">email me</Link>.
           </p>
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated 1 November 2026.</p>
+          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated 29 December 2026.</p>
         </div>
       </section>
     </PageShell>

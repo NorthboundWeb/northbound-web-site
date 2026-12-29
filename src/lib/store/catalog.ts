@@ -1,18 +1,17 @@
 /**
  * Everything on the store, in one list. Edit products here, not in JSX.
  *
- * Prices: website builds and management plans come from src/lib/services.ts
+ * Prices: website plans come from src/lib/services.ts
  * (the real, published prices). Physical products and tablet systems have
  * `price: null` until Che sets one, and show "Price on request" — never put a
  * made-up number here.
  */
-import { buildPackages, managementPlans } from '@/lib/services'
+import { buildPackages, everyPlan, priceLine } from '@/lib/services'
 
-export type CategoryId = 'websites' | 'care' | 'nfc-cards' | 'reviews' | 'tap' | 'tablets'
+export type CategoryId = 'websites' | 'nfc-cards' | 'reviews' | 'tap' | 'tablets'
 
 export const CATEGORIES: { id: CategoryId; label: string; blurb: string }[] = [
-  { id: 'websites', label: 'Websites', blurb: 'Built for you, priced up front.' },
-  { id: 'care', label: 'Care plans', blurb: 'Hosting, security and updates each month. Optional.' },
+  { id: 'websites', label: 'Websites', blurb: 'A setup cost, then one monthly plan.' },
   { id: 'nfc-cards', label: 'NFC business cards', blurb: 'Tap a phone to share your details.' },
   { id: 'reviews', label: 'Google review stands', blurb: 'Customers tap their phone to leave a review.' },
   { id: 'tap', label: 'Tap & scan', blurb: 'Stands, tags and stickers that open a link.' },
@@ -62,26 +61,14 @@ const websites: Product[] = buildPackages.map((p) => ({
   category: 'websites',
   name: `${p.name} website`,
   summary: p.summary,
-  details: [...p.includes, `${p.timeline}.`, ...(p.note ? [p.note] : [])],
-  price: p.price,
+  details: [`${priceLine(p)}.`, ...p.includes, ...p.everyMonth, ...everyPlan, `${p.timeline}.`, ...(p.note ? [p.note] : [])],
+  price: p.monthly,
   pricePrefix: p.variable ? 'from' : undefined,
-  tags: ['website', 'site', 'web design', 'build', p.slug, p.bestFor],
+  priceSuffix: 'a month',
+  tags: ['website', 'monthly', 'care', 'hosting', 'site', 'web design', 'build', p.slug, p.bestFor],
   art: { kind: 'site', tone: p.slug as 'pro' | 'ultimate' | 'custom' },
   startHref: '/start',
   badge: p.badge,
-}))
-
-const care: Product[] = managementPlans.map((m, i) => ({
-  id: m.slug,
-  category: 'care',
-  name: m.name,
-  summary: m.summary,
-  details: [...m.includes, m.changeTime, 'Your first month is free, and it does not turn into a paid plan unless you say so.'],
-  price: m.price,
-  pricePrefix: m.slug === 'custom-management' ? 'from' : undefined,
-  priceSuffix: 'a month',
-  tags: ['management', 'hosting', 'maintenance', 'updates', 'support', 'monthly', 'care'],
-  art: { kind: 'plan', level: (i + 1) as 1 | 2 | 3 },
 }))
 
 const physical: Product[] = [
@@ -267,7 +254,7 @@ const physical: Product[] = [
   },
 ]
 
-export const PRODUCTS: Product[] = [...websites, ...care, ...physical]
+export const PRODUCTS: Product[] = [...websites, ...physical]
 
 export function priceLabel(p: Product) {
   if (p.price === null) return 'Price on request'

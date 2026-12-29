@@ -223,12 +223,12 @@ export type MethodRow = {
 }
 
 export const methods: MethodRow[] = [
-  { label: 'Up-front cost', builder: 'Free – £20/month', agency: '£2,000 – £10,000+', northbound: '£249 – £349 fixed', best: 'builder' },
+  { label: 'Up-front cost', builder: 'Free – £20/month', agency: '£2,000 – £10,000+', northbound: '£79 setup, then from £39/month', best: 'builder' },
   { label: 'Time to live', builder: 'An afternoon', agency: '6 – 12 weeks', northbound: '7 – 15 working days', best: 'builder' },
   { label: 'Who does the work', builder: 'You do', agency: 'A team, through an account manager', northbound: 'One developer, directly', best: 'northbound' },
   { label: 'Designed for your business', builder: 'A template, adjusted', agency: 'Yes', northbound: 'Yes', best: 'agency' },
   { label: 'Speed on a phone', builder: 'Often slow — heavy scripts', agency: 'Varies', northbound: 'Pre-rendered, served from the edge', best: 'northbound' },
-  { label: 'You own it', builder: 'No — it lives on their platform', agency: 'Usually', northbound: 'Yes — code, domain and all', best: 'northbound' },
-  { label: 'Can you move it later', builder: 'Not without rebuilding', agency: 'Usually', northbound: 'Yes — hand over the repo', best: 'northbound' },
-  { label: 'Looked after afterwards', builder: 'Up to you', agency: 'Retainer, often £300+/month', northbound: 'From £29/month, first month free', best: 'northbound' },
+  { label: 'You own it', builder: 'No — it lives on their platform', agency: 'Usually', northbound: 'Domain and content always; the site after 12 months', best: 'northbound' },
+  { label: 'Can you move it later', builder: 'Not without rebuilding', agency: 'Usually', northbound: 'Yes, once the site is yours', best: 'northbound' },
+  { label: 'Looked after afterwards', builder: 'Up to you', agency: 'Retainer, often £300+/month', northbound: 'Included in your monthly plan', best: 'northbound' },
 ]

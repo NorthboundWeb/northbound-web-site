@@ -127,7 +127,7 @@ export function analyse(input: ScanInput): ScanResult {
       score: 5,
       grade: 'Poor',
       verdict: 'This is a social page or listing, not a website of their own.',
-      pitch: 'Great lead: they have no website. Pitch a first site, with the free model.',
+      pitch: 'Great lead: they have no website. Pitch a first site.',
       keep: [{ id: 'social', title: 'They’re active online', detail: 'They already have a page people can find. Their photos and reviews from it can go on a proper site.', weight: 1 }],
       change: [{ id: 'own-site', title: 'Get a website of their own', detail: 'A social page can’t show up properly on Google for their trade and town, and they don’t control it. A simple site with their number, hours, prices and photos fixes that.', weight: 1 }],
       facts: [{ label: 'Address', value: input.finalUrl }],
@@ -273,9 +273,9 @@ export function analyse(input: ScanInput): ScanResult {
   }[grade]
   let pitch = {
     Strong: 'Hard sell. Lead with management or one specific improvement, not a rebuild.',
-    Decent: 'Worth a message. Pitch the top two or three changes with a free model.',
-    Weak: 'Good lead. Pitch a rebuild with a free model.',
-    Poor: 'Great lead. Pitch a rebuild with a free model.',
+    Decent: 'Worth a message. Pitch the top two or three changes.',
+    Weak: 'Good lead. Pitch a rebuild.',
+    Poor: 'Great lead. Pitch a rebuild.',
   }[grade]
 
   if (broken) {

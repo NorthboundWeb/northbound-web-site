@@ -1,9 +1,8 @@
 # Northbound Web — live site
 
-This repo (`NorthboundWeb/Northbound-Trial`, Vercel project `northbound-trial`)
-is the **live site** at northboundweb.co.uk. `NorthboundWeb/northbound-web-site`
-is now the draft/sandbox copy. The old motorway design is on that repo's
-`backup-before-trial-switch` branch. Next.js 16 App Router, Tailwind CSS v4,
+This repo (`NorthboundWeb/northbound-web-site`, branch `main`, Vercel project
+`northbound-web-site`) is the **live site** at northboundweb.co.uk.
+`Northbound-Trial` is an old copy and does not hold the domain. Next.js 16 App Router, Tailwind CSS v4,
 TypeScript, deployed on Vercel. Old routes (/contact, /discover, /projects,
 /approach) redirect in `next.config.ts` and must keep doing so.
 
@@ -22,7 +21,8 @@ session.
 
 ## Pages
 
-`/` home, `/services` and `/services/[pro|ultimate|custom|management]`,
+`/` home, `/services` and `/services/[pro|ultimate|custom]` (`/services` is the plan comparison in
+`src/components/plans/`; `/services/management` redirects to it),
 `/work` and `/work/[slug]` (made-up concept businesses from
 `src/lib/discover.ts`; always labelled as concepts), `/about`, `/tools` (the
 site self-check, runs in the browser only), `/start`, `/demos/[slug]`. Package
@@ -32,7 +32,7 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
 
 ## How it fits together
 
-- `/start` — "Start a project", the free-build request
+- `/start` — "Start a project", the website request
   (`src/components/start-flow.tsx`): offer, what to build, details, photos
   (up to 6, shrunk in the browser), links, delivery date, about you, review.
   The calendar marks today Processing, the next 3 days Building (neither
@@ -75,8 +75,7 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
     one-tap chat requests (`REQUESTS`) and the owner's quick replies
     (`REPLIES`); `kit.ts` reads prices, contact details and demos from the same
     files the public site uses. Never type a price into the kit. The copy rules
-    above apply here too: the free thing is a "model", the final website is
-    paid, estimates are never promises, contact is by message and there are no
+    above apply here too: nothing is free, estimates are never promises, contact is by message and there are no
     `tel:` links (a client's UK mobile opens WhatsApp, an @handle Instagram).
   - Sign-in (`auth.ts`): name + code. The owner adds a member, which makes a
     starter code that stays readable to him until the member sets their own;
@@ -172,12 +171,13 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
 
 ## Copy rules (same as the live site)
 
-Prices are real: Pro £249, Ultimate £349, management £29 a month or £150 a year, and
-Custom management from £29 a month, first month free and optional. No unlimited or guaranteed promises, no invented
-social proof. The free build is for a client's **first** website only (no deposit, buy it
-only if you like it, no further contact if not); every later website or system
-starts with the 50% deposit. That is Che's own wording; keep it as written.
-The 72-hour build is an estimate, never a guarantee.
+Prices are real and live in `src/lib/services.ts`: Pro £79 setup then £39 a month (£420 a year),
+Ultimate £79 setup then £59 a month (£640 a year), Custom from £59 a month with setup quoted.
+Setup is paid in full before building; monthly is due on the 1st. Domain and content are always
+the client's; the website is theirs after 12 months, or bought sooner for £249 / £349.
+There is **no** free build, free preview, free model, free month or deposit offer: Che removed
+them all on 29 Dec 2026. Do not reintroduce them. No unlimited or guaranteed promises, no
+invented social proof. The 72-hour build is an estimate, never a guarantee.
 
 ## Known gaps
 

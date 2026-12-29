@@ -99,15 +99,15 @@ see it.
 
 | Request | What it sends you |
 | --- | --- |
-| **Request a build** | "Please build a free model for …" with the client's saved details |
+| **Request a build** | "Please start a build for …" with the client's saved details |
 | **They want to buy** | "… wants to buy." |
 | **Custom price** | Asks you to price something, with a line saying what the customer needs |
-| **Change a model** | A change to a model you've built, with a line saying what |
+| **Change a website** | A change to a model you've built, with a line saying what |
 | **Any update?** | A nudge about one client |
 
 They tap a request, pick which saved client it is about, and it is sent. They
 can also type anything. **Request a build** is on every client's card too, and
-it moves that client to "Wants a model" by itself.
+it moves that client to "Wants a website" by itself.
 
 **What you see.** `Chat` lists your team, whoever wrote last at the top, with
 a count of what you haven't read. Open one to read and reply. A request shows

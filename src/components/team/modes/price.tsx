@@ -4,22 +4,20 @@ import { useState } from 'react'
 import { gbp, priceMessage } from '@/lib/team/copy'
 import { CopyButton, useTeam, waLink } from '../ui'
 
-type Care = 'none' | 'monthly' | 'yearly'
+type Pay = 'monthly' | 'yearly'
 
-/** Pick a website and how it's looked after, see what they pay, send them the price. */
+/** Pick a plan and how it is paid, see what they pay, send them the price. */
 export function PriceMode() {
   const { kit, viewer, ask } = useTeam()
   const [slug, setSlug] = useState(kit.packages[0]?.slug ?? 'pro')
-  const [care, setCare] = useState<Care>('none')
+  const [pay, setPay] = useState<Pay>('monthly')
   const p = kit.packages.find((x) => x.slug === slug) ?? kit.packages[0]
-  const m = kit.management
-  const paidCare: Care = p.variable ? 'none' : care
-  const message = priceMessage(kit, { pkg: p.slug, care: paidCare })
+  const message = priceMessage(kit, { pkg: p.slug, pay })
   const seller = viewer.me.role !== 'admin'
 
   return (
     <div className="tk-stack">
-      <div className="tk-opts" role="radiogroup" aria-label="Website">
+      <div className="tk-opts" role="radiogroup" aria-label="Plan">
         {kit.packages.map((k) => (
           <label key={k.slug} className="tk-opt">
             <input type="radio" name="tk-pkg" checked={k.slug === p.slug} onChange={() => setSlug(k.slug)} />
@@ -32,17 +30,18 @@ export function PriceMode() {
             </span>
             <span className="tk-opt-p">
               {k.variable && <small>from</small>}
-              {gbp(k.price)}
+              {gbp(k.monthly)}
+              <small>a month</small>
             </span>
           </label>
         ))}
       </div>
 
-      {p.variable ? (
+      {p.setup === null || p.yearly === null ? (
         <section className="tk-box">
           <h2 className="tk-h">Che prices this one</h2>
           <p className="tk-p">
-            {p.name} builds start from {gbp(p.price)}. He agrees the price with the customer before any work is charged.
+            {p.name} starts from {gbp(p.monthly)} a month. He quotes the setup and monthly price before anything starts.
           </p>
           {seller && (
             <div className="tk-row">
@@ -55,34 +54,27 @@ export function PriceMode() {
       ) : (
         <>
           <div>
-            <h2 className="tk-h">Looked after?</h2>
-            <div className="tk-opts" role="radiogroup" aria-label="Having it looked after">
+            <h2 className="tk-h">How do they pay?</h2>
+            <div className="tk-opts" role="radiogroup" aria-label="How they pay">
               <label className="tk-opt">
-                <input type="radio" name="tk-care" checked={care === 'none'} onChange={() => setCare('none')} />
-                <span className="tk-opt-t">
-                  <b>No, just the website</b>
-                </span>
-                <span className="tk-opt-p">{gbp(0)}</span>
-              </label>
-              <label className="tk-opt">
-                <input type="radio" name="tk-care" checked={care === 'monthly'} onChange={() => setCare('monthly')} />
+                <input type="radio" name="tk-pay" checked={pay === 'monthly'} onChange={() => setPay('monthly')} />
                 <span className="tk-opt-t">
                   <b>Monthly</b>
-                  <small>Hosting, upkeep and up to 2 hours of changes.{p.freeMonth ? ' First month free.' : ''}</small>
+                  <small>Taken on the 1st.</small>
                 </span>
                 <span className="tk-opt-p">
-                  {gbp(m.monthly)}
+                  {gbp(p.monthly)}
                   <small>a month</small>
                 </span>
               </label>
               <label className="tk-opt">
-                <input type="radio" name="tk-care" checked={care === 'yearly'} onChange={() => setCare('yearly')} />
+                <input type="radio" name="tk-pay" checked={pay === 'yearly'} onChange={() => setPay('yearly')} />
                 <span className="tk-opt-t">
                   <b>Yearly</b>
-                  <small>The same, paid up front.</small>
+                  <small>Paid up front, a bit cheaper.</small>
                 </span>
                 <span className="tk-opt-p">
-                  {gbp(m.yearly)}
+                  {gbp(p.yearly)}
                   <small>a year</small>
                 </span>
               </label>
@@ -91,22 +83,16 @@ export function PriceMode() {
 
           <section className="tk-sum" aria-live="polite">
             <p>
-              <span>They pay</span>
-              <b>{gbp(p.price)}</b>
-              <i>once, if they like their free model</i>
+              <span>To start</span>
+              <b>{gbp(p.setup)}</b>
+              <i>setup, before we build</i>
             </p>
-            {care !== 'none' && (
-              <p>
-                <span>Then</span>
-                <b>{gbp(care === 'monthly' ? m.monthly : m.yearly)}</b>
-                <i>
-                  {care === 'monthly' ? 'a month' : 'a year'}
-                  {care === 'monthly' && p.freeMonth ? ', first month free' : ''}
-                </i>
-              </p>
-            )}
+            <p>
+              <span>Then</span>
+              <b>{gbp(pay === 'monthly' ? p.monthly : p.yearly)}</b>
+              <i>{pay === 'monthly' ? 'a month' : 'a year, up front'}</i>
+            </p>
           </section>
-          {care === 'monthly' && p.freeMonth && <p className="note">{kit.freeMonthTerms}</p>}
         </>
       )}
 

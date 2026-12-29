@@ -1,16 +1,16 @@
 /**
- * "Start a project": the free-build offer. Copy and option lists live here.
+ * "Start a project": the website request. Copy and option lists live here.
  * The same validation runs in the browser (for messages) and in the API
  * route (for trust).
  */
 
 export const OFFER = {
-  headline: 'I will build you a free model of your website.',
+  headline: 'Tell me what you need built.',
   points: [
-    { id: 'free', title: 'Free model', body: 'A model of your first website, built for free with no deposit. The final website is paid for. After that, new work starts with a 50% deposit.' },
-    { id: 'buy', title: 'Like it? Buy the final site.', body: 'If you love the model, you pay for the final website. If you do not, you owe nothing and I will not contact you again.' },
+    { id: 'setup', title: 'Pay the setup', body: 'Pro and Ultimate are £79 to set up, paid before I start building. Custom setup is quoted.' },
+    { id: 'monthly', title: 'Then one monthly price', body: 'From £39 a month, taken on the 1st. Hosting, security and a monthly health check are included.' },
     { id: 'any', title: 'Websites or systems', body: 'Sites, booking systems, shops, portals, tools. Tell me what you need.' },
-    { id: 'no-obligation', title: 'No obligation', body: 'If you do not like my approach at all, you do not have to go ahead with anything.' },
+    { id: 'no-obligation', title: 'No obligation', body: 'Sending a request costs nothing, and you do not have to go ahead.' },
   ],
   timing: {
     processing: 'Up to 24 hours to process your request.',

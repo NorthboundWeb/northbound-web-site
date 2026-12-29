@@ -6,7 +6,7 @@ import { PageShell } from '@/components/page-shell'
 import { ServiceTicker } from '@/components/service-ticker'
 import { SiteWall } from '@/components/site-wall'
 import { getT } from '@/lib/i18n/server'
-import { ADVANCED_MANAGEMENT_PRICE, commercialTerms, managementTerms, process } from '@/lib/services'
+import { commercialTerms, managementTerms, process } from '@/lib/services'
 
 /** The clickable list beside the wall: each one opens the page that covers it. */
 const TAGS = [
@@ -16,7 +16,7 @@ const TAGS = [
   { label: 'Online booking', href: '/services/ultimate' },
   { label: 'Local SEO', href: '/services/ultimate' },
   { label: 'Online shops', href: '/demos/florist' },
-  { label: 'Monthly website care', href: '/services/management' },
+  { label: 'Monthly website care', href: '/services' },
   { label: 'Custom web apps', href: '/services/custom' },
   { label: 'Website check', href: '/tools' },
 ]
@@ -25,37 +25,37 @@ const SERVICES = [
   {
     n: '01',
     href: '/services/pro',
-    kicker: 'Pro · £249',
+    kicker: 'Pro · £39 a month',
     title: 'A professional small-business site',
     body: 'Up to five pages designed for mobile and desktop, a contact form, basic SEO and bookings for one calendar.',
   },
   {
     n: '02',
     href: '/services/ultimate',
-    kicker: 'Ultimate · £349',
+    kicker: 'Ultimate · £59 a month',
     title: 'Enhanced pages, local search, a whole team booked in',
     body: 'Up to eight pages, local SEO set up properly, and bookings across several staff calendars with reminders and payments.',
   },
   {
     n: '03',
     href: '/services/custom',
-    kicker: 'Custom · from £249',
+    kicker: 'Custom · from £59 a month',
     title: 'Work that does not fit a package',
     body: 'Web applications, integrations and specific requirements, scoped and priced in writing before anything starts.',
   },
   {
     n: '04',
-    href: '/services/management',
-    kicker: `Management · from £${ADVANCED_MANAGEMENT_PRICE}/month`,
-    title: 'Website maintenance also available',
-    body: 'Hosting, security, monitoring and a set amount of update time each month. Optional, and the first month is free.',
+    href: '/services',
+    kicker: 'Every plan',
+    title: 'Looked after once it is live',
+    body: 'Hosting and backups, security, a monthly health check, and booking and ordering. All part of the plan.',
   },
 ]
 
 const FAQS = [
   {
     q: 'What does a website cost?',
-    a: `Pro is £249 and Ultimate is £349. Those are the prices, not starting points. Custom work starts from £249 and is quoted in writing before anything begins. Your first website is built with no deposit up front: if you like it you buy it, and if you do not you owe nothing. After that, a 50% deposit starts each new website or system and the rest is due once you have approved it, before it goes live.`,
+    a: 'Pro is £79 to set up, then £39 a month. Ultimate is £79 to set up, then £59 a month. Custom starts from £59 a month, with setup quoted in writing. You can pay a year up front instead: £420 for Pro or £640 for Ultimate.',
   },
   {
     q: 'How long does it take?',
@@ -63,11 +63,11 @@ const FAQS = [
   },
   {
     q: 'Do I own the website?',
-    a: 'Yes. The domain stays in your name and the code lives in a repository you own. If you ever want another developer to take over, you hand them the repository and they can start.',
+    a: 'Your domain and content are always yours. The website becomes yours after 12 months. If you leave sooner, you can buy it for £249 on Pro or £349 on Ultimate.',
   },
   {
-    q: 'Do I have to take a monthly plan?',
-    a: `No. Management is optional and is never a condition of having a site built. If you want it, plans start from £${ADVANCED_MANAGEMENT_PRICE} a month and the first month is free. It does not turn into a paid plan unless you decide to carry on.`,
+    q: 'Can I cancel?',
+    a: 'Yes. Cancel a monthly plan before your next payment date and no more payments are taken. Paying for a year up front works out a bit cheaper.',
   },
   {
     q: 'What do I need to provide?',
@@ -161,7 +161,7 @@ export default async function Home() {
             </div>
           ))}
           <div>
-            <h3>{t('Management plans')}</h3>
+            <h3>{t('Your plan')}</h3>
             <ul>
               {managementTerms.map((x) => (
                 <li key={x}>{t(x)}</li>

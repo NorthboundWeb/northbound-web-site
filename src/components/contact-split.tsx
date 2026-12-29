@@ -11,7 +11,7 @@ import { turnTo } from '@/lib/turn'
 /**
  * The panel after the home page's first screen. Left: type a message (or tap
  * an idea), watch it appear as a WhatsApp bubble, and send it straight to Che.
- * Right: start a free build; anywhere on the panel goes to /start, and each
+ * Right: start a project; anywhere on the panel goes to /start, and each
  * chip goes to the matching heading there. Both halves have a living aurora
  * behind them (warm on the left, cool on the right) that leans towards the
  * cursor.
@@ -63,7 +63,7 @@ export function ContactSplit() {
   }
 
   const shown = text.trim()
-  const [pre, post] = t('Get a free model of your {word} built').split('{word}')
+  const [pre, post] = t('Get your {word} built and looked after').split('{word}')
 
   return (
     <section id="contact" className="split" aria-label={t('Get in touch')}>
@@ -136,7 +136,7 @@ export function ContactSplit() {
         <Link href="/start" className="split-big">
           {t('Start a project')} <span aria-hidden="true">→</span>
         </Link>
-        <p className="split-sub">{t('Free model, no deposit. Like it? Buy the final site. Don’t? I won’t contact you again.')}</p>
+        <p className="split-sub">{t('£79 to set up, then from £39 a month. Hosting and security included.')}</p>
         <div className="split-jumps" role="group" aria-label={t('Jump straight to what you need')}>
           {JUMPS.map((j) => (
             <Link key={j.build} href={`/start?build=${j.build}`} className="split-jump">

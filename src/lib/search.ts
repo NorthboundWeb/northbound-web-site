@@ -10,14 +10,14 @@ export const SEARCH_INDEX: SearchItem[] = [
   ...buildPackages.map((p) => ({
     href: `/services/${p.slug}`,
     title: `${p.name} website`,
-    kind: `${p.variable ? 'From ' : ''}£${p.price}`,
+    kind: `${p.variable ? 'From ' : ''}£${p.monthly}/month`,
     words: [p.name, p.summary, p.bestFor, ...p.includes].join(' '),
   })),
   {
-    href: '/services/management',
-    title: 'Website management',
-    kind: 'From £29/month',
-    words: 'management hosting monthly care updates security monitoring plan first month free',
+    href: '/services',
+    title: 'Monthly plans',
+    kind: 'From £39/month',
+    words: 'plans pricing prices management hosting monthly yearly care updates security backups booking ordering',
   },
   ...comparisons.map((c) => ({
     href: `/work/${c.slug}`,
@@ -28,7 +28,7 @@ export const SEARCH_INDEX: SearchItem[] = [
   { href: '/tools', title: 'Check your website', kind: 'Tool', words: 'site check score speed google padlock phone quiz tool' },
   { href: '/portal', title: 'Client login', kind: 'Clients', words: 'client login sign in account progress my website status portal' },
   { href: '/email', title: 'Email me', kind: 'Contact', words: 'email contact message write enquiry' },
-  { href: '/start', title: 'Start a project', kind: 'Free model', words: 'start project first build no deposit quote enquiry contact book booking get started photos date message whatsapp email' },
+  { href: '/start', title: 'Start a project', kind: 'Request', words: 'start project build quote enquiry contact book booking get started photos date message whatsapp email' },
 ]
 
 export function search(q: string): SearchItem[] {

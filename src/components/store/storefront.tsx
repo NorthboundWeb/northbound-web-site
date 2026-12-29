@@ -135,7 +135,7 @@ export function Storefront() {
   }
   const total = list.reduce((n, l) => {
     const p = PRODUCTS.find((x) => x.id === l.id)
-    return p && p.price !== null ? n + (disc ? discounted(p.price, disc.percent) : p.price) * l.qty : n
+    return p && p.price !== null && !p.priceSuffix ? n + (disc ? discounted(p.price, disc.percent) : p.price) * l.qty : n
   }, 0)
 
   async function applyCode() {

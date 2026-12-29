@@ -8,7 +8,7 @@ export type ClientStatus = 'talked' | 'model' | 'sold' | 'no'
 
 export const STATUSES: { id: ClientStatus; label: string }[] = [
   { id: 'talked', label: 'Talked to' },
-  { id: 'model', label: 'Wants a model' },
+  { id: 'model', label: 'Wants a website' },
   { id: 'sold', label: 'Sold' },
   { id: 'no', label: 'Not interested' },
 ]
