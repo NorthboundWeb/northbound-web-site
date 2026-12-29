@@ -46,7 +46,6 @@ const SEA: [number, number, [number, number] | null][] = [
 ]
 /* then one glint on every line of the table, wider the closer it gets */
 const WIDTHS = [0.42, 0.52, 0.47, 0.6, 0.54, 0.68, 0.62, 0.78, 0.9]
-const INSETS = [[1, 4], [0, 0], [3, 1], [0, 2], [1, 0]]
 
 /* what a year of monthly payments comes to, less the price for paying it in one go */
 const saving = (p: (typeof PLANS)[number]) => (p.yearly === null ? 0 : p.monthly * 12 - p.yearly)
@@ -261,7 +260,7 @@ export function Plans() {
         <h2 id="pl-all-h">In every plan</h2>
         <ul>
           {EVERY.map(([name, v, info], i) => (
-            <li key={name} className="pl-f" style={vars({ '--l': `${INSETS[i][0]}%`, '--r': `${INSETS[i][1]}%` })}>
+            <li key={name} className="pl-f">
               <Name id={`pl-e${i}`} name={name} />
               <span className="pl-v">{value(v)}</span>
               <Meaning id={`pl-e${i}`} text={info} />
