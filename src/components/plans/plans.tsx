@@ -25,7 +25,6 @@ const ROWS: [string, Val, Val, Val, string][] = [
   ['Google profile updates', null, 'Monthly', 'Monthly', 'I keep your Google business listing fresh with new posts and details.'],
   ['Visitor report', null, 'Monthly', 'Monthly', 'A simple summary of how many people visited and what they looked at.'],
   ['Work system', null, null, true, 'A private tool built for your business, such as job tracking, stock or staff logs.'],
-  ['A year up front', `£${pro.yearly}`, `£${ult.yearly}`, 'Quoted', 'Pay for a year in one go instead of monthly. It works out a bit cheaper. Setup is paid as well.'],
 ]
 
 const EVERY: [string, Val, string][] = [
@@ -48,6 +47,19 @@ const SEA: [number, number, [number, number] | null][] = [
 /* then one glint on every line of the table, wider the closer it gets */
 const WIDTHS = [0.42, 0.52, 0.47, 0.6, 0.54, 0.68, 0.62, 0.78, 0.9]
 const INSETS = [[1, 4], [0, 0], [3, 1], [0, 2], [1, 0]]
+
+/* what a year of monthly payments comes to, less the price for paying it in one go */
+const saving = (p: (typeof PLANS)[number]) => (p.yearly === null ? 0 : p.monthly * 12 - p.yearly)
+
+/** Two values in one spot; the monthly/annual switch fades between them. */
+function Swap({ m, y }: { m: React.ReactNode; y: React.ReactNode }) {
+  return (
+    <span className="pl-swap">
+      <span className="pl-m">{m}</span>
+      <span className="pl-y">{y}</span>
+    </span>
+  )
+}
 
 const vars = (o: Record<string, string | number>) => o as React.CSSProperties
 
@@ -98,10 +110,18 @@ function Meaning({ id, text }: { id: string; text: string }) {
 }
 
 export function Plans() {
-  const summaries = PLANS.map((p) =>
-    p.setup === null ? `Quoted in writing before anything starts. From £${p.monthly} a month.` : `£${p.setup} to set up, then £${p.monthly} a month.`,
-  )
-  const links = PLANS.map((p) => whatsappHref(`Hi Che, I’d like to talk about the ${p.name} plan.`))
+  /* [monthly, annual] for each plan */
+  const summaries = PLANS.map((p) => {
+    if (p.setup === null) {
+      const quoted = `Quoted in writing before anything starts. From £${p.monthly} a month.`
+      return [quoted, quoted]
+    }
+    return [`£${p.setup} to set up, then £${p.monthly} a month.`, `£${p.setup} to set up, then £${p.yearly} a year. You save £${saving(p)}.`]
+  })
+  const links = PLANS.map((p) => {
+    const monthly = whatsappHref(`Hi Che, I’d like to talk about the ${p.name} plan.`)
+    return [monthly, p.yearly === null ? monthly : whatsappHref(`Hi Che, I’d like to talk about the ${p.name} plan, paid annually.`)]
+  })
 
   return (
     <PlansStage summaries={summaries} names={PLANS.map((p) => p.name)} links={links}>
@@ -139,14 +159,15 @@ export function Plans() {
             <div key={p.slug} className={`pl-c pl-c${i + 1}`} role="columnheader">
               <button type="button" aria-pressed={i === 1}>
                 <b>{p.name}</b>
-                <strong>£{p.monthly}</strong>
-                <small>{p.variable ? 'a month or more' : 'a month'}</small>
+                <strong>{p.yearly === null ? `£${p.monthly}` : <Swap m={`£${p.monthly}`} y={`£${p.yearly}`} />}</strong>
+                <small>{p.yearly === null ? 'a month or more' : <Swap m="a month" y="a year" />}</small>
+                <em>{p.yearly === null ? null : <Swap m={null} y={`Save £${saving(p)}`} />}</em>
               </button>
             </div>
           ))}
         </div>
         {ROWS.map(([name, a, b, c, info], i) => (
-          <div key={name} className={`pl-rw pl-g pl-f${i === ROWS.length - 1 ? ' pl-tot' : ''}`} role="row" style={vars({ '--i': i + 2 })}>
+          <div key={name} className="pl-rw pl-g pl-f" role="row" style={vars({ '--i': i + 2 })}>
             <div className="pl-lb" role="rowheader">
               <Name id={`pl-p${i}`} name={name} />
               <Meaning id={`pl-p${i}`} text={info} />
@@ -163,6 +184,41 @@ export function Plans() {
             ))}
           </div>
         ))}
+        <div className="pl-rw pl-g pl-tot" role="row" style={vars({ '--i': ROWS.length + 2 })}>
+          <div className="pl-lb" role="rowheader">
+            <div className="pl-bill" role="group" aria-label="How you pay">
+              <button type="button" aria-pressed="true">Monthly</button>
+              <button type="button" aria-pressed="false">Annual</button>
+            </div>
+          </div>
+          <div className="pl-lt" aria-hidden="true">
+            <div className="pl-t pl-r">
+              <b style={vars({ '--w': WIDTHS[ROWS.length], '--h': '2.4px', '--a': 0.7 })} />
+            </div>
+          </div>
+          {PLANS.map((p, k) => (
+            <div key={p.slug} className={`pl-c pl-c${k + 1}`} role="cell">
+              {p.yearly === null ? (
+                'Quoted'
+              ) : (
+                <Swap
+                  m={
+                    <>
+                      £{p.monthly * 12}
+                      <small>over 12 months</small>
+                    </>
+                  }
+                  y={
+                    <>
+                      £{p.yearly}
+                      <small>save £{saving(p)}</small>
+                    </>
+                  }
+                />
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       <section className="pl-all wrap" aria-labelledby="pl-all-h">
@@ -179,7 +235,7 @@ export function Plans() {
       </section>
 
       <div className="wrap pl-cta">
-        <p className="pl-sum" aria-live="polite">{summaries[1]}</p>
+        <p className="pl-sum" aria-live="polite">{summaries[1][0]}</p>
         <div className="pl-acts">
           <Link href="/start">Start a project</Link>
         </div>
@@ -200,8 +256,8 @@ export function Plans() {
       <div className="pl-float">
         <div className="pl-fbody" id="pl-fbody">
           <div>
-            <p className="pl-fsum">{summaries[1]}</p>
-            <a className="pl-go" href={links[1]} target="_blank" rel="noopener noreferrer">
+            <p className="pl-fsum">{summaries[1][0]}</p>
+            <a className="pl-go" href={links[1][0]} target="_blank" rel="noopener noreferrer">
               Message me about <span className="pl-who">{ult.name}</span>
             </a>
           </div>

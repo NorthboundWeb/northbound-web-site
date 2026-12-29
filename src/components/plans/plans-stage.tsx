@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react'
  * mouse on it for two seconds) lets its explanation fly out of the words.
  * One explanation is open at a time and the page is never scrolled under you.
  */
-type Props = { summaries: string[]; names: string[]; links: string[]; children: React.ReactNode }
+type Props = { summaries: string[][]; names: string[]; links: string[][]; children: React.ReactNode }
 
 export function PlansStage({ summaries, names, links, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
@@ -90,6 +90,28 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       }
     }
 
+    /* paying monthly (0) or annually (1) */
+    let annual = 0
+    const say = () => {
+      fade($('.pl-sum'), () => summaries[cur - 1][annual])
+      fade($('.pl-fsum'), () => summaries[cur - 1][annual])
+      $<HTMLAnchorElement>('.pl-go').href = links[cur - 1][annual]
+    }
+    const bill = $('.pl-bill')
+    $$<HTMLButtonElement>('button', bill).forEach((b, i, all) => {
+      b.addEventListener(
+        'click',
+        () => {
+          if (i === annual) return
+          annual = i
+          root.classList.toggle('pl-annual', i === 1)
+          all.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
+          say()
+        },
+        { signal },
+      )
+    })
+
     function choose(n: number) {
       const changed = n !== cur
       cur = n
@@ -97,10 +119,8 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       table.dataset.s = String(n)
       heads.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)))
       if (changed) {
-        fade($('.pl-sum'), () => summaries[cur - 1])
-        fade($('.pl-fsum'), () => summaries[cur - 1])
         fade($('.pl-who'), () => names[cur - 1])
-        $<HTMLAnchorElement>('.pl-go').href = links[n - 1]
+        say()
       }
       if (!calm) $('strong', heads[n - 1]).animate?.([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 300, easing: 'ease-out' })
       run()

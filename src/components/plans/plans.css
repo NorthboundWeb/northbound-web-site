@@ -139,3 +139,24 @@ body:has(.pl) .message-pill { display: none; }
 .pl-fbtn svg { grid-area: 1 / 1; transition: opacity .25s, filter .25s; }
 .pl-ix, .pl-open .pl-ichat { opacity: 0; filter: blur(5px); }
 .pl-open .pl-ix { opacity: 1; filter: none; }
+
+/* monthly or annual: one switch, the figures fade from one to the other */
+.pl-swap { display: inline-grid; justify-items: center; }
+.pl-swap > span { grid-area: 1 / 1; transition: opacity .25s, filter .25s, visibility 0s; }
+.pl-swap .pl-y, .pl-annual .pl-swap .pl-m { opacity: 0; filter: blur(5px); visibility: hidden; transition: opacity .25s, filter .25s, visibility 0s .25s; }
+.pl-annual .pl-swap .pl-y { opacity: 1; filter: none; visibility: visible; transition: opacity .25s, filter .25s, visibility 0s; }
+.pl-hd em { display: block; min-height: 20px; margin-top: 4px; font-style: normal; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.pl-tot .pl-c small { display: block; margin-top: 2px; font: 500 13px/1.3 var(--font); letter-spacing: 0; }
+.pl-bill { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line2); border-radius: 99px; }
+.pl-bill::before { content: ''; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: 99px; background: var(--ink); transition: transform .32s cubic-bezier(.4, 0, .2, 1); }
+.pl-annual .pl-bill::before { transform: translateX(100%); }
+.pl-bill button { all: unset; position: relative; min-width: 92px; min-height: 40px; text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); --nbp-click: 1; cursor: var(--nbp, pointer); transition: color .25s; -webkit-tap-highlight-color: transparent; }
+.pl-bill button[aria-pressed='true'] { color: var(--bg); }
+.pl-bill button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 99px; }
+.pl-rw.pl-tot .pl-lb { padding-block: 16px 14px; }
+@media (min-width: 820px) {
+  .pl-rw.pl-tot .pl-lb { padding-block: 11px; }
+  .pl-rw.pl-tot .pl-c { flex-direction: column; height: 76px; }
+  .pl-rw.pl-tot .pl-c .pl-swap small { margin-top: 0; }
+}
+@media (max-width: 379px) { .pl-hd strong { font-size: 11vw; } }
