@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
  * Everything that moves on the plan comparison. It works on the server-drawn
  * markup from plans.tsx: the sun springs to the chosen plan (or is dragged),
  * its reflection trails down the table, and pressing a feature (or resting the
- * mouse on it for two seconds) lets its explanation fly out of the words.
+ * mouse on it for two seconds) lets its explanation flow on from the words, in reading order.
  * One explanation is open at a time and the page is never scrolled under you.
  */
 type Props = { summaries: string[][]; names: string[]; links: string[][]; children: React.ReactNode }
@@ -194,7 +194,6 @@ export function PlansStage({ summaries, names, links, children }: Props) {
 
     $$('.pl-f').forEach((f, index) => {
       const q = $('.pl-q', f)
-      const tx = $('.pl-tx', f)
       const zone = f.querySelector<HTMLElement>('.pl-lb') ?? f
       const words = $$('.pl-p i', f)
       let byHover = false
@@ -225,9 +224,7 @@ export function PlansStage({ summaries, names, links, children }: Props) {
           if (other !== fold) other(q)
         })
         words.forEach((w, k) => {
-          w.style.setProperty('--x', `${Math.round((tx.offsetWidth * 0.85 * k) / words.length - w.offsetLeft)}px`)
-          w.style.setProperty('--y', `${Math.round(-w.offsetTop - 30)}px`)
-          w.style.setProperty('--w', `${k * 11}ms`)
+          w.style.setProperty('--w', `${90 + k * 34}ms`)
         })
         void f.offsetHeight
         byHover = hover

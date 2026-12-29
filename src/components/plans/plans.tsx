@@ -89,7 +89,7 @@ function value(v: Val) {
   return v
 }
 
-/** A feature's name (press it) and the explanation whose words fly out of it. */
+/** A feature's name (press it) and the explanation that flows on from it. */
 function Name({ id, name }: { id: string; name: string }) {
   return (
     <button type="button" className="pl-q" aria-expanded="false" aria-controls={id}>
