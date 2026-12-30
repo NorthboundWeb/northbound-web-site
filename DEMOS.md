@@ -1,8 +1,8 @@
 # Demo websites: the contract
 
 Twelve made-up small businesses, each built as a real, working demo website.
-They are Northbound Web's shop window: the home page wall shows their first
-screens drifting past, and each one opens at `/demos/<slug>` as a full site.
+They are Northbound Web's shop window: the home and Work pages show photographs of
+them, and each one opens at `/demos/<slug>` as a full site.
 
 The bar is "would a real owner pay for this today". Each demo must feel like a
 different studio-quality site, not a recoloured template.
@@ -10,7 +10,7 @@ different studio-quality site, not a recoloured template.
 ## Files (one folder per demo)
 
 ```
-src/components/demos/<slug>/index.tsx      // exports Site and Shot
+src/components/demos/<slug>/index.tsx      // exports Site
 src/components/demos/<slug>/styles.module.css
 ```
 
@@ -24,28 +24,26 @@ and photo credits. It has **no look of its own**: its styles sit in `:where()`
 so a demo always wins, and the parts are styled through `data-k` names and
 `--k-*` variables. Layout, type, colour and copy never go in the kit.
 
-The registry
-(`src/components/demos/registry.ts`), the `/demos/[slug]` page and the wall
-are wired by the integrator.
+The registry (`src/components/demos/registry.tsx`) fetches each one only when it
+is opened. The strip along the top of `/demos/[slug]` says the business is made
+up, and `pitch.tsx` is the "I want one like this" button.
+
+**After changing how a model website looks, retake its photographs** with
+`node scripts/photograph-models.mjs <slug>` (how to run it is at the top of the
+file). They are in `public/sites/`. A picture opens straight into the page it
+shows, so an old one jumps.
 
 ### `index.tsx` must export exactly
 
 ```tsx
 /** The full interactive site. Rendered at /demos/<slug> under a thin
- *  "Concept site by Northbound" bar (40px, sticky, already provided). */
+ *  strip that says it is made up (40px, sticky, already provided). */
 export function Site(): React.JSX.Element
-
-/** The first screen only, for the home page wall: a static, light render at
- *  exactly 1280×800 CSS px, overflow hidden, no hooks, no state, no effects,
- *  no event handlers, no links. One small photo (`shot.webp`, 680px, lazy) at most. It must look like the
- *  top of Site (same nav, same hero) so a click from the wall lands on what
- *  was shown. It will be drawn 36 times on one page, so keep it lean
- *  (well under ~60 elements). */
-export function Shot(): React.JSX.Element
 ```
 
-Put `'use client'` at the top of `index.tsx` (Site uses state). Shot must
-still be pure (no hooks) so it is safe to render many times.
+Put `'use client'` at the top of `index.tsx` (Site uses state). The first twelve
+also export a `Shot` from when the home page had a moving wall of them. Nothing
+uses it now and new ones do not need it.
 
 ## Content
 
@@ -68,7 +66,7 @@ still be pure (no hooks) so it is safe to render many times.
 
 ## Each Site must have
 
-1. A real navigation bar (sticky within the page, below the 40px concept bar,
+1. A real navigation bar (sticky within the page, below the 40px strip,
    so use `top: 40px`) with in-page anchor links that smooth-scroll, and a
    working mobile menu.
 2. A hero that would stop someone scrolling, unique to the business.

@@ -12,37 +12,85 @@ deprecation notices.
 
 ## Look
 
-Laid out like Averlo's booking page (plain white page, mark top left, step
-counter top right, hairline progress bar, one narrow column, Continue pinned to
-the bottom) but with Northbound's own mark, intro, copy and blue. Do not copy
-Averlo's logo, wording, icons or colours. The intro curtain
-(`src/components/intro.tsx`, art in `public/brand/`) plays once per browser
-session.
+**Circle what you need.** The site is a short letter from Che in very big type.
+Words in grey can be circled in blue pen, and whatever a visitor circles, on any
+page, writes their WhatsApp message to him. Near-black page, white type, one
+blue, Inter Tight. The model websites are the only pictures.
+
+- One accent, and it is the pen (`--pen` in `src/components/pen.css`). It means
+  "chosen" or "look here". Do not use it to decorate.
+- Every loop is a new one each time it is drawn, a little uneven, and it always
+  closes (`ring()` in `src/components/pen.tsx`; the sweep must stay over a full
+  turn). No rotation or spinning anywhere, and nothing scrolls the page under
+  somebody.
+- No cards, pills, icons in circles, small capitals above headings, or
+  gradients as filler. Boxes appear only where something is typed or chosen.
+- Northbound's own mark and opening (`src/components/intro.tsx`, art in
+  `public/brand/`) are used exactly as they are. The opening plays once per
+  browser session.
+
+Shared look: `src/components/site.css` (margins, the big type, things that can be
+circled, top and foot). Each page's own CSS sits beside its parts. `globals.css`
+holds the base, the opening, moving between pages, the client area, the store and
+the Sales Kit. A CSS file is only loaded on pages whose components import it, so
+anything a transition needs must be in `globals.css`.
 
 ## Pages
 
-`/` home, `/services` and `/services/[pro|ultimate|custom]` (`/services` is the plan comparison in
-`src/components/plans/`; `/services/management` redirects to it),
-`/work` and `/work/[slug]` (made-up concept businesses from
-`src/lib/discover.ts`; always labelled as concepts), `/about`, `/tools` (see below), `/start`, `/demos/[slug]`. Package
-copy, prices and terms come from `src/lib/services.ts`, copied from the live
-site; keep the two in step. Swiping right on a touch screen goes back a page (`src/components/swipe-back.tsx`); booking steps are history entries (`?step=N`) so back, edge-swipe and the swipe step back one question. Clicking the logo plays the curtain
-(`src/components/curtain.tsx`) and goes home.
+`/` home, `/work` the twelve model websites, `/services` the plans ("Plans" in
+the menu) with `/services/[pro|ultimate|custom]`, `/tools`, `/about`, `/start`,
+`/demos/[slug]`, `/terms`, `/privacy`, `/email`. `/work/[slug]` redirects to
+`/demos/[slug]`; `/services/management` to `/services`. Package copy, prices and
+terms come from `src/lib/services.ts`. Swiping right on a touch screen goes back
+a page (`src/components/swipe-back.tsx`); request steps are history entries
+(`?step=N`), so back, edge-swipe and the swipe step back one question. Clicking
+the logo plays the curtain (`src/components/curtain.tsx`) and goes home.
 
 ## How it fits together
 
-- `/start` — "Start a project", the website request
-  (`src/components/start-flow.tsx`): offer, what to build, details, photos
-  (up to 6, shrunk in the browser), links, delivery date, about you, review.
-  The calendar marks today Processing, the next 3 days Building (neither
-  pickable) and days 4–6 "may move for big requests". The step rail, the
-  summary panel and every review row jump to their step. Copy, dates and
-  validation are in `src/lib/start/options.ts`, not JSX.
+- `src/lib/brief.ts` — what a visitor has circled so far and the message it adds
+  up to (`partsOf`, `compose`). One store for the browser tab, kept in
+  `sessionStorage` (`nb-brief`) and sent nowhere until they press send in
+  WhatsApp. Pages write to it with `setBrief` and `toggleNeed`. If someone edits
+  the message by hand their words are kept, and only our part is swapped when
+  they circle something else. The message is always in English, because Che reads
+  it.
+- `src/lib/models.ts` — the trades and jobs that can be circled, in the words
+  each sentence needs, and which model website shows each one.
+- `src/components/dock/` — the bar at the bottom of every page: Menu and Message
+  me. The same bar grows into the menu (pages, search, language, light or dark)
+  or the message. On a plan it says "Ask about Ultimate".
+- `src/components/reply.tsx` — the blue end of a page: the message, already
+  written, with what they circled ringed in it.
+- `src/components/home/` — `opening.tsx` (the sentence of trades, and the model
+  website that opens beside it through a hand-drawn hole; "you" opens a sketched
+  website with their words as its heading), `needs.tsx`, `prices.tsx`,
+  `week.tsx` (real dates: a day to reply, about three to build).
+- `src/components/work/` — twelve slits, one per model website, each cut where
+  its picture is best. Pressing one opens it into the real website.
+- `public/sites/` — photographs of the model websites used on the home and Work
+  pages. When a model website changes, retake them: see
+  `scripts/photograph-models.mjs`.
+- `src/components/page-shell.tsx` wraps every page. `reply` adds the blue ending.
+  Email me and Client login only appear once `scriptReady()` says they are
+  connected, so nothing leads nowhere.
+- Languages: English is the source; `t('…')` swaps in French, Spanish or Polish
+  from `src/lib/i18n/dict/`. The home page, menu, message, footer and terms are
+  translated. Work, Plans, Tools, About and Start are English only.
+- `/start` — "Start a project", the request form
+  (`src/components/start/flow.tsx`): what to build, details, photos (up to 6,
+  shrunk in the browser), links, delivery date, about you, then a last look. It
+  starts from whatever has been circled, and on a wide screen the request writes
+  itself down the side; every line there jumps to its question. The calendar
+  marks today Processing, the next 3 days Building (neither pickable) and days
+  4 to 6 "may move for big requests". `?like=<slug>` fills it in from a model
+  website, `?build=<group>` opens that kind of work. Dates and validation are in
+  `src/lib/start/options.ts`, not JSX.
 - Sending a `/start` request opens a WhatsApp chat with Che (`whatsappHref`
   in `src/lib/contact.ts`) with the whole request typed out
   (`composeRequest`); photos are shared with the Web Share API or attached in
   the chat. "No WhatsApp?" on the sent screen emails the same request through
-  the site instead (`src/components/email-fallback.tsx`).
+  the site instead (`src/components/start/email-fallback.tsx`).
 - `/email` — "Email me", an on-site form (`src/app/email/`). No `mailto:`
   links anywhere; email goes through the site.
 - `/portal` — the client area. Clients sign in with a one-time email link
@@ -125,9 +173,9 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   limited per visitor, in two calls (the page, then Google's slower speed
   test). `src/lib/check.ts` sorts the checks into five customer questions and holds
   the visitor's wording; the seller's wording and pitch stay in `analyse.ts`
-  and are never sent to the public page. The look is a marked paper: `pen.tsx`
-  draws the rings, ticks and tally marks, and what is ringed is the visitor's
-  own Google title, share picture and so on (`Seen` in `check.ts`). Plan prices come from
+  and are never sent to the public page. What gets ringed is the
+  visitor's own Google title, share picture and so on (`Seen` in `check.ts`), and
+  the marks and the plan it picks go into their message. Plan prices come from
   `src/lib/services.ts`.
 - `/store` — the store, locked while it is built (`src/lib/store/gate.ts`).
   Visitors see an under-construction screen; entering `STORE_CODE` (env var)
@@ -138,27 +186,23 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   `/privacy` and `/terms` are plain pages; terms are generated from
   `src/lib/services.ts`.
 - "Message me" opens WhatsApp (`src/lib/contact.ts`). No phone calls anywhere.
-- Home hero: `site-wall.tsx` (the demo sites drifting on a tilted plane; the
-  dot-field morph on its canvas is switched off with `DOTS_ENABLED`) and
-  `service-ticker.tsx`. Demo sites are in
-  `src/lib/showcase.ts`, drawn by `demo-site.tsx`, full pages at
-  `/demos/[slug]`; all made-up businesses, always labelled.
+- Model websites: `src/lib/showcase.ts` lists them, `src/components/demos/` holds
+  them (one folder each, see `DEMOS.md`), and `registry.tsx` loads only the one
+  being opened. All made-up businesses, always labelled. The way to ask for one
+  like it (`pitch.tsx`) keeps off the first screen until someone scrolls or has
+  been there a few seconds.
 - `page-turn.tsx` — how one page becomes the next. Links use
-  `@/components/turn-link` instead of `next/link`. `MOVE` at the top of the
-  file picks what plays: `'letters'` (now) is "Letter roll" from Che's Menu
-  transitions canvas: the old page's name and line roll away letter by letter
-  as the next one's roll in (words from `pageName()` and `pageLine()` in
-  `src/lib/nav.ts`; add new pages there), and the menu's labels roll to blue
-  (`roll-label.tsx`); `'ridges'` sends three mountain
-  ridges up the screen. Both run downwards for links marked `back` and for the
-  swipe back, and wear a demo's colours on the way to it.
-  A demo card on the wall, the wheel or a list grows into its page instead.
-  `turnTo()` in `src/lib/turn.ts` starts one from code. Reduced motion, new
-  tabs and the browser's own back button change page normally; the logo keeps
-  its curtain; `/team` and `/portal` do not use it.
+  `@/components/turn-link` instead of `next/link`. Between pages the old name and
+  line roll away letter by letter as the next ones roll in (words from
+  `pageName()` and `pageLine()` in `src/lib/nav.ts`; add new pages there). A link
+  beside a model website's picture (`data-window="<slug>"`) opens the picture out
+  into the page instead, and marks that website's own way in as seen, so the two
+  join without a jump. `turnTo()` in `src/lib/turn.ts` starts one from code.
+  Reduced motion, new tabs and the browser's own back button change page
+  normally; the logo keeps its curtain; `/team` and `/portal` do not use it.
 - `theme-toggle.tsx` (light/dark, circle reveal; every visit opens dark, a
-  switch to light lasts for that tab's session only), `aurora.tsx` (the
-  pointer-reactive canvas background behind the home "Message me" panel).
+  switch to light lasts for that tab's session only). `aurora.tsx` is the canvas
+  behind the store's request strip.
 - `pointer.tsx` — the mouse pointer: a plain black arrow that grows over
   anything clickable, squeezes while the button is held and pops back on
   release. It is the real system cursor, not an element that follows the
@@ -169,10 +213,10 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
     `--nbp-click: 1; cursor: var(--nbp, pointer)`. Never a bare
     `cursor: pointer`, or the system's own hand shows there. For a plain arrow,
     `--nbp-click: 0; cursor: var(--nbp, default)`, never `cursor: default`.
-  - A box with a cursor of its own hands it down to the links inside it. So
-    the grab hand on the home wall and the Work wheel sits on a `::before`
-    layer behind the sites, not on the box. The hands are black too:
-    `cursor: var(--nbp-grab, grab)` and `var(--nbp-grabbing, grabbing)`.
+  - A box with a cursor of its own hands it down to the links inside it. If
+    something needs the grab hand, put it on a `::before` layer behind the
+    links, not on the box: `cursor: var(--nbp-grab, grab)` and
+    `var(--nbp-grabbing, grabbing)`.
   - The animation stays local: the component puts the bigger and smaller
     arrows on the clickable thing and a small box around it, as an inline
     `cursor`. Animating `<html>`'s cursor or a custom property restyles every
@@ -191,8 +235,9 @@ invented social proof. The 72-hour build is an estimate, never a guarantee.
 ## Known gaps
 
 Supabase is not used (the old `nb_booking` schema can be dropped). Without
-`PORTAL_SCRIPT_URL` and `PORTAL_SCRIPT_TOKEN` the client area and Email me form
-show a friendly "being set up" message and point to WhatsApp.
+`PORTAL_SCRIPT_URL` and `PORTAL_SCRIPT_TOKEN` the links to the client area and
+Email me are hidden, and the pages themselves say they are being set up and point
+to WhatsApp.
 
 Run `npm run typecheck && npm run lint && npm run build` before committing.
 

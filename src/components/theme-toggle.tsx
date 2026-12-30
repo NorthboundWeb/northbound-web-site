@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Light / dark switch in the header pill. The new theme spreads out from the
+ * Light / dark switch, in the menu. The new theme spreads out from the
  * button in a growing circle (View Transitions where the browser has them,
  * an instant swap where it does not). The choice lasts for this visit only;
  * every new visit opens in dark.
