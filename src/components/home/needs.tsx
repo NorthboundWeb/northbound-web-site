@@ -17,7 +17,7 @@ import { Still } from '../still'
 export function Needs() {
   const t = useT()
   const brief = useBrief()
-  const strip = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLUListElement>(null)
   const [edge, setEdge] = useState({ a: true, z: false })
 
   const slide = (left: number) => strip.current?.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
@@ -83,19 +83,21 @@ export function Needs() {
           ))}
         </div>
       </div>
-      <div ref={strip} className="nd-strip" role="list">
+      <ul ref={strip} className="nd-strip">
         {NEEDS.map((n) => {
           const d = demoBySlug(n.on)!
           return (
-            <Link key={n.id} href={`/demos/${n.on}#${n.at}`} role="listitem" data-on={brief.needs.includes(n.id) ? '' : undefined}>
-              <Still name={n.id} kind="part" sizes="(min-width: 760px) 350px, 76vw" />
-              <span>
-                <b>{d.name}</b> {t(n.say)}
-              </span>
-            </Link>
+            <li key={n.id}>
+              <Link href={`/demos/${n.on}#${n.at}`}>
+                <Still name={n.id} kind="part" sizes="(min-width: 760px) 350px, 76vw" />
+                <span>
+                  <b>{d.name}</b> {t(n.say)}
+                </span>
+              </Link>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </section>
   )
 }

@@ -11,7 +11,7 @@ export async function SiteFooter({ connected }: { connected: boolean }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/mark.png" alt="Northbound Web" width={92} height={40} className="foot-mark" loading="lazy" />
         <div className="end-cols">
-          <nav aria-label={t('Pages')}>
+          <nav aria-label={t('Footer')}>
             {PAGES.map((p) => (
               <Link key={p.href} href={p.href}>
                 {t(p.label)}

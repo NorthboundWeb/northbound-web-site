@@ -47,7 +47,10 @@ button { font: inherit; color: inherit; --nbp-click: 1; cursor: var(--nbp, point
 .skip { position: absolute; left: -10000px; }
 .skip:focus { left: 16px; top: 16px; z-index: 50; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 999px; }
 
-/* page column */
+/* the mark (logo-link.tsx): white artwork, turned black on a light page */
+.logo { display: inline-flex; align-items: center; min-height: 44px; }
+.logo img { display: block; height: 30px; width: auto; filter: brightness(0); }
+
 .label { font-size: 14px; color: var(--muted); }
 .step-in { animation: nb-step .5s var(--ease) both; }
 @keyframes nb-step { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -121,7 +124,6 @@ html:not([data-nb-intro="seen"]) body { overflow: hidden; }
 
 /* ===== Marketing pages ===== */
 
-/* header: mark left, dark pill centre, Get started right */
 .btn.dark { background: #0c1220; border-color: #0c1220; color: #fff; }
 .btn.dark:hover:not(:disabled) { background: #000; border-color: #000; }
 .btn.light { background: #fff; border-color: #fff; color: #0c1220; }

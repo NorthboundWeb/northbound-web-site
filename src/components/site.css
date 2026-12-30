@@ -28,7 +28,7 @@ html[data-theme="dark"] { --dim: #76819a; }
 .doc ul { list-style: disc; margin: 14px 0 0; padding-left: 1.1em; }
 .doc li + li { margin-top: 10px; }
 .doc li::marker { color: var(--pen); }
-.doc a { color: var(--ink); }
+.doc a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .doc .doc-date { font-size: 15px; }
 .lost s { position: relative; display: inline-block; color: var(--dim); text-decoration: none; }
 .lost { min-height: 52svh; }

@@ -17,7 +17,11 @@
 .op-own .pen-sketch { flex: 1 1 0; min-height: 0; width: 100%; margin: 26px 0 24px; }
 .op-own p { max-width: 25rem; color: var(--muted); }
 
-@media (min-width: 760px) and (max-width: 999.98px) { .op { --stage: 100vw; } .op-stage { width: 62vw; margin-left: var(--gut); } }
+@media (min-width: 760px) and (max-width: 999.98px) {
+  .op { --stage: 100vw; display: grid; grid-template-columns: 62vw minmax(0, 1fr); padding-left: var(--gut); }
+  .op-say { grid-column: 1 / -1; padding-left: 0; }
+  .op-cap { align-self: start; padding: 0 var(--gut) 0 26px; }
+}
 @media (min-width: 1000px) {
   .op { display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 37vw, 720px); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(28px, 4vw, 72px); height: max(100svh, 600px); max-height: 1240px; margin-top: -84px; padding: 84px 0 60px; }
   .op-say { grid-row: 2; padding: 0 0 0 var(--gut); font-size: min(4.5vw, 7.7svh, 86px); line-height: 1.16; }
@@ -42,9 +46,10 @@
 .nd-turn button:disabled { opacity: .35; }
 .nd-turn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 1000px) and (hover: hover) { .nd-turn { display: flex; } }
-.nd-strip { --page: min(76vw, 350px); display: flex; gap: 14px; margin-top: 38px; padding-inline: var(--gut); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
+.nd-strip { --page: min(76vw, 350px); display: flex; gap: 14px; margin: 38px 0 0; padding: 0 var(--gut); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
 .nd-strip::-webkit-scrollbar { display: none; }
-.nd-strip > a { flex: none; width: var(--page); scroll-snap-align: start; color: var(--muted); font-size: 16px; line-height: 1.4; text-decoration: none; }
+.nd-strip li { flex: none; width: var(--page); scroll-snap-align: start; }
+.nd-strip a { display: block; color: var(--muted); font-size: 16px; line-height: 1.4; text-decoration: none; }
 .nd-strip img { display: block; width: 100%; height: auto; }
 .nd-strip span { display: block; padding-top: 14px; }
 .nd-strip b { color: var(--ink); font-weight: 600; }

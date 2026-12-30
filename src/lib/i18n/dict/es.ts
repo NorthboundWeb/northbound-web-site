@@ -36,6 +36,9 @@ export const es: Record<string, string> = {
   'See what to fix.': 'Mira qué arreglar.',
   'Tell me what you need.': 'Dime qué necesitas.',
 
+  // the foot of the page
+  Footer: 'Pie de página',
+
   // home
   'It’s only me here. I’m Che, and whoever answers your message is whoever builds your website.': 'Aquí solo estoy yo. Soy Che, y quien responde a tu mensaje es quien hace tu web.',
   'No sales team, no account manager and no surprise bills. If you don’t need me, I’ll say so.': 'Sin equipo de ventas, sin gestor de cuentas y sin facturas sorpresa. Si no me necesitas, te lo diré.',
