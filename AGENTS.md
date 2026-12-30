@@ -102,10 +102,10 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
     polls it (every 4 seconds while Chat is open, slower when quiet, off
     screen or in a background tab, backing off on errors); there are no
     websockets and no push notifications. A request (build, ready to buy,
-    custom price, change a model, any update) points at a saved client by id,
+    custom price, change a website, any update) points at a saved client by id,
     so the owner always sees that client's current details and deleting the
     client removes them from the chat. "Request a build" also moves the client
-    to "Wants a model". Every send carries a one-off label (`nonce`), so a
+    to "Wants a website". Every send carries a one-off label (`nonce`), so a
     retry after a dropped connection can never post twice. The owner sends
     plain messages only. Message text is rendered as text; only http(s)
     addresses become links.

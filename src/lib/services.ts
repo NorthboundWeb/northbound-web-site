@@ -300,22 +300,3 @@ export const standards = [
     body: 'Sites are built so that downtime can be spotted by monitoring rather than by a customer emailing to say the contact form has been broken for a fortnight. Uptime monitoring is part of every plan.',
   },
 ]
-
-/** The home page's route: three junctions from first message to a live site. */
-export const junctions = [
-  {
-    code: 'J1',
-    title: 'Tell us the plan',
-    body: 'Your business, what you want from it, and what the website needs to do.',
-  },
-  {
-    code: 'J2',
-    title: 'Make it yours',
-    body: 'We agree the brief and build the first version, then refine it with you.',
-  },
-  {
-    code: 'J3',
-    title: 'Put it out there',
-    body: "Once you've approved it, it goes live and your plan keeps it running.",
-  },
-]
