@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { Pitch } from '@/components/demos/pitch'
 import { ModelSite } from '@/components/demos/registry'
 import Link from '@/components/turn-link'
 import { demoBySlug, demos } from '@/lib/showcase'
@@ -30,16 +31,15 @@ export default async function DemoPage({ params }: Props) {
           All twelve
         </Link>
         <p>
-          {d.name} is made up<span>, but everything on it works. Nothing you type is sent</span>.
+          <span className="demo-bar-w">{d.name} is made up, but everything on it works. Nothing you type is sent.</span>
+          <span className="demo-bar-p">This business is made up.</span>
         </p>
         <Link href={`/demos/${next.slug}`}>Next</Link>
       </div>
       <main id="main">
         <ModelSite slug={d.slug} />
       </main>
-      <aside className="demo-pitch" aria-label="About this model website">
-        <Link href={`/start?like=${d.slug}`}>I want one like this</Link>
-      </aside>
+      <Pitch slug={d.slug} />
     </>
   )
 }

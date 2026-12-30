@@ -26,6 +26,8 @@ html[data-theme="dark"] .rq .err { color: #ff9c8f; }
 .rq button.go { padding: 8px 0; border: 0; background: none; }
 
 /* the first screen */
+.rq-given { display: flex; align-items: center; gap: 12px; margin-top: 26px; font-size: 18px; font-weight: 600; }
+.rq-given + .rq-how { margin-top: 30px; }
 .rq-how { counter-reset: h; list-style: none; margin: clamp(30px, 4vw, 52px) 0 0; padding: 0; max-width: 40rem; }
 .rq-how li { counter-increment: h; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); padding: 17px 0; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.5; }
 .rq-how li:last-child { border-bottom: 1px solid var(--line); }

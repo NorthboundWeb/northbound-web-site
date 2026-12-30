@@ -13,7 +13,7 @@ import {
   buildValue,
   LAST_BOOKABLE_DAYS,
   MAX_PHOTOS,
-  OFFER,
+  HEADLINE,
   PHOTO_MAX_BYTES,
   PHOTO_MAX_EDGE,
   REPLY_OPTIONS,
@@ -31,7 +31,7 @@ import {
 } from '@/lib/start/options'
 import { goWithCurtain } from '../curtain'
 import { LogoLink } from '../logo-link'
-import { Ring } from '../pen'
+import { Ring, Tick } from '../pen'
 import { SWIPE_BACK_EVENT } from '../swipe-back'
 import { EmailFallback } from './email-fallback'
 import '../site.css'
@@ -81,7 +81,8 @@ function fromBrief(b: Brief): Partial<StartForm> {
   if (has('class')) build.push(buildValue(BUILD_GROUPS[2], 'Classes or timetable'))
   else if (has('bookings')) build.push(buildValue(BUILD_GROUPS[2], 'Appointments'))
   if (has('orders')) build.push(vague(BUILD_GROUPS[3]))
-  return { build, trade: who.replace(/^I’m an? /, '').replace(/^What I do: /, ''), details: details.join('\n') }
+  const trade = who.replace(/^I’m an? /, '').replace(/^What I do: /, '')
+  return { build, trade: trade.charAt(0).toUpperCase() + trade.slice(1), details: details.join('\n') }
 }
 
 async function compress(file: File): Promise<Photo | null> {
@@ -142,6 +143,8 @@ export function StartFlow({ connected }: { connected: boolean }) {
   const [turned, setTurned] = useState<number | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saved, setSaved] = useState(false)
+  /** The form as we filled it in from what they circled. Nothing is worth saving until they add to it. */
+  const [given, setGiven] = useState('')
 
   const heading = useRef<HTMLHeadingElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -149,6 +152,15 @@ export function StartFlow({ connected }: { connected: boolean }) {
   const firstRender = useRef(true)
   const sentRef = useRef(sent)
   const ready = useRef(false)
+
+  /** Start from what they circled around the site, if they have circled anything. */
+  const fillIn = () => {
+    const got = fromBrief(briefNow())
+    if (!got.build) return
+    const filled = { ...emptyStart(), ...got }
+    setGiven(JSON.stringify(filled))
+    setF(filled)
+  }
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -180,10 +192,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
     const t0 = setTimeout(() => {
       const d = like ? null : loadDraft()
       if (d && (d.f.build?.length || d.f.details?.trim() || d.f.name?.trim() || d.photoCount)) setDraft(d)
-      else if (!like) {
-        const got = fromBrief(briefNow())
-        if (got.build) setF((x) => (x.build.length || x.details.trim() ? x : { ...x, ...got }))
-      }
+      else if (!like) fillIn()
       ready.current = true
     }, 0)
     const t = setTimeout(() => setToday(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())), 0)
@@ -197,12 +206,12 @@ export function StartFlow({ connected }: { connected: boolean }) {
     if (!ready.current || sent || draft) return
     const t = setTimeout(() => {
       const blank = !f.build.length && !f.details.trim() && !f.name.trim() && !f.business.trim() && !f.website.trim() && !photos.length
-      if (blank) return
+      if (blank || (JSON.stringify(f) === given && !photos.length)) return
       saveDraft(f, step, photos.length)
       setSaved(true)
     }, 500)
     return () => clearTimeout(t)
-  }, [f, step, photos.length, sent, draft])
+  }, [f, step, photos.length, sent, draft, given])
 
   useEffect(() => {
     if (!ready.current || sent || draft) return
@@ -275,6 +284,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
     void clearDraft()
     setDraft(null)
     setSaved(false)
+    fillIn()
   }
 
   function goTo(id: StepId) {
@@ -521,7 +531,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
     <div className="rq" data-blue={step === 'review' ? '' : undefined}>
       <header className="rq-top">
         <LogoLink />
-        <span>{isOffer ? '' : `${at} of ${STEPS.length - 1}`}</span>
+        <span>{isOffer ? '' : step === 'review' ? 'Check it over' : `${at} of ${STEPS.length - 2}`}</span>
         <i style={{ scale: `${at / (STEPS.length - 1)} 1` }} aria-hidden="true" />
       </header>
       <main className="rq-in" id="main">
@@ -552,10 +562,15 @@ export function StartFlow({ connected }: { connected: boolean }) {
                 </div>
               )}
               <h1 tabIndex={-1} ref={heading}>
-                {OFFER.headline}
+                {HEADLINE}
               </h1>
+              {given && !draft && (
+                <p className="rq-given">
+                  <Tick wait={500} /> What you’ve circled is already filled in.
+                </p>
+              )}
               <ol className="rq-how">
-                <li>Answer seven short questions. You can skip the photos and links.</li>
+                <li>Answer six short questions. You can skip the photos and links.</li>
                 <li>It opens in WhatsApp, already typed out, and you press send.</li>
                 <li>I reply within a day with the plan that fits. Nothing is charged until you say go ahead.</li>
               </ol>

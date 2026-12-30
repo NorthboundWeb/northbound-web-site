@@ -40,6 +40,8 @@ export function Opening() {
   /** The curtain has lifted, so there is someone to draw for. */
   const [up, setUp] = useState(false)
   const words = useRef<HTMLHeadingElement>(null)
+  /** Resting on a word opens its website. Brushing past on the way somewhere else does not. */
+  const rest = useRef(0)
   const at = peek || brief.trade || idle
   const demo = demoBySlug(at)
 
@@ -89,11 +91,16 @@ export function Opening() {
       onPointerEnter={(e) => {
         if (e.pointerType !== 'mouse') return
         warm(slug)
-        setTheirs(true)
-        setPeek(slug)
-        setIdle(slug)
+        clearTimeout(rest.current)
+        rest.current = window.setTimeout(() => {
+          setTheirs(true)
+          setPeek(slug)
+          setIdle(slug)
+        }, 120)
       }}
+      onPointerLeave={() => clearTimeout(rest.current)}
       onPick={() => {
+        clearTimeout(rest.current)
         setTheirs(true)
         setPeek('')
         setIdle(slug)

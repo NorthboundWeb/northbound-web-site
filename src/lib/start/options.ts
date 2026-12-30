@@ -4,19 +4,7 @@
  * route (for trust).
  */
 
-export const OFFER = {
-  headline: 'Tell me what you need built.',
-  points: [
-    { id: 'setup', title: 'Pay the setup', body: 'Pro and Ultimate are £79 to set up, paid before I start building. Custom setup is quoted.' },
-    { id: 'monthly', title: 'Then one monthly price', body: 'From £39 a month, taken on the 1st. Hosting, security and a monthly health check are included.' },
-    { id: 'any', title: 'Websites or systems', body: 'Sites, booking systems, shops, portals, tools. Tell me what you need.' },
-    { id: 'no-obligation', title: 'No obligation', body: 'Sending a request costs nothing, and you do not have to go ahead.' },
-  ],
-  timing: {
-    processing: 'Up to 24 hours to process your request.',
-    build: 'Estimated build time is 72 hours. Larger requests can take longer.',
-  },
-} as const
+export const HEADLINE = 'Tell me what you need built.'
 
 /**
  * What can be built, as headers that each open to a short list. Only one
