@@ -278,7 +278,6 @@ export function analyse(input: ScanInput): ScanResult {
     form,
     whatsapp,
     email: mailto,
-    price: clip(text.match(/(?:from\s+)?£\s?\d[\d,]*(?:\.\d{2})?/i)?.[0] ?? '', 20),
     photos: photoCount,
     ms: input.ms,
   }

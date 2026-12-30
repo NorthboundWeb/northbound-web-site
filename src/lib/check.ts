@@ -27,7 +27,6 @@ export type Seen = {
   form: boolean
   whatsapp: boolean
   email: boolean
-  price: string
   photos: number
   ms: number
 }

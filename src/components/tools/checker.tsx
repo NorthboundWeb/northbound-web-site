@@ -131,12 +131,12 @@ function Proof({ seen, checks, bad, on }: Look) {
   )
 }
 
-function Asking({ seen, bad, on }: Look) {
+function Asking({ bad, on }: Look) {
   return (
     <div className="tm-chat">
       <p>How much do you charge?</p>
       <Mark bad={bad('prices')} on={on} seed={5} className="tm-reply">
-        {bad('prices') ? 'Your page does not say' : seen.price ? `Your page says ${seen.price.replace(/^From/i, 'from')}` : 'Your page says'}
+        {bad('prices') ? 'Your page does not say' : 'Your page has prices'}
       </Mark>
       <p>Are you open on Saturday?</p>
       <Mark bad={bad('hours')} on={on} seed={9} wait={400} className="tm-reply">
