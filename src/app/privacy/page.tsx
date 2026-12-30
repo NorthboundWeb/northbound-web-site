@@ -15,7 +15,7 @@ const sections = [
   },
   {
     title: 'What I collect, and why',
-    body: 'If you send a project request or use the Email me form, I receive what you type (your name, contact details and the details of your project) so I can reply and do the work. If you sign in to the client area with Google or an emailed link, I receive your email address so I can show you your own project. Google only tells me your name and email; I never see your Google password.',
+    body: 'If you send a project request or use the Email me form, I receive what you type (your name, contact details and the details of your project) so I can reply and do the work. If you use the website check on the Tools page, the address you type is used to open that page and is sent to Google for its speed test. I do not save it. If you sign in to the client area with Google or an emailed link, I receive your email address so I can show you your own project. Google only tells me your name and email; I never see your Google password.',
   },
   {
     title: 'Where it is kept',

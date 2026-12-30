@@ -7,6 +7,7 @@
  * finding a local business on their phone. Checks that couldn't run (Google's
  * test timed out) are left out of the total rather than counted as fails.
  */
+import { speedChecks, type Check } from '@/lib/check'
 import type { SpeedResult } from './pagespeed'
 
 export type Finding = { id: string; title: string; detail: string; weight: number }
@@ -27,6 +28,10 @@ export type ScanResult = {
   /** True when the page couldn't be read properly, so the score is a rough guess. */
   unsure: boolean
   scannedAt: string
+  /** What sort of page answered: only `site` was really checked. */
+  kind: 'site' | 'social' | 'broken'
+  /** Every check that ran, for the public tools page, which has its own wording (src/lib/check.ts). */
+  checks: Check[]
 }
 
 export type ScanInput = {
@@ -110,10 +115,10 @@ export function analyse(input: ScanInput): ScanResult {
   const words = text ? text.split(' ').filter((w) => /[a-z]/i.test(w)).length : 0
   const lower = html.toLowerCase()
 
-  const checks: { id: string; weight: number; earned: number; keep?: [string, string]; change?: [string, string] }[] = []
-  const add = (id: string, weight: number, ok: boolean | number, keep: [string, string] | null, change: [string, string] | null) => {
+  const checks: { id: string; weight: number; earned: number; data?: Check['data']; keep?: [string, string]; change?: [string, string] }[] = []
+  const add = (id: string, weight: number, ok: boolean | number, keep: [string, string] | null, change: [string, string] | null, data?: Check['data']) => {
     const frac = typeof ok === 'number' ? Math.max(0, Math.min(1, ok)) : ok ? 1 : 0
-    checks.push({ id, weight, earned: weight * frac, keep: frac >= 0.75 && keep ? keep : undefined, change: frac < 0.75 && change ? change : undefined })
+    checks.push({ id, weight, earned: weight * frac, data, keep: frac >= 0.75 && keep ? keep : undefined, change: frac < 0.75 && change ? change : undefined })
   }
   const notes: string[] = []
   const facts: { label: string; value: string }[] = []
@@ -134,6 +139,8 @@ export function analyse(input: ScanInput): ScanResult {
       notes: [],
       unsure: false,
       scannedAt: now.toISOString(),
+      kind: 'social',
+      checks: [],
     }
   }
 
@@ -152,15 +159,16 @@ export function analyse(input: ScanInput): ScanResult {
   if (sp?.performance != null) {
     const p = sp.performance
     const lcp = sp.lcpMs != null ? ` Main content shows after about ${(sp.lcpMs / 1000).toFixed(1)}s.` : ''
-    add('speed', 12, p >= 0.9 ? 1 : p, ['Fast on mobile', `Google’s mobile speed score is ${Math.round(p * 100)}/100.${lcp}`], [
+    const [speedCheck] = speedChecks(sp)
+    add('speed', speedCheck.weight, speedCheck.frac, ['Fast on mobile', `Google’s mobile speed score is ${Math.round(p * 100)}/100.${lcp}`], [
       p < 0.5 ? 'Slow on mobile' : 'Could load faster on mobile',
       `Google’s mobile speed score is ${Math.round(p * 100)}/100.${lcp} Slow pages lose people before they see anything.`,
-    ])
+    ], speedCheck.data)
     facts.push({ label: 'Google speed (mobile)', value: `${Math.round(p * 100)}/100` })
   } else {
     notes.push('Google’s speed test didn’t answer in time, so speed is judged from the page size and response time only.')
     const heavy = input.bytes > 400_000 || input.ms > 2500
-    add('speed', 6, !heavy, ['Responds quickly', `The page came back in ${(input.ms / 1000).toFixed(1)}s.`], ['Slow to respond', `The page took ${(input.ms / 1000).toFixed(1)}s to come back${input.bytes > 400_000 ? ` and its HTML alone is ${Math.round(input.bytes / 1024)} KB` : ''}.`])
+    add('speed', 6, !heavy, ['Responds quickly', `The page came back in ${(input.ms / 1000).toFixed(1)}s.`], ['Slow to respond', `The page took ${(input.ms / 1000).toFixed(1)}s to come back${input.bytes > 400_000 ? ` and its HTML alone is ${Math.round(input.bytes / 1024)} KB` : ''}.`], { ms: input.ms })
   }
   if (sp?.accessibility != null) {
     const a = sp.accessibility
@@ -172,8 +180,8 @@ export function analyse(input: ScanInput): ScanResult {
   const phoneInText = /(\+44\s?\(?0?\)?\s?|\b0)(\d[\s-]?){9,10}\b/.test(text)
   const whatsapp = /wa\.me\/|api\.whatsapp\.com|whatsapp/i.test(lower)
   if (telLinks) add('call', 8, true, ['Tap-to-call number', 'Customers on a phone can ring with one tap.'], null)
-  else if (phoneInText) add('call', 8, 0.4, null, ['Phone number isn’t tappable', 'The number is there, but on a phone it has to be copied out. A tap-to-call link gets more calls.'])
-  else add('call', 8, whatsapp ? 0.5 : 0, null, ['No phone number on the page', whatsapp ? 'There’s WhatsApp, but no number to ring. Some customers just want to call.' : 'Customers can’t see a number to call. That’s the first thing most local customers look for.'])
+  else if (phoneInText) add('call', 8, 0.4, null, ['Phone number isn’t tappable', 'The number is there, but on a phone it has to be copied out. A tap-to-call link gets more calls.'], { n: 1 })
+  else add('call', 8, whatsapp ? 0.5 : 0, null, ['No phone number on the page', whatsapp ? 'There’s WhatsApp, but no number to ring. Some customers just want to call.' : 'Customers can’t see a number to call. That’s the first thing most local customers look for.'], { n: 0 })
 
   // 5. A clear next step
   const ctas: string[] = []
@@ -189,7 +197,7 @@ export function analyse(input: ScanInput): ScanResult {
   const form = /<form\b/i.test(html)
   const mailto = /href\s*=\s*["']mailto:/i.test(html)
   const routes = [form && 'a form', whatsapp && 'WhatsApp', mailto && 'email', telLinks > 0 && 'phone'].filter(Boolean) as string[]
-  add('contact', 6, routes.length >= 2 ? 1 : routes.length === 1 ? 0.6 : 0, ['Easy to get in touch', `People can reach them by ${routes.join(', ')}.`], [routes.length ? 'Only one way to get in touch' : 'No easy way to get in touch', routes.length ? `Only ${routes[0]}. Adding a quick enquiry form or WhatsApp button catches people who won’t call.` : 'No form, WhatsApp or email link on the page.'])
+  add('contact', 6, routes.length >= 2 ? 1 : routes.length === 1 ? 0.6 : 0, ['Easy to get in touch', `People can reach them by ${routes.join(', ')}.`], [routes.length ? 'Only one way to get in touch' : 'No easy way to get in touch', routes.length ? `Only ${routes[0]}. Adding a quick enquiry form or WhatsApp button catches people who won’t call.` : 'No form, WhatsApp or email link on the page.'], { text: routes.join(', ') })
 
   // 7. Opening hours
   const hours =
@@ -210,19 +218,19 @@ export function analyse(input: ScanInput): ScanResult {
   const realImgs = imgs.filter((t) => !/(width|height)\s*=\s*["']?1["'\s>]/i.test(t) && !/\.svg(\?|["'])/i.test(t))
   const bgImgs = (html.match(/background(-image)?\s*:\s*url\(/gi) ?? []).length
   const photoCount = realImgs.length + Math.min(bgImgs, 6)
-  add('photos', 5, photoCount >= 4 ? 1 : photoCount >= 2 ? 0.5 : 0, ['Plenty of photos', `About ${photoCount} images on the page. Real photos of the work sell it.`], ['Hardly any photos', photoCount ? `Only ${photoCount} image${photoCount === 1 ? '' : 's'}. Photos of their own work are the quickest way to show they’re the real deal.` : 'No photos at all. Photos of their own work are the quickest way to show they’re the real deal.'])
+  add('photos', 5, photoCount >= 4 ? 1 : photoCount >= 2 ? 0.5 : 0, ['Plenty of photos', `About ${photoCount} images on the page. Real photos of the work sell it.`], ['Hardly any photos', photoCount ? `Only ${photoCount} image${photoCount === 1 ? '' : 's'}. Photos of their own work are the quickest way to show they’re the real deal.` : 'No photos at all. Photos of their own work are the quickest way to show they’re the real deal.'], { n: photoCount })
   if (realImgs.length >= 3) {
     const withAlt = realImgs.filter((t) => (attr(t, 'alt') ?? '').length > 0).length
     const cover = withAlt / realImgs.length
-    add('alt', 3, cover >= 0.8 ? 1 : cover, null, ['Images have no descriptions', `${realImgs.length - withAlt} of ${realImgs.length} images have no alt text. That hurts Google image search and screen readers.`])
+    add('alt', 3, cover >= 0.8 ? 1 : cover, null, ['Images have no descriptions', `${realImgs.length - withAlt} of ${realImgs.length} images have no alt text. That hurts Google image search and screen readers.`], { n: realImgs.length - withAlt })
   }
 
   // 11. Title and description (how they look on Google)
   const title = decode((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(/\s+/g, ' ').trim())
   const goodTitle = title.length >= 10 && title.length <= 70 && !/^(home|untitled|welcome|index)$/i.test(title)
-  add('title', 5, goodTitle ? 1 : title ? 0.4 : 0, ['Good page title', `Shows on Google as “${clip(title, 60)}”.`], title ? ['Weak page title', `Google shows “${clip(title, 60)}”. It should say what they do and where, like “Plumber in Andover | Name”.`] : ['No page title', 'Google has no title to show, so it makes one up.'])
+  add('title', 5, goodTitle ? 1 : title ? 0.4 : 0, ['Good page title', `Shows on Google as “${clip(title, 60)}”.`], title ? ['Weak page title', `Google shows “${clip(title, 60)}”. It should say what they do and where, like “Plumber in Andover | Name”.`] : ['No page title', 'Google has no title to show, so it makes one up.'], { text: clip(title, 60) })
   const desc = metaContent(html, 'description') ?? ''
-  add('desc', 4, desc.length >= 50 && desc.length <= 170 ? 1 : desc ? 0.5 : 0, ['Good Google description', 'There’s a written summary for search results.'], [desc ? 'Google description needs work' : 'No Google description', desc ? `It’s ${desc.length} characters; 50–160 reads best in search results.` : 'Search results show a random bit of the page instead of a summary that sells them.'])
+  add('desc', 4, desc.length >= 50 && desc.length <= 170 ? 1 : desc ? 0.5 : 0, ['Good Google description', 'There’s a written summary for search results.'], [desc ? 'Google description needs work' : 'No Google description', desc ? `It’s ${desc.length} characters; 50–160 reads best in search results.` : 'Search results show a random bit of the page instead of a summary that sells them.'], { n: desc.length })
 
   // 12. Main heading
   const h1s = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi) ?? []).map((h) => visibleText(h)).filter(Boolean)
@@ -241,7 +249,7 @@ export function analyse(input: ScanInput): ScanResult {
   if (years.length) {
     const y = Math.max(...years)
     const fresh = y >= now.getFullYear() - 1
-    add('fresh', 4, fresh, ['Looks up to date', `The footer says © ${y}.`], ['Looks out of date', `The footer still says © ${y}. Old dates make people wonder if they’re still trading.`])
+    add('fresh', 4, fresh, ['Looks up to date', `The footer says © ${y}.`], ['Looks out of date', `The footer still says © ${y}. Old dates make people wonder if they’re still trading.`], { n: y })
     facts.push({ label: 'Footer year', value: String(y) })
   }
 
@@ -307,7 +315,7 @@ export function analyse(input: ScanInput): ScanResult {
     .sort(byWeight)
 
   if (broken) {
-    return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep: [], change: [{ id: 'broken', title: `Fix the broken site (error ${input.status})`, detail: 'Nothing else matters until the page loads. Open it yourself to confirm before you mention it.', weight: 100 }], facts, notes, unsure: false, scannedAt: now.toISOString() }
+    return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep: [], change: [{ id: 'broken', title: `Fix the broken site (error ${input.status})`, detail: 'Nothing else matters until the page loads. Open it yourself to confirm before you mention it.', weight: 100 }], facts, notes, unsure: false, scannedAt: now.toISOString(), kind: 'broken', checks: [] }
   }
-  return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep, change, facts, notes, unsure, scannedAt: now.toISOString() }
+  return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep, change, facts, notes, unsure, scannedAt: now.toISOString(), kind: 'site', checks: checks.map((c) => ({ id: c.id, weight: c.weight, frac: c.weight ? c.earned / c.weight : 0, data: c.data })) }
 }

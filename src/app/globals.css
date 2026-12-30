@@ -389,19 +389,6 @@ html:not([data-nb-intro="seen"]) body { overflow: hidden; }
 .prose p { color: var(--muted); }
 .std-grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 
-/* tools: site check */
-.check { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
-@media (max-width: 860px) { .check { grid-template-columns: 1fr; } }
-.check-qs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.check-q { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.check-text { font-weight: 500; }
-.check-hint { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.check-btns { display: flex; gap: 6px; }
-.check-score { border: 1px solid var(--line2); border-radius: 22px; padding: 24px; position: sticky; top: 96px; }
-.check-num { margin-top: -118px; margin-bottom: 22px; height: 96px; display: flex; align-items: center; justify-content: flex-start; width: 140px; justify-content: center; font-family: var(--display); font-size: 36px; font-weight: 600; letter-spacing: -.04em; }
-.check-num small { font-size: 15px; color: var(--muted); }
-.check-verdict { margin-top: 28px; font-family: var(--display); font-size: 22px; font-weight: 600; }
-.check-fixes { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 
 /* footer + floating pill */
 .site-foot { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 48px; padding-bottom: 96px; }

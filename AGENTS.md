@@ -24,8 +24,7 @@ session.
 `/` home, `/services` and `/services/[pro|ultimate|custom]` (`/services` is the plan comparison in
 `src/components/plans/`; `/services/management` redirects to it),
 `/work` and `/work/[slug]` (made-up concept businesses from
-`src/lib/discover.ts`; always labelled as concepts), `/about`, `/tools` (the
-site self-check, runs in the browser only), `/start`, `/demos/[slug]`. Package
+`src/lib/discover.ts`; always labelled as concepts), `/about`, `/tools` (see below), `/start`, `/demos/[slug]`. Package
 copy, prices and terms come from `src/lib/services.ts`, copied from the live
 site; keep the two in step. Swiping right on a touch screen goes back a page (`src/components/swipe-back.tsx`); booking steps are history entries (`?step=N`) so back, edge-swipe and the swipe step back one question. Clicking the logo plays the curtain
 (`src/components/curtain.tsx`) and goes home.
@@ -120,6 +119,15 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
     would take a seller off the kit) and `overflow-x: clip` (the mode slide
     must never widen the page on a phone). In Chat the message box is
     `position: sticky` above the fixed tab bar; the page itself scrolls.
+- `/tools` — the website check, a plan finder and a job counter
+  (`src/components/tools/`). The check is public: `src/app/tools/check/route.ts`
+  runs the Sales Kit's scanner (`src/lib/team/analyse.ts`), same-origin and
+  limited per visitor, in two calls (the page, then Google's slower speed
+  test). `src/lib/check.ts` sorts the checks into five customer steps and holds
+  the visitor's wording; the seller's wording and pitch stay in `analyse.ts`
+  and are never sent to the public page. `range.tsx` draws the five steps as
+  mountains with the sun at the overall score. Plan prices come from
+  `src/lib/services.ts`.
 - `/store` — the store, locked while it is built (`src/lib/store/gate.ts`).
   Visitors see an under-construction screen; entering `STORE_CODE` (env var)
   or being signed in as an admin shows the real page
