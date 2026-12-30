@@ -36,7 +36,7 @@ html[data-theme="dark"] .tm-go .tm-err { color: #ff9c8f; }
 
 /* ---- the mark at the top of the paper ---- */
 .tm-score { display: grid; gap: 40px; padding-top: 84px; animation: tm-in .4s ease both; }
-.tm-num { display: flex; align-items: baseline; gap: 34px; padding-left: 22px; font-size: 18px; color: var(--muted); }
+.tm-num { display: flex; align-items: baseline; gap: 48px; padding-left: 22px; font-size: 18px; color: var(--muted); }
 .tm-num b { font: 600 clamp(110px, 32vw, 210px)/.9 var(--display); letter-spacing: -.06em; color: var(--ink); }
 .tm-num .tm-ring { stroke-width: 5; left: -20px; top: -4%; width: calc(100% + 44px); height: 108%; }
 .tm-num .tm-ring { --dur: .8s; }

@@ -30,8 +30,9 @@ function curve(p: P[]) {
 
 /**
  * A loop round a box of this size, never the same twice. The seed decides where
- * the pen lands, which way it goes, how far past the start it runs (or that it
- * stops just short), how it leans and where it bulges. It may swing out as much
+ * the pen lands, which way it goes, how far past the start it runs, how it
+ * leans and where it bulges. It always closes: the end passes the start, and lands
+ * within a few pixels of it. It may swing out as much
  * as it likes but hardly ever in, so it does not cross the words.
  */
 function ring(w: number, h: number, seed: number) {
@@ -39,10 +40,10 @@ function ring(w: number, h: number, seed: number) {
   const u = (i: number) => (r(i) + 1) / 2
   const way = u(1) < 0.72 ? -1 : 1
   const from = 4.1 + r(2) * 0.95
-  const sweep = u(3) < 0.16 ? 5.95 + u(4) * 0.2 : 6.5 + u(4) ** 1.6 * 2.1
+  const sweep = Math.PI * 2 + 0.5 + u(4) ** 1.6 * 1.9
   const square = 0.66 + u(5) * 0.2
   const lean = (r(6) * Math.min(13, h * 0.16)) / w
-  const slip = 0.02 + r(7) * 0.05
+  const slip = 1 + r(7) * 4
   const a2 = r(8) * 3.14
   const a3 = r(9) * 3.14
   const bx = Math.min(9, w * 0.05)
@@ -55,10 +56,10 @@ function ring(w: number, h: number, seed: number) {
     const c = Math.cos(a)
     const s = Math.sin(a)
     // the second time round it lands a little further out, or in, than the first
-    const grow = 1 + slip * (t - 0.35)
+    const grow = slip * (t - 0.35)
     const out = 0.35 + 0.5 * Math.sin(2 * a + a2) + 0.4 * Math.sin(3 * a + a3) + r(20 + i) * 0.16
-    const px = Math.sign(c) * Math.abs(c) ** square * ((w / 2) * grow + bx * out)
-    const py = Math.sign(s) * Math.abs(s) ** square * ((h / 2) * grow + by * out)
+    const px = Math.sign(c) * Math.abs(c) ** square * (w / 2 + grow + bx * out)
+    const py = Math.sign(s) * Math.abs(s) ** square * (h / 2 + grow + by * out)
     pts.push([w / 2 + r(10) * 2 + px, h / 2 + r(11) * 1.5 + py + px * lean])
   }
   return curve(pts)
