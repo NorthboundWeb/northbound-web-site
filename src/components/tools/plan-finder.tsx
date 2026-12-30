@@ -74,7 +74,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
                   <label key={a.t}>
                     <input type="radio" name={`tm-a${i}`} checked={picked[i] === k} onChange={() => setPicked((p) => p.map((v, j) => (j === i ? k : v)))} />
                     <span>{a.t}</span>
-                    <Ring on={picked[i] === k} seed={i * 3 + k + 1} />
+                    <Ring on={picked[i] === k} />
                   </label>
                 ))}
               </div>
@@ -86,7 +86,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
             {plans.map((p, i) => (
               <span key={p.slug} className="tm-mark" data-on={i === level ? '' : undefined} aria-hidden={i !== level}>
                 {p.name}
-                <Ring on={i === level} seed={i + 7} wait={150} />
+                <Ring on={i === level} wait={150} />
               </span>
             ))}
           </p>

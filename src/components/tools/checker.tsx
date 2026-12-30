@@ -21,11 +21,11 @@ const ask = async (body: object, signal: AbortSignal) => {
 /* ---- what a customer sees, with the marks on ---- */
 
 /** Something on the page: ringed if it needs fixing, plain if it is fine. */
-function Mark({ bad, on, seed, wait = 0, className = '', children }: { bad: boolean; on: boolean; seed: number; wait?: number; className?: string; children: React.ReactNode }) {
+function Mark({ bad, on, wait = 0, className = '', children }: { bad: boolean; on: boolean; wait?: number; className?: string; children: React.ReactNode }) {
   return (
     <span className={`tm-mark ${className}`}>
       {children}
-      {bad && <Ring on={on} seed={seed} wait={300 + wait} />}
+      {bad && <Ring on={on} wait={300 + wait} />}
     </span>
   )
 }
@@ -44,10 +44,10 @@ function OnGoogle({ host, seen, bad, on }: Look) {
             <i>{name.charAt(0)}</i>
             <span>{host}</span>
           </p>
-          <Mark bad={bad('title')} on={on} seed={3} className="tm-gtitle">
+          <Mark bad={bad('title')} on={on} className="tm-gtitle">
             {seen.title || 'No title'}
           </Mark>
-          <Mark bad={bad('desc')} on={on} seed={5} wait={350} className="tm-gdesc">
+          <Mark bad={bad('desc')} on={on} wait={350} className="tm-gdesc">
             {seen.desc || 'No summary, so Google picks a bit of your page.'}
           </Mark>
         </div>
@@ -55,7 +55,7 @@ function OnGoogle({ host, seen, bad, on }: Look) {
       <figure>
         <figcaption>Shared on WhatsApp</figcaption>
         <div className="tm-paper tm-share">
-          <Mark bad={bad('og')} on={on} seed={8} wait={600} className="tm-shot">
+          <Mark bad={bad('og')} on={on} wait={600} className="tm-shot">
             {seen.image && !broken ? (
               // eslint-disable-next-line @next/next/no-img-element -- the visitor's own share image, from their own site
               <img src={seen.image} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setBroken(true)} />
@@ -78,7 +78,7 @@ function OnPhone({ host, seen, checks, bad, on }: Look) {
     <figure>
       <figcaption>On a phone</figcaption>
       <div className="tm-phone" data-small={bad('mobile') ? '' : undefined}>
-        <Mark bad={!secure} on={on} seed={4} className="tm-bar">
+        <Mark bad={!secure} on={on} className="tm-bar">
           {secure ? (
             <svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <rect x="1.3" y="6.3" width="10.4" height="7.4" rx="1.8" />
@@ -89,7 +89,7 @@ function OnPhone({ host, seen, checks, bad, on }: Look) {
           )}
           <span>{host}</span>
         </Mark>
-        <Mark bad={bad('mobile')} on={on} seed={6} wait={350} className="tm-page">
+        <Mark bad={bad('mobile')} on={on} wait={350} className="tm-page">
           <i />
           <i />
           <i />
@@ -97,7 +97,7 @@ function OnPhone({ host, seen, checks, bad, on }: Look) {
         </Mark>
       </div>
       <p className="tm-speed">
-        <Mark bad={bad('speed')} on={on} seed={9} wait={600}>
+        <Mark bad={bad('speed')} on={on} wait={600}>
           {speed?.data?.score != null ? `${speed.data.score} out of 100` : `${(seen.ms / 1000).toFixed(1)} seconds`}
         </Mark>{' '}
         {speed?.data?.score != null ? 'for speed, from Google' : 'for the page to come back'}
@@ -111,18 +111,18 @@ function Proof({ seen, checks, bad, on }: Look) {
   return (
     <ul className="tm-proof">
       <li>
-        <Mark bad={bad('photos')} on={on} seed={2}>
+        <Mark bad={bad('photos')} on={on}>
           <b>{seen.photos || 'No'}</b> {seen.photos === 1 ? 'photo' : 'photos'}
         </Mark>
       </li>
       <li>
-        <Mark bad={bad('reviews')} on={on} seed={7} wait={300}>
+        <Mark bad={bad('reviews')} on={on} wait={300}>
           <b>{bad('reviews') ? 'No' : 'Has'}</b> reviews
         </Mark>
       </li>
       {year != null && (
         <li>
-          <Mark bad={bad('fresh')} on={on} seed={11} wait={600}>
+          <Mark bad={bad('fresh')} on={on} wait={600}>
             <b>{year}</b> at the bottom
           </Mark>
         </li>
@@ -135,11 +135,11 @@ function Asking({ bad, on }: Look) {
   return (
     <div className="tm-chat">
       <p>How much do you charge?</p>
-      <Mark bad={bad('prices')} on={on} seed={5} className="tm-reply">
+      <Mark bad={bad('prices')} on={on} className="tm-reply">
         {bad('prices') ? 'Your page does not say' : 'Your page has prices'}
       </Mark>
       <p>Are you open on Saturday?</p>
-      <Mark bad={bad('hours')} on={on} seed={9} wait={400} className="tm-reply">
+      <Mark bad={bad('hours')} on={on} wait={400} className="tm-reply">
         {bad('hours') ? 'Your page does not say' : 'Your page has your hours'}
       </Mark>
     </div>
@@ -154,10 +154,10 @@ function Ways({ seen, bad, on }: Look) {
   ]
   return (
     <div className="tm-ways">
-      <Mark bad={bad('cta')} on={on} seed={3} className="tm-way tm-main">
+      <Mark bad={bad('cta')} on={on} className="tm-way tm-main">
         {seen.cta || 'No clear button'}
       </Mark>
-      <Mark bad={bad('call')} on={on} seed={8} wait={300} className={`tm-way${seen.tel ? '' : ' tm-gone'}`}>
+      <Mark bad={bad('call')} on={on} wait={300} className={`tm-way${seen.tel ? '' : ' tm-gone'}`}>
         {seen.tel ? 'Tap to call' : seen.number ? 'Number, but no tap to call' : 'No number'}
       </Mark>
       <span className="tm-mark tm-rest">
@@ -166,7 +166,7 @@ function Ways({ seen, bad, on }: Look) {
             {w}
           </span>
         ))}
-        {bad('contact') && <Ring on={on} seed={12} wait={600} />}
+        {bad('contact') && <Ring on={on} wait={600} />}
       </span>
     </div>
   )
@@ -255,6 +255,8 @@ export function Checker() {
   const [url, setUrl] = useState('')
   const [stage, setStage] = useState<Stage>({ is: 'idle' })
   const [error, setError] = useState('')
+  /* how many times it has been marked: the pen goes round the address again each time */
+  const [goes, setGoes] = useState(0)
   const running = useRef<AbortController | null>(null)
   const box = useRef<HTMLInputElement>(null)
 
@@ -275,6 +277,7 @@ export function Checker() {
     running.current = job
     setError('')
     setStage({ is: 'busy' })
+    setGoes((n) => n + 1)
     box.current?.blur()
     try {
       const r: CheckReply = await ask({ do: 'page', url: site }, job.signal)
@@ -342,7 +345,7 @@ export function Checker() {
                 setError('')
               }}
             />
-            <Ring seed={6} wait={500} />
+            <Ring take={goes} wait={goes ? 0 : 500} />
           </div>
           <div className="tm-go">
             <button type="submit" className="btn solid" disabled={stage.is === 'busy'}>
@@ -372,11 +375,11 @@ export function Checker() {
       )}
 
       {found && result && (
-        <section className="tm-score" key={found.url}>
+        <section className="tm-score" key={goes}>
           <p className="tm-num" role="status">
             <span className="tm-mark">
               <b>{result.score}</b>
-              <Ring seed={2} wait={250} />
+              <Ring wait={250} />
             </span>
             <span>out of 100</span>
           </p>

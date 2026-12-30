@@ -28,39 +28,67 @@ function curve(p: P[]) {
   return d
 }
 
-/** Once round and a bit more, ending just outside where it started. Squarer than an oval, so it clears the corners of a word. */
+/**
+ * A loop round a box of this size, never the same twice. The seed decides where
+ * the pen lands, which way it goes, how far past the start it runs (or that it
+ * stops just short), how it leans and where it bulges. It may swing out as much
+ * as it likes but hardly ever in, so it does not cross the words.
+ */
 function ring(w: number, h: number, seed: number) {
-  const n = 18
-  const from = 3.75 + wob(seed, 0) * 0.25
+  const r = (i: number) => wob(seed, i)
+  const u = (i: number) => (r(i) + 1) / 2
+  const way = u(1) < 0.72 ? -1 : 1
+  const from = 4.1 + r(2) * 0.95
+  const sweep = u(3) < 0.16 ? 5.95 + u(4) * 0.2 : 6.5 + u(4) ** 1.6 * 2.1
+  const square = 0.66 + u(5) * 0.2
+  const lean = (r(6) * Math.min(13, h * 0.16)) / w
+  const slip = 0.02 + r(7) * 0.05
+  const a2 = r(8) * 3.14
+  const a3 = r(9) * 3.14
+  const bx = Math.min(9, w * 0.05)
+  const by = Math.min(8, h * 0.09)
+  const n = 22
   const pts: P[] = []
   for (let i = 0; i <= n; i++) {
     const t = i / n
-    const a = from + t * 6.95
+    const a = from + way * t * sweep
     const c = Math.cos(a)
     const s = Math.sin(a)
-    const grow = 0.965 + t * 0.06 + wob(seed, i + 1) * 0.012
-    pts.push([w / 2 + Math.sign(c) * Math.abs(c) ** 0.72 * (w / 2) * grow, h / 2 + Math.sign(s) * Math.abs(s) ** 0.72 * (h / 2) * (grow + wob(seed, i + 40) * 0.03)])
+    // the second time round it lands a little further out, or in, than the first
+    const grow = 1 + slip * (t - 0.35)
+    const out = 0.35 + 0.5 * Math.sin(2 * a + a2) + 0.4 * Math.sin(3 * a + a3) + r(20 + i) * 0.16
+    const px = Math.sign(c) * Math.abs(c) ** square * ((w / 2) * grow + bx * out)
+    const py = Math.sign(s) * Math.abs(s) ** square * ((h / 2) * grow + by * out)
+    pts.push([w / 2 + r(10) * 2 + px, h / 2 + r(11) * 1.5 + py + px * lean])
   }
   return curve(pts)
 }
 
-const line = (w: number, seed: number) => curve(Array.from({ length: 6 }, (_, i): P => [(w * i) / 5, 5 + wob(seed, i) * 2.2]))
-
-/** Goes round its parent (which needs position: relative), or under it with `under`. */
-export function Ring({ on = true, seed = 1, wait = 0, under = false }: { on?: boolean; seed?: number; wait?: number; under?: boolean }) {
+/**
+ * Goes round its parent (which needs position: relative). It is a new loop
+ * every time it is drawn: when `on` comes back, or when `take` changes.
+ */
+export function Ring({ on = true, take = 0, wait = 0 }: { on?: boolean; take?: number; wait?: number }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [box, setBox] = useState<P>([0, 0])
+  const [box, setBox] = useState<{ w: number; h: number; luck: number } | null>(null)
+  const [was, setWas] = useState(on)
+  const [times, setTimes] = useState(0)
+  if (on !== was) {
+    setWas(on)
+    if (on) setTimes(times + 1)
+  }
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setBox([Math.round(e.contentRect.width), Math.round(e.contentRect.height)]))
+    const luck = Math.random() * 900
+    const ro = new ResizeObserver(([e]) => setBox({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height), luck }))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const [w, h] = box
+  const no = times * 31 + take * 17
   return (
-    <svg ref={ref} className={under ? 'tm-pen tm-under' : 'tm-pen tm-ring'} data-on={on && w ? '' : undefined} style={{ '--wait': `${wait}ms` } as React.CSSProperties} aria-hidden="true">
-      {w > 0 && <path pathLength={1} d={under ? line(w, seed) : ring(w, h, seed)} />}
+    <svg ref={ref} className="tm-pen tm-ring" data-on={on ? '' : undefined} style={{ '--wait': `${wait}ms` } as React.CSSProperties} aria-hidden="true">
+      {box && box.w > 0 && <path key={no} pathLength={1} d={ring(box.w, box.h, box.luck + no)} />}
     </svg>
   )
 }
