@@ -123,10 +123,11 @@ site; keep the two in step. Swiping right on a touch screen goes back a page (`s
   (`src/components/tools/`). The check is public: `src/app/tools/check/route.ts`
   runs the Sales Kit's scanner (`src/lib/team/analyse.ts`), same-origin and
   limited per visitor, in two calls (the page, then Google's slower speed
-  test). `src/lib/check.ts` sorts the checks into five customer steps and holds
+  test). `src/lib/check.ts` sorts the checks into five customer questions and holds
   the visitor's wording; the seller's wording and pitch stay in `analyse.ts`
-  and are never sent to the public page. `range.tsx` draws the five steps as
-  mountains with the sun at the overall score. Plan prices come from
+  and are never sent to the public page. The look is a marked paper: `pen.tsx`
+  draws the rings, ticks and tally marks, and what is ringed is the visitor's
+  own Google title, share picture and so on (`Seen` in `check.ts`). Plan prices come from
   `src/lib/services.ts`.
 - `/store` — the store, locked while it is built (`src/lib/store/gate.ts`).
   Visitors see an under-construction screen; entering `STORE_CODE` (env var)

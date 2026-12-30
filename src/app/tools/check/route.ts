@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     const page = await fetchSite(url)
     if (looksBlocked(page)) return no('That site turns automatic checks away, so I cannot score it. It may still work fine for real visitors.', 422)
     const r = analyse(page)
-    const reply: CheckReply = r.kind === 'site' ? { ok: true, kind: 'site', host: r.host, url: r.url, unsure: r.unsure, checks: r.checks } : { ok: true, kind: r.kind, host: r.host, url: r.url }
+    const reply: CheckReply = r.kind === 'site' && r.seen ? { ok: true, kind: 'site', host: r.host, url: r.url, unsure: r.unsure, checks: r.checks, seen: r.seen } : { ok: true, kind: r.kind === 'social' ? 'social' : 'broken', host: r.host, url: r.url }
     return json(reply)
   } catch (e) {
     if (e instanceof ScanError) return no(e.message, 422)

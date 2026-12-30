@@ -3,8 +3,8 @@
  * owns the site, and how the checks add up. Safe in the browser: the scanning
  * itself is src/lib/team/analyse.ts, run by src/app/tools/check/route.ts.
  *
- * The checks are sorted into the five steps a customer goes through, in order.
- * Each step is one peak in the mountain range the page draws.
+ * The checks are sorted into the five questions a customer has, in order. The
+ * page asks them like a test paper and marks the answers in pen.
  */
 import type { SpeedResult } from '@/lib/team/pagespeed'
 
@@ -16,8 +16,24 @@ export type Check = {
   data?: { n?: number; ms?: number; score?: number; text?: string }
 }
 
+/** The parts of a page a customer meets, so the tools page can show them back with the marks on. */
+export type Seen = {
+  title: string
+  desc: string
+  image: string
+  cta: string
+  tel: boolean
+  number: boolean
+  form: boolean
+  whatsapp: boolean
+  email: boolean
+  price: string
+  photos: number
+  ms: number
+}
+
 export type CheckReply =
-  | { ok: true; kind: 'site'; host: string; url: string; unsure: boolean; checks: Check[] }
+  | { ok: true; kind: 'site'; host: string; url: string; unsure: boolean; checks: Check[]; seen: Seen }
   | { ok: true; kind: 'social'; host: string; url: string }
   | { ok: true; kind: 'broken'; host: string; url: string }
   | { ok: false; message: string }

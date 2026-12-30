@@ -1,15 +1,16 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { goodLine, report, type Check, type CheckReply } from '@/lib/check'
+import { STEPS, goodLine, report, type Check, type CheckReply, type Seen, type Step } from '@/lib/check'
 import { whatsappHref } from '@/lib/contact'
-import { Range } from './range'
+import { Ring, Tick } from './pen'
 
-type Found = { host: string; url: string; unsure: boolean; checks: Check[] }
+type Found = { host: string; url: string; unsure: boolean; checks: Check[]; seen: Seen }
+type Google = 'waiting' | 'in' | 'none'
 type Stage =
   | { is: 'idle' }
-  | { is: 'busy'; host: string }
-  | { is: 'done'; found: Found; google: 'waiting' | 'in' | 'none' }
+  | { is: 'busy' }
+  | { is: 'done'; found: Found; google: Google }
   | { is: 'stop'; title: string; body: string; plan: boolean }
 
 const ask = async (body: object, signal: AbortSignal) => {
@@ -17,20 +18,249 @@ const ask = async (body: object, signal: AbortSignal) => {
   return res.json()
 }
 
-const tidy = (s: string) => s.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '')
+/* ---- what a customer sees, with the marks on ---- */
+
+/** Something on the page: ringed if it needs fixing, plain if it is fine. */
+function Mark({ bad, on, seed, wait = 0, className = '', children }: { bad: boolean; on: boolean; seed: number; wait?: number; className?: string; children: React.ReactNode }) {
+  return (
+    <span className={`tm-mark ${className}`}>
+      {children}
+      {bad && <Ring on={on} seed={seed} wait={300 + wait} />}
+    </span>
+  )
+}
+
+type Look = { host: string; seen: Seen; checks: Check[]; bad: (id: string) => boolean; on: boolean }
+
+function OnGoogle({ host, seen, bad, on }: Look) {
+  const [broken, setBroken] = useState(false)
+  const name = host.replace(/\.(co\.uk|org\.uk|com|uk|net|org)$/i, '')
+  return (
+    <div className="tm-two">
+      <figure>
+        <figcaption>On Google</figcaption>
+        <div className="tm-paper tm-google">
+          <p className="tm-who">
+            <i>{name.charAt(0)}</i>
+            <span>{host}</span>
+          </p>
+          <Mark bad={bad('title')} on={on} seed={3} className="tm-gtitle">
+            {seen.title || 'No title'}
+          </Mark>
+          <Mark bad={bad('desc')} on={on} seed={5} wait={350} className="tm-gdesc">
+            {seen.desc || 'No summary, so Google picks a bit of your page.'}
+          </Mark>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Shared on WhatsApp</figcaption>
+        <div className="tm-paper tm-share">
+          <Mark bad={bad('og')} on={on} seed={8} wait={600} className="tm-shot">
+            {seen.image && !broken ? (
+              // eslint-disable-next-line @next/next/no-img-element -- the visitor's own share image, from their own site
+              <img src={seen.image} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setBroken(true)} />
+            ) : (
+              <span>{bad('og') ? 'No picture' : 'The picture would not load here'}</span>
+            )}
+          </Mark>
+          <b>{seen.title || host}</b>
+          <small>{host}</small>
+        </div>
+      </figure>
+    </div>
+  )
+}
+
+function OnPhone({ host, seen, checks, bad, on }: Look) {
+  const speed = checks.find((c) => c.id === 'speed')
+  const secure = !bad('https')
+  return (
+    <figure>
+      <figcaption>On a phone</figcaption>
+      <div className="tm-phone" data-small={bad('mobile') ? '' : undefined}>
+        <Mark bad={!secure} on={on} seed={4} className="tm-bar">
+          {secure ? (
+            <svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <rect x="1.3" y="6.3" width="10.4" height="7.4" rx="1.8" />
+              <path d="M3.6 6V4.2a2.9 2.9 0 0 1 5.8 0V6" />
+            </svg>
+          ) : (
+            <em>Not secure</em>
+          )}
+          <span>{host}</span>
+        </Mark>
+        <Mark bad={bad('mobile')} on={on} seed={6} wait={350} className="tm-page">
+          <i />
+          <i />
+          <i />
+          <i />
+        </Mark>
+      </div>
+      <p className="tm-speed">
+        <Mark bad={bad('speed')} on={on} seed={9} wait={600}>
+          {speed?.data?.score != null ? `${speed.data.score} out of 100` : `${(seen.ms / 1000).toFixed(1)} seconds`}
+        </Mark>{' '}
+        {speed?.data?.score != null ? 'for speed, from Google' : 'for the page to come back'}
+      </p>
+    </figure>
+  )
+}
+
+function Proof({ seen, checks, bad, on }: Look) {
+  const year = checks.find((c) => c.id === 'fresh')?.data?.n
+  return (
+    <ul className="tm-proof">
+      <li>
+        <Mark bad={bad('photos')} on={on} seed={2}>
+          <b>{seen.photos || 'No'}</b> {seen.photos === 1 ? 'photo' : 'photos'}
+        </Mark>
+      </li>
+      <li>
+        <Mark bad={bad('reviews')} on={on} seed={7} wait={300}>
+          <b>{bad('reviews') ? 'No' : 'Has'}</b> reviews
+        </Mark>
+      </li>
+      {year != null && (
+        <li>
+          <Mark bad={bad('fresh')} on={on} seed={11} wait={600}>
+            <b>{year}</b> at the bottom
+          </Mark>
+        </li>
+      )}
+    </ul>
+  )
+}
+
+function Asking({ seen, bad, on }: Look) {
+  return (
+    <div className="tm-chat">
+      <p>How much do you charge?</p>
+      <Mark bad={bad('prices')} on={on} seed={5} className="tm-reply">
+        {bad('prices') ? 'Your page does not say' : seen.price ? `Your page says ${seen.price.replace(/^From/i, 'from')}` : 'Your page says'}
+      </Mark>
+      <p>Are you open on Saturday?</p>
+      <Mark bad={bad('hours')} on={on} seed={9} wait={400} className="tm-reply">
+        {bad('hours') ? 'Your page does not say' : 'Your page has your hours'}
+      </Mark>
+    </div>
+  )
+}
+
+function Ways({ seen, bad, on }: Look) {
+  const ways: [string, boolean][] = [
+    ['WhatsApp', seen.whatsapp],
+    ['Form', seen.form],
+    ['Email', seen.email],
+  ]
+  return (
+    <div className="tm-ways">
+      <Mark bad={bad('cta')} on={on} seed={3} className="tm-way tm-main">
+        {seen.cta || 'No clear button'}
+      </Mark>
+      <Mark bad={bad('call')} on={on} seed={8} wait={300} className={`tm-way${seen.tel ? '' : ' tm-gone'}`}>
+        {seen.tel ? 'Tap to call' : seen.number ? 'Number, but no tap to call' : 'No number'}
+      </Mark>
+      <span className="tm-mark tm-rest">
+        {ways.map(([w, has]) => (
+          <span key={w} className={`tm-way${has ? '' : ' tm-gone'}`}>
+            {w}
+          </span>
+        ))}
+        {bad('contact') && <Ring on={on} seed={12} wait={600} />}
+      </span>
+    </div>
+  )
+}
+
+const LOOKS: Record<string, React.ComponentType<Look>> = { find: OnGoogle, open: OnPhone, trust: Proof, answers: Asking, contact: Ways }
+
+/** One question on the paper. Before a check it is only the question; the answer opens underneath it. */
+function Question({ id, q, step, found, google, order }: { id: string; q: string; step?: Step; found?: Found; google?: Google; order: number }) {
+  const ref = useRef<HTMLLIElement>(null)
+  const [on, setOn] = useState(false)
+  const ready = !!step
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !ready) return
+    // the pen starts on a question when you get to it
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setOn(true), { rootMargin: '0px 0px -22% 0px' })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      setOn(false)
+    }
+  }, [ready, found?.url])
+  const View = LOOKS[id]
+  const bad = (x: string) => !!step?.fix.some((f) => f.id === x)
+  return (
+    <li ref={ref} className="tm-q" data-open={ready ? '' : undefined}>
+      <div className="tm-ask">
+        <h2>{q}</h2>
+        {step && (
+          <p className="tm-res">
+            {step.fix.length ? (
+              <span>{step.fix.length} to fix</span>
+            ) : (
+              <>
+                <Tick on={on} wait={200} />
+                <span className="sr">All good</span>
+              </>
+            )}
+          </p>
+        )}
+      </div>
+      <div className="tm-open">
+        <div>
+          {step && found && (
+            <div className="tm-ans" style={{ '--o': order } as React.CSSProperties}>
+              <div className="tm-look"><View host={found.host} seen={found.seen} checks={found.checks} bad={bad} on={on} /></div>
+              <div className="tm-notes">
+                {step.fix.length > 0 && (
+                  <ul className="tm-fix">
+                    {step.fix.map((f) => (
+                      <li key={f.id}>
+                        <h3>{f.title}</h3>
+                        <p>{f.fix}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {step.good.length > 0 && (
+                  <ul className="tm-good" aria-label="Already good">
+                    {step.good.map((c, i) => (
+                      <li key={c.id}>
+                        <Tick on={on} wait={500 + i * 120} />
+                        {goodLine(c)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {id === 'open' && google !== 'in' && (
+                  <p className="note">{google === 'waiting' ? 'Google is still testing how fast it loads on a phone. This updates when it answers.' : 'Google’s speed test did not answer, so this is only how quickly the page came back.'}</p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/* ---- the page ---- */
+
+const HINT = 'yourwebsite.co.uk'
 
 export function Checker() {
   const [url, setUrl] = useState('')
   const [stage, setStage] = useState<Stage>({ is: 'idle' })
   const [error, setError] = useState('')
-  const [picked, setPicked] = useState(0)
   const running = useRef<AbortController | null>(null)
   const box = useRef<HTMLInputElement>(null)
 
   useEffect(() => () => running.current?.abort(), [])
 
   const result = useMemo(() => (stage.is === 'done' ? report(stage.found.checks) : null), [stage])
-  const heights = useMemo(() => (result ? result.steps.map((s) => s.rate) : [0, 0, 0, 0, 0]), [result])
 
   async function run(e: React.FormEvent) {
     e.preventDefault()
@@ -44,7 +274,7 @@ export function Checker() {
     const job = new AbortController()
     running.current = job
     setError('')
-    setStage({ is: 'busy', host: tidy(site) })
+    setStage({ is: 'busy' })
     box.current?.blur()
     try {
       const r: CheckReply = await ask({ do: 'page', url: site }, job.signal)
@@ -62,7 +292,6 @@ export function Checker() {
         setStage({ is: 'stop', title: `${r.host} answered with an error.`, body: 'Open it on your phone. If it is broken there too, your customers are seeing the same thing, so fix that before anything else.', plan: false })
         return
       }
-      setPicked(report(r.checks).weakest)
       setStage({ is: 'done', found: r, google: 'waiting' })
       // Google's phone speed test is slower, so it joins in when it is ready.
       const g: { ok: boolean; checks?: Check[] } = await ask({ do: 'speed', url: r.url }, job.signal).catch(() => ({ ok: false }))
@@ -78,114 +307,84 @@ export function Checker() {
     }
   }
 
-  const step = result?.steps[picked]
-  const line =
-    stage.is === 'busy'
-      ? `Opening ${stage.host}.`
-      : stage.is === 'done' && result
-        ? `${result.verdict}${result.first.length ? ` The weakest part is ${result.steps[result.weakest].weak}.` : ''}`
-        : 'I look at the page you type and score five things a customer needs from it. Nothing is saved.'
-
-  const message =
-    stage.is === 'done' && result
-      ? `Hi Che, I checked ${stage.found.host} on your site and it scored ${result.score} out of 100.${result.first.length ? ` It says to fix:\n${result.first.map((f) => `- ${f.title}`).join('\n')}` : ''}\n\nCan you take a look?`
-      : ''
+  const found = stage.is === 'done' ? stage.found : undefined
+  const message = found && result ? `Hi Che, I checked ${found.host} on your site and it scored ${result.score} out of 100.${result.first.length ? ` It says to fix:\n${result.first.map((f) => `- ${f.title}`).join('\n')}` : ''}\n\nCan you take a look?` : ''
 
   return (
-    <div className="tl-check">
-      <div className="wrap">
-        <form className="tl-form" onSubmit={run} noValidate>
-          <label className="sr" htmlFor="tl-url">
+    <div className="tm wrap">
+      <section className="tm-top">
+        <h1>
+          Type your website.
+          <span>I’ll mark it.</span>
+        </h1>
+        <form onSubmit={run} noValidate>
+          <label className="sr" htmlFor="tm-url">
             Your website address
           </label>
-          <input
-            id="tl-url"
-            ref={box}
-            type="text"
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            autoComplete="url"
-            spellCheck={false}
-            maxLength={300}
-            placeholder="yourwebsite.co.uk"
-            value={url}
-            aria-invalid={!!error}
-            aria-describedby={error ? 'tl-err' : undefined}
-            onChange={(e) => {
-              setUrl(e.target.value)
-              setError('')
-            }}
-          />
-          <button type="submit" disabled={stage.is === 'busy'}>
-            {stage.is === 'busy' ? 'Checking' : 'Check it'}
-          </button>
+          <div className="tm-box" style={{ '--n': Math.max(HINT.length, url.length) } as React.CSSProperties}>
+            <input
+              id="tm-url"
+              ref={box}
+              type="text"
+              inputMode="url"
+              enterKeyHint="go"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="url"
+              spellCheck={false}
+              maxLength={300}
+              placeholder={HINT}
+              value={url}
+              aria-invalid={!!error}
+              aria-describedby={error ? 'tm-err' : 'tm-say'}
+              onChange={(e) => {
+                setUrl(e.target.value)
+                setError('')
+              }}
+            />
+            <Ring seed={6} wait={500} />
+          </div>
+          <div className="tm-go">
+            <button type="submit" className="btn solid" disabled={stage.is === 'busy'}>
+              {stage.is === 'busy' ? 'Reading your page' : stage.is === 'done' ? 'Mark it again' : 'Mark my website'}
+            </button>
+            {error ? (
+              <p className="tm-err" id="tm-err" role="alert">
+                {error}
+              </p>
+            ) : (
+              <p id="tm-say">I read the page you type and answer five questions a customer would ask. Nothing is saved.</p>
+            )}
+          </div>
         </form>
-        {error && (
-          <p className="tl-err" id="tl-err" role="alert">
-            {error}
-          </p>
-        )}
-        {stage.is === 'done' && result && (
-          <p className="sr" role="status">
-            {stage.found.host} scores {result.score} out of 100.
-          </p>
-        )}
-        <p className="tl-line" aria-live="polite" key={line} data-big={stage.is === 'done' ? '' : undefined}>
-          {line}
-        </p>
-      </div>
-
-      <Range state={stage.is === 'done' ? 'done' : stage.is === 'busy' ? 'busy' : 'idle'} heights={heights} score={result?.score ?? 0} picked={picked} onPick={setPicked} />
+      </section>
 
       {stage.is === 'stop' && (
-        <div className="wrap tl-out">
+        <section className="tm-stop" role="status">
           <h2>{stage.title}</h2>
-          <p className="tl-body">{stage.body}</p>
+          <p>{stage.body}</p>
           {stage.plan && (
             <a className="btn" href="#plan">
               Find your plan
             </a>
           )}
-        </div>
+        </section>
       )}
 
-      {stage.is === 'done' && result && step && (
-        <div className="wrap tl-out">
-          <section key={step.id} className="tl-step" aria-label={step.q}>
-            <h2>{step.q}</h2>
-            {step.fix.length > 0 ? (
-              <ul className="tl-fix">
-                {step.fix.map((f) => (
-                  <li key={f.id}>
-                    <h3>{f.title}</h3>
-                    <p>{f.fix}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="tl-body">Nothing to fix here.</p>
-            )}
-            {step.good.length > 0 && (
-              <ul className="tl-good" aria-label="Already good">
-                {step.good.map((c) => (
-                  <li key={c.id}>
-                    <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M3.5 9.5 7.3 13.2 14.5 5" />
-                    </svg>
-                    {goodLine(c)}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {step.id === 'open' && stage.google !== 'in' && (
-              <p className="note">{stage.google === 'waiting' ? 'Google is still testing how fast it loads on a phone. This score updates when it answers.' : 'Google’s speed test did not answer, so speed here only means how quickly the page came back.'}</p>
-            )}
-          </section>
-          <aside className="tl-first">
+      {found && result && (
+        <section className="tm-score" key={found.url}>
+          <p className="tm-num" role="status">
+            <span className="tm-mark">
+              <b>{result.score}</b>
+              <Ring seed={2} wait={250} />
+            </span>
+            <span>out of 100</span>
+          </p>
+          <div>
+            <h2>{result.verdict}</h2>
             {result.first.length > 0 && (
               <>
-                <h2>Fix these first</h2>
+                <p>Fix these first:</p>
                 <ol>
                   {result.first.map((f) => (
                     <li key={f.id}>{f.title}</li>
@@ -198,10 +397,18 @@ export function Checker() {
             </a>
             <p className="note">
               It opens WhatsApp with your score typed out.
-              {stage.found.unsure ? ' This site hides most of its page from automatic checks, so treat the score as a rough guess.' : ' It only checks the one page, so it is a good start and not the whole story.'}
+              {found.unsure ? ' This site hides most of its page from automatic checks, so treat the score as a rough guess.' : ' It only covers the one page, so it is a good start and not the whole story.'}
             </p>
-          </aside>
-        </div>
+          </div>
+        </section>
+      )}
+
+      {stage.is !== 'stop' && (
+        <ol className="tm-qs">
+          {STEPS.map((s, i) => (
+            <Question key={s.id} id={s.id} q={s.q} step={result?.steps[i]} found={found} google={stage.is === 'done' ? stage.google : undefined} order={i} />
+          ))}
+        </ol>
       )}
     </div>
   )

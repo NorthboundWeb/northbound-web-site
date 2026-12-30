@@ -7,7 +7,7 @@
  * finding a local business on their phone. Checks that couldn't run (Google's
  * test timed out) are left out of the total rather than counted as fails.
  */
-import { speedChecks, type Check } from '@/lib/check'
+import { speedChecks, type Check, type Seen } from '@/lib/check'
 import type { SpeedResult } from './pagespeed'
 
 export type Finding = { id: string; title: string; detail: string; weight: number }
@@ -32,6 +32,8 @@ export type ScanResult = {
   kind: 'site' | 'social' | 'broken'
   /** Every check that ran, for the public tools page, which has its own wording (src/lib/check.ts). */
   checks: Check[]
+  /** What a customer would see, for the public page to show back. Only on `site`. */
+  seen?: Seen
 }
 
 export type ScanInput = {
@@ -260,6 +262,27 @@ export function analyse(input: ScanInput): ScanResult {
   const icon = /<link\b[^>]*rel\s*=\s*["'][^"']*icon[^"']*["']/i.test(html)
   add('icon', 2, icon, null, ['No tab icon', 'There’s no favicon, the little logo in the browser tab and bookmarks.'])
 
+  // What the public page shows back to the owner. Text only, plus one https image address.
+  let image = ''
+  try {
+    const u = ogImage ? new URL(ogImage, final) : null
+    if (u?.protocol === 'https:' && u.href.length < 1000) image = u.href
+  } catch {}
+  const seen: Seen = {
+    title: clip(title, 70),
+    desc: clip(desc, 170),
+    image,
+    cta: clip(ctas.find((t) => !/whatsapp/i.test(t)) ?? firstCta ?? '', 28),
+    tel: telLinks > 0,
+    number: phoneInText,
+    form,
+    whatsapp,
+    email: mailto,
+    price: clip(text.match(/(?:from\s+)?£\s?\d[\d,]*(?:\.\d{2})?/i)?.[0] ?? '', 20),
+    photos: photoCount,
+    ms: input.ms,
+  }
+
   // Score
   const total = checks.reduce((a, c) => a + c.weight, 0)
   const earned = checks.reduce((a, c) => a + c.earned, 0)
@@ -317,5 +340,5 @@ export function analyse(input: ScanInput): ScanResult {
   if (broken) {
     return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep: [], change: [{ id: 'broken', title: `Fix the broken site (error ${input.status})`, detail: 'Nothing else matters until the page loads. Open it yourself to confirm before you mention it.', weight: 100 }], facts, notes, unsure: false, scannedAt: now.toISOString(), kind: 'broken', checks: [] }
   }
-  return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep, change, facts, notes, unsure, scannedAt: now.toISOString(), kind: 'site', checks: checks.map((c) => ({ id: c.id, weight: c.weight, frac: c.weight ? c.earned / c.weight : 0, data: c.data })) }
+  return { url: input.finalUrl, host, title, score, grade, verdict, pitch, keep, change, facts, notes, unsure, scannedAt: now.toISOString(), kind: 'site', seen, checks: checks.map((c) => ({ id: c.id, weight: c.weight, frac: c.weight ? c.earned / c.weight : 0, data: c.data })) }
 }
