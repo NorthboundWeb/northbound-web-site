@@ -147,7 +147,7 @@ export function ProductArt({ art, large = false }: { art: Art; large?: boolean }
               )}
               {art.mode === 'checkin' && (
                 <>
-                  <div className="pa-form">
+                  <div className="pa-paper">
                     <span />
                     <span />
                     <span className="pa-sign" />

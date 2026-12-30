@@ -68,19 +68,10 @@ function ring(w: number, h: number, seed: number) {
   return curve(pts)
 }
 
-/**
- * Goes round its parent (which needs position: relative). It is a new loop
- * every time it is drawn: when `on` comes back, or when `take` changes.
- */
-export function Ring({ on = true, take = 0, wait = 0 }: { on?: boolean; take?: number; wait?: number }) {
+/** How big the space is, and the luck of the draw: every mark is drawn at the size it is needed. */
+function useBox() {
   const ref = useRef<SVGSVGElement>(null)
   const [box, setBox] = useState<{ w: number; h: number; luck: number } | null>(null)
-  const [was, setWas] = useState(on)
-  const [times, setTimes] = useState(0)
-  if (on !== was) {
-    setWas(on)
-    if (on) setTimes(times + 1)
-  }
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -89,6 +80,21 @@ export function Ring({ on = true, take = 0, wait = 0 }: { on?: boolean; take?: n
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
+  return [ref, box] as const
+}
+
+/**
+ * Goes round its parent (which needs position: relative). It is a new loop
+ * every time it is drawn: when `on` comes back, or when `take` changes.
+ */
+export function Ring({ on = true, take = 0, wait = 0 }: { on?: boolean; take?: number; wait?: number }) {
+  const [ref, box] = useBox()
+  const [was, setWas] = useState(on)
+  const [times, setTimes] = useState(0)
+  if (on !== was) {
+    setWas(on)
+    if (on) setTimes(times + 1)
+  }
   const no = times * 31 + take * 17
   return (
     <svg ref={ref} className="pen pen-ring" data-on={on ? '' : undefined} style={{ '--wait': `${wait}ms` } as React.CSSProperties} aria-hidden="true">
@@ -99,16 +105,7 @@ export function Ring({ on = true, take = 0, wait = 0 }: { on?: boolean; take?: n
 
 /** One stroke along something: through the middle of it, or underneath. */
 export function Stroke({ on = true, wait = 0, under = false }: { on?: boolean; wait?: number; under?: boolean }) {
-  const ref = useRef<SVGSVGElement>(null)
-  const [box, setBox] = useState<{ w: number; h: number; luck: number } | null>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const luck = Math.random() * 900
-    const ro = new ResizeObserver(([e]) => setBox({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height), luck }))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const [ref, box] = useBox()
   let d = ''
   if (box && box.w > 0) {
     const { w, h, luck } = box
@@ -123,6 +120,46 @@ export function Stroke({ on = true, wait = 0, under = false }: { on?: boolean; w
   return (
     <svg ref={ref} className="pen pen-stroke" data-on={on ? '' : undefined} style={{ '--wait': `${wait}ms` } as React.CSSProperties} aria-hidden="true">
       {d && <path pathLength={1} d={d} />}
+    </svg>
+  )
+}
+
+/** Straight-ish along a line, the way a hand does it without a ruler. */
+const along = (ax: number, ay: number, bx: number, by: number, seed: number, n = 5): P[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n
+    const off = i === 0 || i === n ? 0 : wob(seed, i) * 1.7
+    return [ax + (bx - ax) * t + (ay === by ? 0 : off), ay + (by - ay) * t + (ax === bx ? 0 : off)]
+  })
+
+/**
+ * A website nobody has designed yet: a space for a photo, some lines of writing
+ * and a button. The pen puts it in, one piece at a time, when it comes up.
+ */
+export function Sketch({ photo, button }: { photo: string; button: string }) {
+  const [ref, box] = useBox()
+  if (!box || box.w === 0) return <svg ref={ref} className="pen pen-sketch" aria-hidden="true" />
+  const { w, h, luck } = box
+  const tall = Math.round(Math.min(h - 172, w * 0.72))
+  const [bw, bh] = [158, 54]
+  // Four sides without lifting the pen: each carries on from the corner the last one stopped at.
+  const frame = [along(0, 3, w, 0, luck, 6), along(w, 0, w - 2, tall, luck + 1), along(w - 2, tall, 2, tall + 2, luck + 2, 6), along(2, tall + 2, 1, -5, luck + 3)].map((side, i) => curve(side).slice(i ? curve(side).indexOf('C') : 0)).join('')
+  const lines = [0.86, 0.94, 0.52].map((k, i) => curve(along(0, tall + 38 + i * 26, w * k, tall + 38 + i * 26 + wob(luck, 40 + i) * 3, luck + 5 + i)))
+  const top = tall + 118
+  return (
+    <svg ref={ref} className="pen pen-sketch" aria-hidden="true">
+      {[frame, ...lines].map((d, i) => (
+        <path key={i} pathLength={1} d={d} style={{ '--wait': `${i ? 480 + i * 170 : 0}ms`, '--dur': i ? '.34s' : '.95s' } as React.CSSProperties} />
+      ))}
+      <g transform={`translate(4 ${top})`}>
+        <path pathLength={1} d={ring(bw, bh, luck + 9)} style={{ '--wait': '1250ms' } as React.CSSProperties} />
+      </g>
+      <text x={w / 2} y={tall / 2 + 6} style={{ '--wait': '500ms' } as React.CSSProperties}>
+        {photo}
+      </text>
+      <text x={4 + bw / 2} y={top + bh / 2 + 6} style={{ '--wait': '1500ms' } as React.CSSProperties} data-ink="">
+        {button}
+      </text>
     </svg>
   )
 }

@@ -7,7 +7,7 @@ import { setBrief, useBrief } from '@/lib/brief'
 import { ROUND, TRADES } from '@/lib/models'
 import { demoBySlug } from '@/lib/showcase'
 import { useT } from '../lang-provider'
-import { hole } from '../pen'
+import { hole, Sketch } from '../pen'
 import { Pick } from '../pick'
 import { Still, stillSet } from '../still'
 
@@ -64,7 +64,7 @@ export function Opening() {
     }
   }, [])
 
-  // Its own round of the trades. It waits while the tab is away or the sentence is off the screen.
+  // Its own round of the trades. It waits while the tab is away, the menu is open or the sentence is off the screen.
   const moving = up && !theirs && !brief.trade
   useEffect(() => {
     if (!moving || calm()) return
@@ -72,7 +72,7 @@ export function Opening() {
     warm(next)
     const timer = setInterval(() => {
       const box = words.current?.getBoundingClientRect()
-      if (document.hidden || !box || box.bottom < 120) return
+      if (document.hidden || !box || box.bottom < 120 || document.querySelector('.dk[data-open]')) return
       setIdle(next)
     }, EVERY)
     return () => clearInterval(timer)
@@ -98,6 +98,8 @@ export function Opening() {
         setPeek('')
         setIdle(slug)
         setBrief({ trade: slug })
+        // Straight to typing, where that does not bring a keyboard up over the page.
+        if (slug === 'own' && matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => document.getElementById('op-own')?.focus({ preventScroll: true }), 850)
       }}
     >
       {text}
@@ -122,7 +124,17 @@ export function Opening() {
             slug === 'own' ? (
               <form className="op-own" onSubmit={(e) => e.preventDefault()}>
                 <label htmlFor="op-own">{t('What do you do?')}</label>
-                <input id="op-own" type="text" autoComplete="off" maxLength={80} placeholder={t('Mobile hairdresser')} value={brief.own} onChange={(e) => setBrief({ trade: 'own', own: e.target.value })} />
+                <input
+                  id="op-own"
+                  type="text"
+                  autoComplete="off"
+                  maxLength={80}
+                  placeholder={t('Mobile hairdresser')}
+                  value={brief.own}
+                  onChange={(e) => setBrief({ trade: 'own', own: e.target.value })}
+                  style={{ '--n': Math.max(18, brief.own.length + 1) } as React.CSSProperties}
+                />
+                <Sketch photo={t('Your photos')} button={t('Book me')} />
                 <p>{t('Yours would be designed from scratch, the same as these were.')}</p>
               </form>
             ) : (
@@ -133,7 +145,7 @@ export function Opening() {
         {demo && <Link href={`/demos/${demo.slug}`} className="op-open" aria-label={t('Open {name}', { name: demo.name })} tabIndex={-1} />}
       </div>
 
-      <p className="op-cap more" aria-live="polite">
+      <p className="op-cap more" aria-live={theirs || brief.trade ? 'polite' : 'off'}>
         {demo ? (
           <>
             {t('{name} is made up. Its website works.', { name: demo.name })}{' '}

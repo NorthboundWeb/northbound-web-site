@@ -16,25 +16,25 @@ export const metadata: Metadata = {
 export default async function PortalPage({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
   const { link } = await searchParams
   const session = await getSession()
+  const google = process.env.GOOGLE_CLIENT_ID || undefined
 
   if (!session) {
     return (
       <PageShell>
-        <section className="wrap pt-wrap">
-          <p className="eyebrow">Client login</p>
-          <h1 className="section-h big">
-            Your website,
-            <span>as it happens.</span>
-          </h1>
-          <p className="section-sub">Sign in with Google, or enter the email you used with me and I will send you a one-tap link. No password to remember.</p>
+        <section className="pg head pt-wrap">
+          <h1 className="say">See how your website is coming along.</h1>
+          <p className="more">{google ? 'Sign in with Google, or enter' : 'Enter'} the email you used with me and I’ll send you a one-tap link. No password to remember.</p>
           {link === 'bad' && (
-            <div className="banner" role="alert" style={{ marginTop: 24 }}>
+            <div className="banner" role="alert">
               That sign-in link has expired or was already used. Ask for a fresh one below.
             </div>
           )}
-          <SignInForm googleClientId={process.env.GOOGLE_CLIENT_ID || undefined} />
-          <p className="note" style={{ marginTop: 28 }}>
-            Not a client yet? <Link href="/start">Tell me what you need built</Link>.
+          <SignInForm googleClientId={google} />
+          <p className="more">
+            Not a client yet?{' '}
+            <Link className="go" href="/start">
+              Start a project
+            </Link>
           </p>
         </section>
       </PageShell>
@@ -53,9 +53,12 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
 
   return (
     <PageShell>
-      <section className="wrap pt-wrap">
+      <section className="pg head pt-wrap">
+        <h1 className="say">
+          {first ? `Hi ${first}.` : 'Hello.'} {projects.length ? 'Here’s where things are.' : 'Nothing here yet.'}
+        </h1>
         <div className="pt-top">
-          <p className="eyebrow">Signed in as {session.email}</p>
+          <p>Signed in as {session.email}</p>
           <div className="pt-top-btns">
             {session.admin && (
               <Link className="btn small" href="/portal/admin">
@@ -69,19 +72,17 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
             </form>
           </div>
         </div>
-        <h1 className="section-h big">
-          {first ? `Hi ${first}.` : 'Hello.'}
-          <span>{projects.length ? 'Here is where things are.' : 'Nothing here yet.'}</span>
-        </h1>
         {failed && (
-          <div className="banner" role="alert" style={{ marginTop: 24 }}>
+          <div className="banner" role="alert">
             I could not load your project just now. Please refresh in a minute, or message me on WhatsApp.
           </div>
         )}
         {!failed && projects.length === 0 && (
-          <p className="section-sub">
-            There is no project under this email yet. If you have sent me a request, I will add it here once I have read it.{' '}
-            <Link href="/start">Start a project</Link>.
+          <p className="more">
+            There’s no project under this email yet. If you’ve sent me a request, I’ll add it here once I’ve read it.{' '}
+            <Link className="go" href="/start">
+              Start a project
+            </Link>
           </p>
         )}
         <div className="pt-list">

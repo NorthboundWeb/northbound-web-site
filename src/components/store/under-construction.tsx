@@ -5,31 +5,28 @@ import { useActionState, useState } from 'react'
 import { unlockStore, type UnlockState } from '@/app/store/actions'
 import { useT } from '../lang-provider'
 
-/** What visitors without the admin code see at /store. Plain, like the rest of the site. */
+/** What visitors without the admin code see at /store. Plain on purpose. */
 export function UnderConstruction() {
   const t = useT()
   const [showCode, setShowCode] = useState(false)
   const [state, action, pending] = useActionState<UnlockState, FormData>(unlockStore, { status: 'idle', message: '' })
 
   return (
-    <section className="page-head wrap st-uc" aria-labelledby="st-uc-h">
-      <p className="st-status">
-        <i aria-hidden="true" />
-        {t('Under construction')}
-      </p>
-      <h1 id="st-uc-h" className="section-h big">
-        {t('The store is coming.')}
-        <span>{t('Being built right now.')}</span>
+    <section className="pg head st-uc" aria-labelledby="st-uc-h">
+      <h1 id="st-uc-h" className="say">
+        {t('The store isn’t open yet.')}
       </h1>
-      <p className="section-sub">{t('It is not open yet. Everything else on the site works as normal, and you can still start a project or message me today.')}</p>
-      <div className="st-uc-actions">
-        <Link className="btn dark" href="/services">
-          {t('See the packages')}
-        </Link>
-        <Link className="btn" href="/start">
-          {t('Start a project')}
-        </Link>
-      </div>
+      <p className="more">
+        {t('Everything else on the site works as normal. You can')}{' '}
+        <Link className="go" href="/services">
+          {t('see the plans')}
+        </Link>{' '}
+        {t('or')}{' '}
+        <Link className="go" href="/start">
+          {t('start a project')}
+        </Link>{' '}
+        {t('today.')}
+      </p>
 
       <div className="st-uc-code">
         {!showCode ? (

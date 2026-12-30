@@ -85,9 +85,13 @@ export default async function AdminPage() {
 
   return (
     <PageShell>
-      <section className="wrap pt-wrap">
+      <section className="pg head pt-wrap">
+        <h1 className="say">Client projects</h1>
+        <p className="more">
+          {projects.length} on the board. Changes here show on the client’s page straight away. You can also edit the Projects tab in the Google Sheet directly.
+        </p>
         <div className="pt-top">
-          <p className="eyebrow">Admin · {session.email}</p>
+          <p>Signed in as {session.email}</p>
           <div className="pt-top-btns">
             <Link className="btn small" href="/portal">
               My client view
@@ -99,21 +103,14 @@ export default async function AdminPage() {
             </form>
           </div>
         </div>
-        <h1 className="section-h big">
-          Client projects.
-          <span>
-            {projects.length} on the board.
-          </span>
-        </h1>
-        <p className="section-sub">Changes here show on the client&apos;s page straight away. You can also edit the Projects tab in the Google Sheet directly.</p>
         {failed && (
-          <div className="banner" role="alert" style={{ marginTop: 24 }}>
+          <div className="banner" role="alert">
             Could not read the Sheet: {failed}
           </div>
         )}
 
         <details className="pa-new">
-          <summary className="btn solid">+ New project</summary>
+          <summary className="btn solid">New project</summary>
           <form action={saveProject} className="pa-form">
             <ProjectFields />
             <button className="btn solid" type="submit">
@@ -128,15 +125,15 @@ export default async function AdminPage() {
               <div className="pa-item-head">
                 <div>
                   <p className="label">
-                    {p.ref} · {STAGES[p.stage].name} · {p.progress}%
+                    {p.ref}, {STAGES[p.stage].name.toLowerCase()}, {p.progress}%
                   </p>
                   <h2>
                     {p.client_name}
-                    {p.business ? <small> · {p.business}</small> : null}
+                    {p.business ? <small> {p.business}</small> : null}
                   </h2>
                   <p className="note">
-                    {p.title} · {p.client_email}
-                    {p.updated_at ? ` · updated ${fmtDate(p.updated_at, true)}` : ''}
+                    {p.title}, {p.client_email}
+                    {p.updated_at ? `, updated ${fmtDate(p.updated_at, true)}` : ''}
                   </p>
                 </div>
                 <LinkButton email={p.client_email} name={p.client_name} />

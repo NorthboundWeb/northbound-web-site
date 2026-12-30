@@ -7,13 +7,13 @@ import { lockStore } from './actions'
 
 export const metadata: Metadata = {
   title: 'Store',
-  description: 'The Northbound Web store is under construction.',
+  description: 'The Northbound Web store is not open yet.',
   robots: { index: false, follow: false },
 }
 
 /*
   /store — locked behind STORE_CODE while it is being built. Everyone else
-  sees the "under construction" screen. The real page lists only the real
+  sees a "not open yet" screen. The real page lists only the real
   packages and plans from src/lib/services.ts; nothing is sold here directly
   (no payments), it composes an order and hands it to /start or WhatsApp.
 */
@@ -28,9 +28,9 @@ export default async function StorePage() {
   }
   return (
     <PageShell>
-      <div className="st-adminbar wrap" role="status">
+      <div className="st-adminbar pg" role="status">
         <span>
-          <b>Store preview.</b> {how === 'code' ? 'Unlocked with the admin code.' : 'Unlocked because you are signed in as an admin.'} Visitors see “Under construction”.
+          <b>Store preview.</b> {how === 'code' ? 'Unlocked with the admin code.' : 'Unlocked because you are signed in as an admin.'} Visitors see “The store isn’t open yet”.
         </span>
         {how === 'code' && (
           <form action={lockStore}>

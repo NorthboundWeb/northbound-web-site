@@ -26,7 +26,7 @@ const LINES: Record<string, string> = {
   '/work': 'Twelve websites you can use.',
   '/about': 'Small on purpose.',
   '/tools': 'See what to fix.',
-  '/start': 'Tell me what you need',
+  '/start': 'Tell me what you need.',
 }
 export const pageLine = (path: string): string => LINES[path] ?? ''
 

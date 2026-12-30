@@ -1,4 +1,5 @@
 import { fmtDate, type Project } from '@/lib/portal/data'
+import { Ring, Tick } from '@/components/pen'
 import { STAGES } from '@/lib/portal/stages'
 
 /** One project's progress: percentage, stage track, dates, links and updates. Used by the client and admin pages. */
@@ -10,7 +11,7 @@ export function ProjectProgress({ p }: { p: Project }) {
         <div>
           <p className="label">
             {p.ref}
-            {p.business ? ` · ${p.business}` : ''}
+            {p.business ? `, ${p.business}` : ''}
           </p>
           <h2 id={`pt-h-${p.id}`}>{p.title}</h2>
         </div>
@@ -27,7 +28,10 @@ export function ProjectProgress({ p }: { p: Project }) {
       <ol className="pt-track" aria-label="Stages">
         {STAGES.map((s, i) => (
           <li key={s.name} className={i < p.stage ? 'done' : i === p.stage ? 'now' : ''} aria-current={i === p.stage ? 'step' : undefined}>
-            <i aria-hidden="true">{i < p.stage ? '✓' : i + 1}</i>
+            <i aria-hidden="true">
+              {i < p.stage ? <Tick /> : i + 1}
+              {i === p.stage && <Ring wait={500} />}
+            </i>
             <span>{s.name}</span>
           </li>
         ))}

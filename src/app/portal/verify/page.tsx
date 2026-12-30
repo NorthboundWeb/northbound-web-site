@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { TopBar } from '@/components/top-bar'
+import { PageShell } from '@/components/page-shell'
 import { confirmLink } from '../actions'
 
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false, follow: false } }
@@ -8,21 +8,17 @@ export const metadata: Metadata = { title: 'Sign in', robots: { index: false, fo
 export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = '' } = await searchParams
   return (
-    <>
-      <TopBar count="Sign in" progress={1} />
-      <main id="main" className="stage step-in">
-        <p className="label">Northbound Web · Client login</p>
-        <h1 className="display" style={{ marginTop: 14 }}>
-          One tap and you are in<span className="kick">.</span>
-        </h1>
-        <p className="sub">This signs you in on this device for 30 days.</p>
-        <form action={confirmLink} style={{ marginTop: 32 }}>
+    <PageShell>
+      <section className="pg head pt-wrap">
+        <h1 className="say">One tap and you’re in.</h1>
+        <p className="more">This signs you in on this device for 30 days.</p>
+        <form action={confirmLink} className="pt-form">
           <input type="hidden" name="token" value={token} />
-          <button className="btn solid" type="submit" style={{ minWidth: 220 }}>
+          <button className="btn solid" type="submit">
             See my project
           </button>
         </form>
-      </main>
-    </>
+      </section>
+    </PageShell>
   )
 }

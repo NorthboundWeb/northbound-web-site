@@ -4,7 +4,7 @@ html[data-theme="dark"] { --dim: #76819a; }
 .pg { max-width: 1640px; margin-inline: auto; padding-inline: max(var(--gut), env(safe-area-inset-left, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)); }
 
 /* the site talks in big sentences */
-.say { font: 600 clamp(31px, 8.3vw, 46px)/1.19 var(--display); letter-spacing: -.042em; text-wrap: pretty; }
+.say { font: 600 clamp(28px, 8.3vw, 46px)/1.19 var(--display); letter-spacing: -.042em; text-wrap: pretty; }
 @media (min-width: 760px) { .say { font-size: clamp(40px, 4.7vw, 78px); line-height: 1.15; } }
 .say-in { max-width: 21em; }
 .more { font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 36rem; }
@@ -25,7 +25,9 @@ html[data-theme="dark"] { --dim: #76819a; }
 .doc h2 { font: 600 clamp(23px, 2.2vw, 30px)/1.2 var(--display); letter-spacing: -.03em; }
 .doc p, .doc li { font-size: 17px; line-height: 1.62; color: var(--muted); }
 .doc h2 + p { margin-top: 10px; }
-.doc ul { display: grid; gap: 10px; margin: 14px 0 0; padding-left: 1.1em; }
+.doc ul { list-style: disc; margin: 14px 0 0; padding-left: 1.1em; }
+.doc li + li { margin-top: 10px; }
+.doc li::marker { color: var(--pen); }
 .doc a { color: var(--ink); }
 .doc .doc-date { font-size: 15px; }
 .lost s { position: relative; display: inline-block; color: var(--dim); text-decoration: none; }

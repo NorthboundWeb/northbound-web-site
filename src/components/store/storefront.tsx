@@ -171,18 +171,14 @@ export function Storefront() {
 
   return (
     <div className="st">
-      <section className="page-head wrap st-head">
-        <p className="eyebrow">{t('Store')}</p>
-        <h1 className="section-h big">
-          {t('Get found. Get tapped.')}
-          <span>{t('Get booked.')}</span>
-        </h1>
-        <p className="section-sub">{t('Websites, NFC business cards, Google review stands and tablet systems for UK small businesses. Add what you like to your list and send it to me; nothing is charged here.')}</p>
+      <section className="pg head st-head">
+        <h1 className="say">{t('Store')}</h1>
+        <p className="more">{t('Websites, NFC business cards, Google review stands and tablet systems for UK small businesses. Add what you like to your list and send it to me; nothing is charged here.')}</p>
       </section>
 
       {/* ---- search + categories (sticky) ---------------------------------- */}
       <div className={`st-tools${hideTools ? ' away' : ''}`} onFocus={() => { focused.current = true; setHideTools(false) }} onBlur={() => { focused.current = false }}>
-        <div className="wrap">
+        <div className="pg">
           <div className="st-toolrow">
             <form className="st-search" role="search" onSubmit={(e) => e.preventDefault()}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -231,7 +227,7 @@ export function Storefront() {
       </div>
 
       {/* ---- products ------------------------------------------------------ */}
-      <div className="wrap st-body">
+      <div className="pg st-body">
         {results.length === 0 ? (
           <div className="st-empty">
             <p className="st-empty-h">{t('Nothing matches “{q}” yet.', { q: q.trim() })}</p>
@@ -469,7 +465,7 @@ function Sheet({ product: p, from, onClose: finish, onAdd }: { product: Product;
           <ProductArt art={p.art} large />
         </div>
         <div className="st-sheet-body">
-          <p className="eyebrow">{t(CATEGORIES.find((c) => c.id === p.category)?.label ?? '')}</p>
+          <p className="label">{t(CATEGORIES.find((c) => c.id === p.category)?.label ?? '')}</p>
           <h2 id="st-sheet-h">{t(p.name)}</h2>
           <p className={`st-sheet-price${p.price === null ? ' ask' : ''}`}>{t(priceLabel(p))}</p>
           <p>{t(p.summary)}</p>
