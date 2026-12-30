@@ -23,11 +23,11 @@ const sections = [
   },
   {
     title: 'Cookies',
-    body: 'Only the ones the site needs to work: one that keeps you signed in to the client area, one that remembers your chosen language, and your light or dark choice for the visit. There is no advertising and no tracking across other sites.',
+    body: 'Only the ones the site needs to work: one that keeps you signed in to the client area, one that remembers your chosen language, and your light or dark choice for the visit. What you circle on the site, and the message it writes, stay in your browser tab until you send them yourself. There is no advertising and no tracking across other sites.',
   },
   {
     title: 'What I do not do',
-    body: 'I do not sell your details, share them with advertisers, or contact you after a first build unless you say you want to go ahead.',
+    body: 'I do not sell your details or share them with advertisers, and I only contact you about work you have asked for.',
   },
   {
     title: 'Your rights',
@@ -38,23 +38,17 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <PageShell>
-      <section className="page-head wrap">
-        <p className="eyebrow">Privacy</p>
-        <h1 className="section-h big">
-          Your details, kept simple.
-          <span>What I hold, and why.</span>
-        </h1>
+      <section className="pg head">
+        <h1 className="say">What I hold about you, and why.</h1>
       </section>
-      <section className="band wrap about-cols">
-        <div>
-          {sections.map((s) => (
-            <div key={s.title} style={{ marginBottom: 28 }}>
-              <h2 className="section-h" style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}>{s.title}</h2>
-              <p style={{ maxWidth: '46rem' }}>{s.body}</p>
-            </div>
-          ))}
-          <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated 1 November 2026.</p>
-        </div>
+      <section className="pg doc">
+        {sections.map((s) => (
+          <div key={s.title}>
+            <h2>{s.title}</h2>
+            <p>{s.body}</p>
+          </div>
+        ))}
+        <p className="doc-date">Last updated 30 December 2026.</p>
       </section>
     </PageShell>
   )

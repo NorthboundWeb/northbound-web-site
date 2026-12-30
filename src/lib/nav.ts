@@ -1,10 +1,10 @@
 /** The site's pages, used by the menu and the footer. */
 export const PAGES = [
   { href: '/', label: 'Home' },
-  { href: '/services', label: 'Services' },
   { href: '/work', label: 'Work' },
-  { href: '/about', label: 'About' },
+  { href: '/services', label: 'Plans' },
   { href: '/tools', label: 'Tools' },
+  { href: '/about', label: 'About' },
   { href: '/start', label: 'Start a project' },
 ] as const
 
@@ -21,9 +21,9 @@ export function pageName(path: string): string {
 
 /** The line that rolls in under the name. Each is said on the page it belongs to. */
 const LINES: Record<string, string> = {
-  '/': 'Websites that get you found.',
+  '/': 'Circle what you need.',
   '/services': 'One price on each.',
-  '/work': 'Twelve working sites.',
+  '/work': 'Twelve websites you can use.',
   '/about': 'Small on purpose.',
   '/tools': 'See what to fix.',
   '/start': 'Tell me what you need',

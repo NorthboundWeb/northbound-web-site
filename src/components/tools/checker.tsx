@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STEPS, goodLine, report, type Check, type CheckReply, type Seen, type Step } from '@/lib/check'
-import { whatsappHref } from '@/lib/contact'
-import { Ring, Tick } from './pen'
+import { openMessage, setBrief } from '@/lib/brief'
+import { Ring, Tick } from '@/components/pen'
 
 type Found = { host: string; url: string; unsure: boolean; checks: Check[]; seen: Seen }
 type Google = 'waiting' | 'in' | 'none'
@@ -311,10 +311,15 @@ export function Checker() {
   }
 
   const found = stage.is === 'done' ? stage.found : undefined
-  const message = found && result ? `Hi Che, I checked ${found.host} on your site and it scored ${result.score} out of 100.${result.first.length ? ` It says to fix:\n${result.first.map((f) => `- ${f.title}`).join('\n')}` : ''}\n\nCan you take a look?` : ''
+  /** The result as a sentence for the message. */
+  const marks = () => {
+    if (!found || !result) return ''
+    const fix = result.first.map((f) => f.title.replace(/\.$/, ''))
+    return `I checked ${found.host} on your site and it got ${result.score} out of 100.${fix.length ? ` It says to fix: ${fix.join('; ')}.` : ''}`
+  }
 
   return (
-    <div className="tm wrap">
+    <div className="tm pg">
       <section className="tm-top">
         <h1>
           Type your website.
@@ -395,11 +400,18 @@ export function Checker() {
                 </ol>
               </>
             )}
-            <a className="btn solid" href={whatsappHref(message)} target="_blank" rel="noopener noreferrer">
+            <button
+              type="button"
+              className="btn solid"
+              onClick={() => {
+                setBrief({ marks: marks() })
+                openMessage()
+              }}
+            >
               Send me this result
-            </a>
+            </button>
             <p className="note">
-              It opens WhatsApp with your score typed out.
+              It goes in your message, and you can change the words before you send it.
               {found.unsure ? ' This site hides most of its page from automatic checks, so treat the score as a rough guess.' : ' It only covers the one page, so it is a good start and not the whole story.'}
             </p>
           </div>

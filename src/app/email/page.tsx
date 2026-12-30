@@ -13,13 +13,9 @@ export default async function EmailPage({ searchParams }: { searchParams: Promis
   const message = (q.message ?? '').slice(0, 6000)
   return (
     <PageShell>
-      <section className="wrap pt-wrap">
-        <p className="eyebrow">Email me</p>
-        <h1 className="section-h big">
-          Write it down.
-          <span>I will write back.</span>
-        </h1>
-        <p className="section-sub">Prefer email to WhatsApp? Send it here and it lands in my inbox. I reply by email, usually within a working day.</p>
+      <section className="pg head em-page">
+        <h1 className="say">Write to me.</h1>
+        <p className="more">Prefer email to WhatsApp? Send it here and it lands in my inbox. I reply by email, usually within a working day.</p>
         <EmailForm subject={subject} message={message} />
       </section>
     </PageShell>

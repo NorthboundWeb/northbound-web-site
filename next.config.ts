@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { source: '/projects', destination: '/work', permanent: true },
       { source: '/projects/:path*', destination: '/work', permanent: true },
       { source: '/approach', destination: '/services', permanent: true },
+      { source: '/work/:slug', destination: '/demos/:slug', permanent: false },
       { source: '/booking', destination: '/start', permanent: false },
       { source: '/services/management', destination: '/services', permanent: false },
       { source: '/diary', destination: '/', permanent: false },

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import Link from '@/components/turn-link'
 import { notFound } from 'next/navigation'
-import { DemoSite } from '@/components/demo-site'
-import { demoComponents } from '@/components/demos/registry'
+import { ModelSite } from '@/components/demos/registry'
+import Link from '@/components/turn-link'
 import { demoBySlug, demos } from '@/lib/showcase'
 
 export function generateStaticParams() {
@@ -14,39 +13,32 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const d = demoBySlug(slug)
-  return { title: d ? `${d.name} — concept site` : 'Concept site' }
+  return { title: d ? `${d.name}, a model website` : 'Model website' }
 }
 
+/** A model website, with a strip along the top that says so and a way to ask for one like it. */
 export default async function DemoPage({ params }: Props) {
   const { slug } = await params
   const d = demoBySlug(slug)
   if (!d) notFound()
-  const i = demos.indexOf(d)
-  const next = demos[(i + 1) % demos.length]
+  const next = demos[(demos.indexOf(d) + 1) % demos.length]
 
   return (
     <>
       <div className="demo-bar" role="note">
-        <Link back href="/work" className="demo-bar-back">
-          <span aria-hidden="true">←</span> All work
+        <Link back href="/work">
+          All twelve
         </Link>
         <p>
-          <b>Concept site by Northbound Web.</b> {d.name} is a made-up business.
+          {d.name} is made up<span>, but everything on it works. Nothing you type is sent</span>.
         </p>
-        <Link href={`/demos/${next.slug}`} className="demo-bar-next">
-          Next: {next.name} <span aria-hidden="true">→</span>
-        </Link>
+        <Link href={`/demos/${next.slug}`}>Next</Link>
       </div>
       <main id="main">
-        {(() => {
-          const Real = demoComponents[d.slug]?.Site
-          return Real ? <Real /> : <DemoSite d={d} full />
-        })()}
+        <ModelSite slug={d.slug} />
       </main>
-      <aside className="demo-pitch" aria-label="About this demo">
-        <Link className="btn solid" href={`/start?like=${d.slug}`}>
-          Want one like this?
-        </Link>
+      <aside className="demo-pitch" aria-label="About this model website">
+        <Link href={`/start?like=${d.slug}`}>I want one like this</Link>
       </aside>
     </>
   )

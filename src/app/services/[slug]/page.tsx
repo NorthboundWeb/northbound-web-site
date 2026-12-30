@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
-import Link from '@/components/turn-link'
 import { notFound } from 'next/navigation'
 import { PageShell } from '@/components/page-shell'
+import { AskAbout } from '@/components/plans/ask-about'
+import Link from '@/components/turn-link'
 import { TIMELINE_TERMS, buildPackages, everyPlan, priceLine } from '@/lib/services'
+import '@/components/plans/plans.css'
 
 export function generateStaticParams() {
   return buildPackages.map(({ slug }) => ({ slug }))
@@ -13,97 +15,74 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const p = buildPackages.find((x) => x.slug === slug)
-  return { title: p ? `${p.name} website` : 'Services' }
+  return { title: p ? `${p.name} plan` : 'Plans', description: p ? `${priceLine(p)}. ${p.summary}` : undefined }
 }
 
-export default async function ServicePage({ params }: Props) {
+export default async function PlanPage({ params }: Props) {
   const { slug } = await params
-
   const p = buildPackages.find((x) => x.slug === slug)
   if (!p) notFound()
-  const others = buildPackages.filter((x) => x.slug !== p.slug)
+  const facts: [string, string][] = [
+    ['Best for', p.bestFor],
+    ['How long it takes', `${p.timeline}. ${TIMELINE_TERMS}`],
+    [
+      'Paying',
+      p.setup === null
+        ? `Setup and the monthly price are quoted in writing, from £${p.monthly} a month.`
+        : `£${p.setup} to set up, paid before I start. Then £${p.monthly} a month, taken on the 1st, or £${p.yearly} for a year up front.`,
+    ],
+    ['Owning it', `Your domain and content are always yours. The website is yours after 12 months${p.buyout === null ? '.' : `, or buy it sooner for £${p.buyout}.`}`],
+    ...(p.note ? ([['Worth knowing', p.note]] as [string, string][]) : []),
+  ]
 
   return (
-    <PageShell>
-      <section className="page-head wrap">
-        <p className="eyebrow">
-          <Link href="/services">Services</Link> / {p.name}
-        </p>
-        <h1 className="section-h big">
-          {p.name}.
-          <span>{priceLine(p)}.</span>
+    <PageShell reply>
+      <AskAbout plan={p.slug} />
+      <section className="pg head">
+        <h1 className="say">
+          {p.name} is {p.setup === null ? `quoted, from £${p.monthly} a month.` : `£${p.monthly} a month.`}
         </h1>
-        <p className="section-sub">{p.summary}</p>
+        <p className="more">{p.summary}</p>
       </section>
-
-      <section className="band wrap detail">
-        <div>
-          <h2 className="detail-h">What you get</h2>
-          <ul className="ticks big">
-            {p.includes.map((x) => (
-              <li key={x}>{x}</li>
+      <section className="pg">
+        <div className="pl-one">
+          <div>
+            <h2>What I build</h2>
+            <ul>
+              {p.includes.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>What you get every month</h2>
+            <ul>
+              {[...p.everyMonth, ...everyPlan].map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+          <dl>
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
             ))}
-          </ul>
-          <h2 className="detail-h" style={{ marginTop: 36 }}>Every month</h2>
-          <ul className="ticks big">
-            {[...p.everyMonth, ...everyPlan].map((x) => (
-              <li key={x}>{x}</li>
+          </dl>
+        </div>
+        <p className="pl-others">
+          <Link href="/services" className="go">
+            Compare all three
+          </Link>
+          {buildPackages
+            .filter((x) => x.slug !== p.slug)
+            .map((x) => (
+              <Link key={x.slug} href={`/services/${x.slug}`} className="go">
+                {x.name}
+              </Link>
             ))}
-          </ul>
-          {p.note && <p className="note" style={{ marginTop: 20 }}>{p.note}</p>}
-        </div>
-        <aside className="detail-side">
-          <p className="label">Best for</p>
-          <p>{p.bestFor}</p>
-          <p className="label" style={{ marginTop: 20 }}>
-            Timeline
-          </p>
-          <p>
-            <b>{p.timeline}.</b> {TIMELINE_TERMS}
-          </p>
-          <p className="label" style={{ marginTop: 20 }}>
-            Payment
-          </p>
-          <p>
-            {p.setup === null
-              ? `Setup and monthly price quoted in writing, from £${p.monthly} a month.`
-              : `£${p.setup} to set up, paid before I start. Then £${p.monthly} a month, taken on the 1st, or £${p.yearly} for a year up front.`}
-          </p>
-          <p className="label" style={{ marginTop: 20 }}>
-            Ownership
-          </p>
-          <p>
-            Your domain and content are always yours. The website is yours after 12 months
-            {p.buyout === null ? '.' : `, or buy it sooner for £${p.buyout}.`}
-          </p>
-          <Link className="btn solid wide-btn" href="/start">
-            {p.cta}
-          </Link>
-        </aside>
-      </section>
-
-      <section className="band wrap">
-        <p className="eyebrow">Compare</p>
-        <div className="other-row">
-          {others.map((o) => (
-            <Link key={o.slug} href={`/services/${o.slug}`} className="other">
-              <b>{o.name}</b>
-              <span>
-                {o.variable ? 'from ' : ''}£{o.monthly} a month
-              </span>
-              <span className="arr" aria-hidden="true">
-                →
-              </span>
-            </Link>
-          ))}
-          <Link href="/services" className="other">
-            <b>All plans</b>
-            <span>side by side</span>
-            <span className="arr" aria-hidden="true">
-              →
-            </span>
-          </Link>
-        </div>
+        </p>
       </section>
     </PageShell>
   )

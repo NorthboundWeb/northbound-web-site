@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { StartFlow } from '@/components/start-flow'
+import { StartFlow } from '@/components/start/flow'
+import { scriptReady } from '@/lib/portal/script'
 
 export const metadata: Metadata = {
   title: 'Start a project',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function StartPage() {
-  return <StartFlow />
+  return <StartFlow connected={scriptReady()} />
 }

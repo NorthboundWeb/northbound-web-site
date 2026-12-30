@@ -1,5 +1,4 @@
 import Link from '@/components/turn-link'
-import { whatsappHref } from '@/lib/contact'
 import { buildPackages } from '@/lib/services'
 import { PlansStage } from './plans-stage'
 import './plans.css'
@@ -12,6 +11,7 @@ import './plans.css'
  */
 const [pro, ult, custom] = buildPackages
 const PLANS = [pro, ult, custom]
+const IDS = PLANS.map((p) => p.slug)
 
 type Val = string | true | null
 
@@ -124,13 +124,9 @@ export function Plans() {
     }
     return [`£${p.setup} to set up, then £${p.monthly} a month.`, `£${p.setup} to set up, then £${p.yearly} a year. You save £${saving(p)}.`]
   })
-  const links = PLANS.map((p) => {
-    const monthly = whatsappHref(`Hi Che, I’d like to talk about the ${p.name} plan.`)
-    return [monthly, p.yearly === null ? monthly : whatsappHref(`Hi Che, I’d like to talk about the ${p.name} plan, paid annually.`)]
-  })
 
   return (
-    <PlansStage summaries={summaries} names={PLANS.map((p) => p.name)} links={links}>
+    <PlansStage summaries={summaries} ids={IDS}>
       <div className="pl-sky pl-g" data-noswipe aria-hidden="true">
         <div className="pl-stars">
           {STARS.map(([x, y, d], i) => (
@@ -256,7 +252,7 @@ export function Plans() {
         </div>
       </div>
 
-      <section className="pl-all wrap" aria-labelledby="pl-all-h">
+      <section className="pl-all pg" aria-labelledby="pl-all-h">
         <h2 id="pl-all-h">In every plan</h2>
         <ul>
           {EVERY.map(([name, v, info], i) => (
@@ -269,42 +265,20 @@ export function Plans() {
         </ul>
       </section>
 
-      <div className="wrap pl-cta">
+      <div className="pg pl-cta">
         <p className="pl-sum" aria-live="polite">{summaries[1][0]}</p>
-        <div className="pl-acts">
-          <Link href="/start">Start a project</Link>
-        </div>
-        <p className="pl-fine">
-          The setup cost is paid before I start. Monthly payments are due on the 1st. Your domain and content are always yours, and the website is yours after 12 months. Leave sooner and you can buy it for £{pro.buyout} on Pro or £{ult.buyout} on Ultimate. <Link href="/terms">Full terms</Link>
-        </p>
-        <p className="pl-fine">
-          Full details of each build: {PLANS.map((p, i) => (
+        <p className="more">
+          Everything that comes with{' '}
+          {PLANS.map((p, i) => (
             <span key={p.slug}>
-              {i > 0 && ', '}
-              <Link href={`/services/${p.slug}`}>{p.name}</Link>
+              {i > 0 && (i === PLANS.length - 1 ? ' and ' : ', ')}
+              <Link href={`/services/${p.slug}`} className="go">
+                {p.name}
+              </Link>
             </span>
           ))}
+          .
         </p>
-      </div>
-
-      {/* small button that stays with you down the page; press it and it opens */}
-      <div className="pl-float">
-        <div className="pl-fbody" id="pl-fbody">
-          <div>
-            <p className="pl-fsum">{summaries[1][0]}</p>
-            <a className="pl-go" href={links[1][0]} target="_blank" rel="noopener noreferrer">
-              Message me about <span className="pl-who">{ult.name}</span>
-            </a>
-          </div>
-        </div>
-        <button type="button" className="pl-fbtn" aria-expanded="false" aria-controls="pl-fbody" aria-label="Message me about this plan">
-          <svg className="pl-ichat" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z" />
-          </svg>
-          <svg className="pl-ix" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
       </div>
     </PlansStage>
   )

@@ -1,35 +1,30 @@
-import { comparisons } from './discover'
+import { DOES } from './models'
 import { PAGES } from './nav'
 import { buildPackages } from './services'
+import { demos } from './showcase'
 
 /** Everything the menu's search box can find. Built from the same data the pages use. */
 export type SearchItem = { href: string; title: string; kind: string; words: string }
 
-export const SEARCH_INDEX: SearchItem[] = [
+const SEARCH_INDEX: SearchItem[] = [
   ...PAGES.map((p) => ({ href: p.href, title: p.label, kind: 'Page', words: p.label })),
   ...buildPackages.map((p) => ({
     href: `/services/${p.slug}`,
-    title: `${p.name} website`,
-    kind: `${p.variable ? 'From ' : ''}£${p.monthly}/month`,
-    words: [p.name, p.summary, p.bestFor, ...p.includes].join(' '),
+    title: `${p.name} plan`,
+    kind: `${p.variable ? 'From ' : ''}£${p.monthly} a month`,
+    words: [p.name, p.summary, p.bestFor, ...p.includes, 'price prices pricing cost monthly yearly management hosting website'].join(' '),
   })),
-  {
-    href: '/services',
-    title: 'Monthly plans',
-    kind: 'From £39/month',
-    words: 'plans pricing prices management hosting monthly yearly care updates security backups booking ordering',
-  },
-  ...comparisons.map((c) => ({
-    href: `/work/${c.slug}`,
-    title: c.business,
-    kind: `Concept · ${c.trade}`,
-    words: [c.business, c.trade, c.who, c.problem, ...c.changes.map((x) => x.title)].join(' '),
+  ...demos.map((d) => ({
+    href: `/demos/${d.slug}`,
+    title: d.name,
+    kind: 'Model website',
+    words: [d.trade, d.place, DOES[d.slug], ...d.shows, ...d.points.map((x) => x.title)].join(' '),
   })),
-  { href: '/tools', title: 'Check your website', kind: 'Tool', words: 'site check scan score speed google padlock phone tool' },
+  { href: '/tools', title: 'Check your website', kind: 'Tool', words: 'site check scan score speed google padlock phone tool seo' },
   { href: '/tools#plan', title: 'Which plan fits?', kind: 'Tool', words: 'plan finder pro ultimate custom which price jobs pay for it calculator' },
-  { href: '/portal', title: 'Client login', kind: 'Clients', words: 'client login sign in account progress my website status portal' },
-  { href: '/email', title: 'Email me', kind: 'Contact', words: 'email contact message write enquiry' },
-  { href: '/start', title: 'Start a project', kind: 'Request', words: 'start project build quote enquiry contact book booking get started photos date message whatsapp email' },
+  { href: '/start', title: 'Start a project', kind: 'Request', words: 'start project build quote enquiry contact get started photos date message whatsapp' },
+  { href: '/terms', title: 'Terms', kind: 'Page', words: 'terms conditions cancel refund ownership payment bank' },
+  { href: '/privacy', title: 'Privacy', kind: 'Page', words: 'privacy data cookies gdpr' },
 ]
 
 export function search(q: string): SearchItem[] {

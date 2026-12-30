@@ -1,38 +1,17 @@
 import type { Metadata } from 'next'
-import Link from '@/components/turn-link'
 import { PageShell } from '@/components/page-shell'
-import { WorkWheel } from '@/components/work-wheel'
-import { demos } from '@/lib/showcase'
+import { Slits } from '@/components/work/slits'
 
-export const metadata: Metadata = { title: 'Work' }
+export const metadata: Metadata = { title: 'Work', description: 'Twelve working model websites for made-up businesses. Open one and use it.' }
 
 export default function WorkPage() {
   return (
-    <PageShell>
-      <section className="page-head wrap">
-        <p className="eyebrow">Work</p>
-        <h1 className="section-h big">
-          Twelve working sites.
-          <span>Spin the wheel, open any of them.</span>
-        </h1>
-        <p className="section-sub">
-          Each one is a full website for a made-up business, with the features a real one would need: bookings, baskets, quotes, timetables.
-          Nothing you enter is sent anywhere.
-        </p>
+    <PageShell reply>
+      <section className="pg head">
+        <h1 className="say">Twelve websites you can use.</h1>
+        <p className="more">The businesses are made up. The websites work, so book a boiler repair, wipe a window or order a birthday cake. Nothing you type is sent anywhere.</p>
       </section>
-      <section className="band wrap">
-        <WorkWheel demos={demos} />
-        <details className="ww-list">
-          <summary>See all twelve as a list</summary>
-          <ul className="ww-names">
-            {demos.map((d) => (
-              <li key={d.slug}>
-                <Link href={`/demos/${d.slug}`}>{d.name}</Link> <span>{d.trade}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </section>
+      <Slits />
     </PageShell>
   )
 }

@@ -14,7 +14,7 @@ import './globals.css'
 
 const sans = Inter({ subsets: ['latin'], variable: '--nb-sans', display: 'swap' })
 const display = Inter_Tight({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--nb-display', display: 'swap' })
-const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--nb-mono', display: 'swap' })
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--nb-mono', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ToolsPage() {
   return (
-    <PageShell>
+    <PageShell reply>
       <Checker />
       <PlanFinder plans={buildPackages.map(({ slug, name, monthly, setup }) => ({ slug, name, monthly, setup }))} />
     </PageShell>

@@ -1,81 +1,60 @@
 import type { Metadata } from 'next'
-import Link from '@/components/turn-link'
+import { Crossed, Ticked } from '@/components/about/crossed'
 import { PageShell } from '@/components/page-shell'
+import { SETUP_PRICE } from '@/lib/services'
+import '@/components/about/about.css'
 
-export const metadata: Metadata = { title: 'About' }
+export const metadata: Metadata = { title: 'About', description: 'Northbound Web is Che: one person who designs, builds and looks after your website.' }
 
 /*
-  Deliberately makes no claims that need verifying: no years of experience,
-  client counts or past projects. Add specifics only when they are real.
+  Deliberately makes no claims that need checking: no years of experience,
+  client counts or past projects. Add them only when they are real.
 */
-const beliefs = [
-  {
-    title: 'The price is on the page',
-    body: 'Package prices are published, and they are what you pay. If the work grows because you have asked for something new, we agree that separately, in writing, before I build it. No invoice should ever be a surprise.',
-  },
-  {
-    title: 'You own everything',
-    body: 'The domain stays in your name. The code lives in a repository you own. If you ever want to take the project elsewhere, you hand another developer a link and they can get to work. Nothing here depends on me staying reachable.',
-  },
-  {
-    title: 'Plain English, always',
-    body: 'You should never have to nod along to something you do not follow. I will explain what I am recommending and why, and I will tell you when a decision genuinely does not matter.',
-  },
-  {
-    title: 'The honest answer',
-    body: 'If the Pro package would do what you need, I will not sell you the Ultimate one. If the thing you are describing does not need a developer at all, I will say so.',
-  },
+const WONT = ['A sales call', 'An account manager', 'A stock template', 'A surprise bill', 'Jargon']
+
+const WILL = [
+  { say: 'The price first', why: 'It’s on this website, and it’s what you pay. If you ask for something new later, we agree the cost in writing before I build it.' },
+  { say: 'Your name on things', why: 'Your domain and your content are always yours. The website is yours after 12 months, or sooner if you buy it.' },
+  { say: 'A straight answer', why: 'If Pro does the job, I won’t sell you Ultimate. If you don’t need someone like me at all, I’ll tell you.' },
+  { say: 'Someone who fixes it', why: 'I check speed, links and forms every month. Fixing something that has broken never counts as one of your edits.' },
+]
+
+const HOW = [
+  { say: 'We talk', why: 'A few messages about what the website is for and who it’s for. It costs nothing and you don’t have to go ahead.' },
+  { say: 'You pay the setup', why: `£${SETUP_PRICE} for Pro or Ultimate, so you know the figure already. Custom work is priced in writing first.` },
+  { say: 'I design it', why: 'Layout first, then how it looks. You see it before I build it, because a design is easy to change and a finished website isn’t.' },
+  { say: 'I build it', why: 'On a private link you can open whenever you like. I allow about three days once I have your words and photos, and longer for bigger jobs.' },
+  { say: 'You change things', why: 'Collect up what you’d like different and send it over. That’s one round of changes on Pro and two on Ultimate.' },
+  { say: 'It goes live', why: 'I test it on phones and computers, then point your domain at it. From then on your plan looks after it.' },
 ]
 
 export default function AboutPage() {
   return (
-    <PageShell>
-      <section className="page-head wrap">
-        <p className="eyebrow">About</p>
-        <h1 className="section-h big">
-          Small on purpose.
-          <span>One person, start to finish.</span>
-        </h1>
-      </section>
-      <section className="band wrap about-cols">
-        <p className="lead">
-          Northbound Web is an independent web studio working with small businesses across the United Kingdom. When you get in touch, you are
-          talking to the person who will design and build the thing, not an account manager relaying messages to a team you never meet.
-        </p>
-        <div className="prose">
-          <p>
-            Most small businesses have been failed by their website at least once. A cheap template that never brought in an enquiry. An agency
-            that vanished after launch. A platform that seemed reasonable until the subscription doubled and the content turned out to be
-            impossible to export. The work here is a reaction to all three.
-          </p>
-          <p>
-            So: proper design rather than a stock theme, built on tools that will still be maintained in five years, handed over in a form you
-            genuinely own, and, if you want it, looked after for a predictable monthly fee.
-          </p>
+    <PageShell reply>
+      <section className="pg head">
+        <h1 className="say">Small on purpose.</h1>
+        <div className="ab-in">
+          <p className="say">Northbound Web is me, Che. I design your website, build it and look after it. When you send a message, I’m the one who reads it.</p>
         </div>
       </section>
-      <section className="band wrap">
-        <h2 className="section-h">
-          Four things.
-          <span>I will not budge on.</span>
-        </h2>
-        <div className="std-grid two">
-          {beliefs.map((b, i) => (
-            <div key={b.title} className="std">
-              <span className="svc-n">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{b.title}</h3>
-              <p>{b.body}</p>
-            </div>
+      <section className="pg ab-part">
+        <h2>What you won’t get</h2>
+        <Crossed items={WONT} />
+      </section>
+      <section className="pg ab-part">
+        <h2>What you will</h2>
+        <Ticked items={WILL} />
+      </section>
+      <section className="pg ab-part">
+        <h2>How a website gets made</h2>
+        <ol className="ab-how">
+          {HOW.map((x) => (
+            <li key={x.say}>
+              <h3>{x.say}</h3>
+              <p>{x.why}</p>
+            </li>
           ))}
-        </div>
-        <div className="detail-cta">
-          <Link className="btn solid" href="/start">
-            Start a project
-          </Link>
-          <Link className="text-link" href="/services">
-            See packages and prices
-          </Link>
-        </div>
+        </ol>
       </section>
     </PageShell>
   )

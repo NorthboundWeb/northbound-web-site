@@ -1,0 +1,35 @@
+/* The Work page: twelve websites, each seen through a slit (components/work/slits.tsx). */
+.sl { --slit: 128px; list-style: none; margin-top: 44px; margin-bottom: 0; }
+.sl li + li { margin-top: 34px; }
+.sl a { display: block; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.sl-say { display: block; padding-bottom: 15px; }
+.sl-say b { display: block; font: 600 24px/1.2 var(--display); letter-spacing: -.03em; }
+.sl-say span { display: block; margin-top: 3px; font-size: 16px; line-height: 1.45; color: var(--muted); }
+/* the picture is as wide as the slit, so its height is known (--tall); it never leaves the slit uncovered, whatever part is asked for */
+@property --pan { syntax: '<number>'; inherits: true; initial-value: 0; }
+.sl-win { --cut: var(--p); --tall: 200cqw; container-type: inline-size; position: relative; display: block; height: var(--slit); margin-inline: calc(var(--gut) * -1); overflow: hidden; background: var(--soft); }
+.sl-win img { position: absolute; left: 0; top: clamp(100% - var(--tall), 50% - (var(--cut) + var(--pan)) * var(--tall) / 100, 0px); width: 100%; height: auto; user-select: none; }
+
+/* as it goes by, the slit moves a little way down the website behind it */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sl-win { view-timeline: --slit; }
+    .sl-win img { animation: sl-look linear both; animation-timeline: --slit; }
+  }
+}
+@keyframes sl-look { from { --pan: -5; } to { --pan: 5; } }
+
+@media (min-width: 760px) {
+  .sl { --slit: clamp(150px, 13vw, 210px); margin-top: 72px; }
+  .sl li + li { margin-top: 14px; }
+  .sl a { display: grid; grid-template-columns: clamp(220px, 25vw, 380px) minmax(0, 1fr); gap: clamp(24px, 3.4vw, 56px); }
+  .sl-say { align-self: center; padding: 0; }
+  .sl-say b { font-size: clamp(24px, 2.35vw, 36px); line-height: 1.12; }
+  .sl-say span { margin-top: 8px; max-width: 19rem; font-size: 17px; }
+  .sl-win { --cut: var(--w); --tall: 62.5cqw; margin-inline: 0 calc(var(--gut) * -1); }
+}
+/* under a mouse the slit opens a little further, over its neighbours rather than pushing them */
+@media (min-width: 760px) and (hover: hover) {
+  .sl-win { --more: 46px; height: calc(var(--slit) + var(--more) * 2); margin-block: calc(var(--more) * -1); clip-path: inset(var(--more) 0); transition: clip-path .45s cubic-bezier(.3, .9, .25, 1); }
+  .sl a:hover .sl-win, .sl a:focus-visible .sl-win { clip-path: inset(0); z-index: 2; }
+}

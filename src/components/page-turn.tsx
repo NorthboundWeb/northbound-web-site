@@ -6,64 +6,32 @@ import { glyphs } from '@/lib/glyphs'
 import { pageLine, pageName } from '@/lib/nav'
 import { demoBySlug } from '@/lib/showcase'
 import { useT } from './lang-provider'
-import { cornersOf, matrixFor, type Quad, setTurnRunner, type Turn } from '@/lib/turn'
+import { setTurnRunner, type Turn } from '@/lib/turn'
+import { stillSet } from './still'
 
 /**
- * How one page becomes the next. MOVE picks what plays between pages:
+ * How one page becomes the next.
  *
  * Letters. "Letter roll" from Che's Menu transitions canvas: the page's name
  * and the line under it roll away letter by letter as the next page's roll in,
- * like one reel. Going back, it rolls down instead.
+ * like one reel. Going back, it rolls down instead. On the way to a model
+ * website it wears that website's colours.
  *
- * Ridges. Three mountain ridges climb the screen, the last one the colour of
- * the page itself. Behind it the page changes, then all three carry on north
- * and the new page is underneath. Going back, they come down instead. Both
- * wear a demo's colours on the way to it.
+ * Opening up. A picture of a model website opens until it is the website: the
+ * window it was in grows to the edges of the screen while the picture inside
+ * slides to where the real page has it. The thing you tapped is the page you
+ * get. Any link inside (or beside) an element marked `data-window="<slug>"`
+ * that holds a <Still> does this.
  *
- * And whichever it is:
- *
- * Grow. A demo card lifts off the wall (or wheel, or list), straightens up and
- * fills the screen: the thing you tapped is the page you get.
- *
- * Only transforms move, on the compositor, so a heavy page loading behind
- * never makes it stutter. The logo keeps its own curtain (`curtain.tsx`).
+ * Only transforms and clips move, so a heavy page loading behind never makes
+ * it stutter. The logo keeps its own curtain (`curtain.tsx`).
  */
 
-const MOVE: 'letters' | 'ridges' = 'letters'
-
-const COVER = 340
-const LIFT = 500
-const STAGGER = 50
-const GROW = 520
-// One climb in two halves: it arrives at the middle still moving and leaves it moving, so the screen is never just blank.
-const IN = 'cubic-bezier(.35, .1, .75, .7)'
-const OUT = 'cubic-bezier(.2, .35, .25, 1)'
 /** If a page has not arrived by now, stop hiding the old one. */
 const GIVE_UP = 8000
-/** Only a slow connection sees the mark. */
-const SLOW = 450
-
-const SHOT_W = 1280
-const SHOT_H = 800
+const OPEN = 640
+/** The strip along the top of a model website that says it is made up. */
 const DEMO_BAR = 40
-
-// Three different skylines on a 1000 × 200 strip: the points of the line from left to right (small y is high).
-const RIDGES: [number, number][][] = [
-  [[0, 96], [70, 150], [215, 34], [300, 104], [352, 78], [470, 172], [640, 8], [742, 118], [800, 84], [905, 158], [1000, 70]],
-  [[0, 40], [128, 158], [186, 112], [262, 166], [412, 20], [520, 132], [572, 98], [676, 176], [838, 30], [930, 128], [1000, 92]],
-  [[0, 150], [118, 48], [204, 132], [250, 104], [340, 170], [522, 4], [618, 102], [668, 74], [772, 168], [908, 44], [1000, 140]],
-]
-const line = (r: [number, number][]) => r.map((p) => p.join(' ')).join('L')
-/** The far side of every peak, in shadow: from the summit down its right slope and back under it. */
-const shade = (r: [number, number][]) =>
-  r
-    .flatMap(([x, y], i) => {
-      const n = r[i + 1]
-      if (!n || n[1] <= y) return []
-      const d = n[0] - x
-      return [`M${x} ${y}L${n[0]} ${n[1]}L${x + d * 0.66} 200L${x + d * 0.3} 200L${x - d * 0.12} ${y + (200 - y) * 0.62}L${x + d * 0.16} ${y + (200 - y) * 0.36}Z`]
-    })
-    .join('')
 
 // The letter roll: a plain sheet comes up, the names change on it, and it carries on.
 const SHEET = 300
@@ -103,7 +71,6 @@ export function PageTurn() {
   const router = useRouter()
   const pathname = usePathname()
   const t = useT()
-  const box = useRef<HTMLDivElement>(null)
   const roll = useRef<HTMLDivElement>(null)
   const busy = useRef(false)
   const arrived = useRef<(() => void) | null>(null)
@@ -115,11 +82,8 @@ export function PageTurn() {
   }, [pathname])
 
   useEffect(() => {
-    const root = box.current
     const sheet = roll.current
-    if (!root || !sheet) return
-    const layers = [...root.querySelectorAll<HTMLElement>('.nb-ridge')]
-    const mark = root.querySelector<HTMLElement>('.nb-ridges-mark')
+    if (!sheet) return
 
     const land = () => new Promise<void>((r) => (arrived.current = r))
     const leave = (t: Turn) => {
@@ -181,7 +145,7 @@ export function PageTurn() {
       }
 
       // From the menu, let the label start rolling to blue before the sheet arrives.
-      const lead = go.from?.closest('.menu-big') ? 150 : 0
+      const lead = go.from?.closest('.dk-pages') ? 150 : 0
       const here = land()
       // Going back through the browser's history, the name is only known once we are there.
       const early = go.history ? null : change(called(new URL(go.href, location.href).pathname), lead + SHEET * 0.55)
@@ -204,95 +168,65 @@ export function PageTurn() {
       sheet!.replaceChildren()
     }
 
-    async function ridges(t: Turn) {
-      const demo = /^\/demos\/([\w-]+)/.exec(t.href)
-      const c = demo ? demoBySlug(demo[1])?.c : undefined
-      const colours = c ? [c.soft, c.accent, c.bg] : ['', '', '']
-      layers.forEach((l, i) => {
-        l.style.color = colours[i]
-        if (c) l.style.setProperty('--nb-shade', i === 2 ? c.accent : c.ink)
-        else l.style.removeProperty('--nb-shade')
-      })
-      root!.dataset.dir = t.back ? 'down' : 'up'
-      root!.hidden = false
-      const [from, to] = t.back ? ['-100%', '100%'] : ['100%', '-100%']
-      const slide = (l: HTMLElement, a: string, b: string, ms: number, delay: number, easing: string) =>
-        l.animate({ transform: [`translate3d(0, ${a}, 0)`, `translate3d(0, ${b}, 0)`] }, { duration: ms, delay, easing, fill: 'both' })
-
-      const here = land()
-      await Promise.all(layers.map((l, i) => slide(l, from, '0', COVER, i * STAGGER, IN).finished))
-      const slow = setTimeout(() => mark?.setAttribute('data-on', ''), SLOW)
-      leave(t)
-      await Promise.race([here, wait(t.history ? 1500 : GIVE_UP)])
-      clearTimeout(slow)
-      mark?.removeAttribute('data-on')
-      toTop(t)
-      // The page itself settles the last little way in the same direction.
-      const main = document.getElementById('main')
-      if (main && !document.querySelector('.demo-bar'))
-        main.animate({ transform: [`translate3d(0, ${t.back ? -56 : 56}px, 0)`, 'none'] }, { duration: LIFT + STAGGER * 2, easing: 'cubic-bezier(.2, .7, .2, 1)' })
-      const last = layers.length - 1
-      await Promise.all(layers.map((l, i) => slide(l, '0', to, LIFT, (last - i) * STAGGER, OUT).finished))
-      root!.hidden = true
-      layers.forEach((l) => l.getAnimations().forEach((a) => a.cancel()))
+    /** The picture this link is for, if it is on the screen: [the window it shows through, the picture]. */
+    function windowFor(go: Turn): [HTMLElement, HTMLImageElement] | null {
+      const slug = /^\/demos\/([\w-]+)$/.exec(go.href)?.[1]
+      if (!slug || !go.from) return null
+      const pane = go.from.closest<HTMLElement>(`[data-window="${slug}"]`) ?? go.from.querySelector<HTMLElement>(`[data-window="${slug}"]`) ?? document.querySelector<HTMLElement>(`[data-window="${slug}"]`)
+      const pic = [...(pane?.querySelectorAll<HTMLImageElement>(`img[data-still="${slug}"]`) ?? [])].pop()
+      if (!pane || !pic?.complete || !pic.naturalWidth) return null
+      const r = pane.getBoundingClientRect()
+      return r.bottom > 60 && r.top < window.innerHeight - 60 ? [pane, pic] : null
     }
 
-    async function grow(t: Turn, shot: HTMLElement) {
-      const frame = shot.closest<HTMLElement>('.wall-card, .ww-shot, .demo-tile-shot') ?? shot.parentElement!
-      const start = cornersOf(frame)
-      const w = document.documentElement.clientWidth
-      const h = window.innerHeight - DEMO_BAR
-      const s = Math.max(w / SHOT_W, h / SHOT_H)
-      const x = (w - SHOT_W * s) / 2
-      // A real screen is rarely exactly 16:10. Up to an eighth of stretch goes unseen and lands every line where the page has it.
-      const sy = Math.max(s * 0.88, Math.min(s * 1.12, h / SHOT_H))
-      const y = DEMO_BAR
-      const end: Quad = [[x, y], [x + SHOT_W * s, y], [x + SHOT_W * s, y + SHOT_H * sy], [x, y + SHOT_H * sy]]
+    async function open(go: Turn, [pane, pic]: [HTMLElement, HTMLImageElement]) {
+      const slug = pic.dataset.still!
+      const W = document.documentElement.clientWidth
+      const H = window.innerHeight
+      const from = pane.getBoundingClientRect()
+      const at = pictureOf(pic)
+      const kind = W < 760 ? 'phone' : 'wide'
+      const same = kind === 'wide' ? pic.currentSrc.includes('-wide-') : pic.currentSrc.includes('-phone-')
 
       const over = document.createElement('div')
-      over.className = 'nb-grow'
+      over.className = 'nb-open'
       over.setAttribute('aria-hidden', 'true')
-      const dim = document.createElement('i')
-      const card = document.createElement('div')
-      card.append(shot.cloneNode(true))
-      over.append(dim, card)
+      over.style.background = demoBySlug(slug)?.c.bg ?? ''
+      const place = (img: HTMLImageElement) => {
+        img.alt = ''
+        over.append(img)
+        return img
+      }
+      // Where the real page draws the same first screen.
+      const end = { left: 0, top: DEMO_BAR, width: W }
+      const big = same ? null : place(Object.assign(new Image(), { sizes: '100vw', srcset: stillSet(slug, kind, 'webp') }))
+      if (big) Object.assign(big.style, { left: '0', top: `${DEMO_BAR}px`, width: `${W}px` })
+      const was = place(Object.assign(new Image(), { src: pic.currentSrc }))
+      Object.assign(was.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px` })
+      if (big) await Promise.race([big.decode().catch(() => {}), wait(350)])
       document.body.append(over)
-      frame.style.visibility = 'hidden'
 
-      // Enough steps that each one is a straight line, so the browser can run it by itself.
-      const N = 28
-      const ease = (p: number) => (p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2)
-      const steps = Array.from({ length: N + 1 }, (_, i) => {
-        const p = ease(i / N)
-        const q = start.map((a, k) => [a[0] + (end[k][0] - a[0]) * p, a[1] + (end[k][1] - a[1]) * p]) as unknown as Quad
-        return matrixFor(SHOT_W, SHOT_H, q)
-      })
-      dim.animate({ opacity: [0, 1] }, { duration: GROW * 0.55, easing: 'ease-out', fill: 'both' })
-      const move = card.animate({ transform: steps, borderRadius: ['30px', '0px'] }, { duration: GROW, fill: 'both' })
+      const run = { duration: OPEN, easing: 'cubic-bezier(.7, 0, .15, 1)', fill: 'both' as const }
+      const clip = over.animate({ clipPath: [`inset(${from.top}px ${W - from.right}px ${H - from.bottom}px ${from.left}px)`, 'inset(0 0 0 0)'] }, run)
+      if (big) was.animate({ opacity: [1, 0] }, { duration: OPEN * 0.55, easing: 'ease', fill: 'both' })
+      else was.animate({ transform: ['none', `translate(${end.left - at.left}px, ${end.top - at.top}px) scale(${end.width / at.width})`] }, run)
 
+      // They have already seen its first screen, so its own way in would only show it to them twice.
+      try {
+        sessionStorage.setItem(slug === 'bakery' ? 'hb-in' : `demo-in-${slug}`, '1')
+      } catch {}
       const here = land()
-      // Once the wall is dark the page can change behind the card without being seen.
-      await wait(GROW * 0.55)
-      leave(t)
-      await move.finished
+      // The page can change as soon as the picture hides most of it.
+      await wait(OPEN * 0.7)
+      leave(go)
+      await clip.finished
       await Promise.race([here, wait(GIVE_UP)])
-      toTop(t)
-      frame.style.visibility = ''
-      // On a phone the page is laid out differently from the card, so one melts into the other.
-      const melt = w < 1000 ? { filter: ['blur(0px)', 'blur(14px)'] } : {}
-      await over.animate({ opacity: [1, 0], ...melt }, { duration: w < 1000 ? 340 : 240, easing: 'ease-out', fill: 'both' }).finished
+      toTop(go)
+      // A browser does not bother to draw what is completely covered. A hair short of solid, and the page is ready underneath.
+      over.style.opacity = '.99'
+      await painted()
+      await over.animate({ opacity: [0.99, 0] }, { duration: 220, easing: 'ease-out', fill: 'both' }).finished
       over.remove()
-    }
-
-    function shotFor(t: Turn): HTMLElement | null {
-      if (!/^\/demos\//.test(t.href) || !t.from) return null
-      // The still itself is the one box drawn at full size that is not a scaled wrapper.
-      const holder = (el: Element | null) => (el ? ([...el.querySelectorAll<HTMLElement>('*')].find((n) => n.offsetWidth === SHOT_W && n.offsetHeight === SHOT_H && getComputedStyle(n).transform === 'none') ?? null) : null)
-      // The "Open …" button under the wheel grows the card standing above it.
-      const own = holder(t.from) ?? holder(document.querySelector(`.ww-card.is-front[href="${t.href}"]`))
-      if (!own) return null
-      const r = own.getBoundingClientRect()
-      return r.bottom > 0 && r.top < window.innerHeight ? own : null
     }
 
     setTurnRunner((t) => {
@@ -303,12 +237,11 @@ export function PageTurn() {
         if (to.origin !== location.origin || to.pathname === location.pathname) return false
       }
       busy.current = true
-      const shot = shotFor(t)
-      ;(shot ? grow(t, shot) : MOVE === 'letters' ? letters(t) : ridges(t))
+      const pair = windowFor(t)
+      ;(pair ? open(t, pair) : letters(t))
         .catch(() => {
-          root.hidden = true
           clearSheet()
-          document.querySelectorAll('.nb-grow').forEach((n) => n.remove())
+          document.querySelectorAll('.nb-open').forEach((n) => n.remove())
         })
         .finally(() => {
           arrived.current = null
@@ -319,30 +252,26 @@ export function PageTurn() {
     return () => setTurnRunner(null)
   }, [router, t])
 
-  return (
-    <>
-    <div ref={roll} className="nb-roll" hidden aria-hidden="true" />
-    <div ref={box} className="nb-ridges" hidden aria-hidden="true">
-      {RIDGES.map((d, i) => (
-        <div key={i} className="nb-ridge">
-          <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
-            <path d={`M0 200L${line(d)}L1000 200Z`} />
-            <path d={shade(d)} fill={`url(#nb-shade-${i})`} />
-            <linearGradient id={`nb-shade-${i}`} x1="0" x2="0" y1="0" y2="200" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--nb-shade)" stopOpacity=".3" />
-              <stop offset="1" stopColor="var(--nb-shade)" stopOpacity="0" />
-            </linearGradient>
-          </svg>
-          <i />
-          <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
-            {/* The same skyline cut out of the bottom edge, so the new page arrives with peaks of its own. */}
-            <path d={`M0 0L${line(d)}L1000 0Z`} />
-          </svg>
-        </div>
-      ))}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="nb-ridges-mark" src="/brand/mark.png" alt="" />
-    </div>
-    </>
-  )
+  return <div ref={roll} className="nb-roll" hidden aria-hidden="true" />
+}
+
+/** Resolves once the photographs on the first screen are ready to be seen, so nothing is uncovered half drawn. */
+async function painted() {
+  const pics = [...document.querySelectorAll<HTMLImageElement>('#main img')].filter((i) => {
+    const r = i.getBoundingClientRect()
+    return r.width > 0 && r.top < window.innerHeight
+  })
+  await Promise.race([Promise.all(pics.map((i) => i.decode().catch(() => {}))), wait(1500)])
+  await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
+  await wait(90)
+}
+
+/** Where a picture really is, including the parts its box cuts off. */
+function pictureOf(img: HTMLImageElement) {
+  const b = img.getBoundingClientRect()
+  const css = getComputedStyle(img)
+  if (css.objectFit !== 'cover') return { left: b.left, top: b.top, width: b.width }
+  const k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight)
+  const [px, py] = css.objectPosition.split(' ').map((v) => parseFloat(v) / 100)
+  return { left: b.left + (b.width - img.naturalWidth * k) * px, top: b.top + (b.height - img.naturalHeight * k) * py, width: img.naturalWidth * k }
 }

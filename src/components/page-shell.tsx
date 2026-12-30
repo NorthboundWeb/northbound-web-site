@@ -1,15 +1,23 @@
-import { MessagePill, SiteFooter } from './site-footer'
-import { SiteNav } from './site-nav'
+import { scriptReady } from '@/lib/portal/script'
+import { Dock } from './dock/dock'
+import { Reply } from './reply'
+import { SiteFooter } from './site-footer'
+import { SiteTop } from './site-top'
+import './site.css'
 
-/** Header, footer and the floating message pill around every marketing page. */
-export function PageShell({ children, after }: { children: React.ReactNode; after?: React.ReactNode }) {
+/** The top, the footer and the bar at the bottom, around every page of the site. `reply` ends the page with the visitor's own message. */
+export function PageShell({ children, reply }: { children: React.ReactNode; reply?: boolean }) {
+  // Email and the client login only appear once they are connected, so nothing leads nowhere.
+  const connected = scriptReady()
   return (
     <>
-      <SiteNav />
-      <main id="main">{children}</main>
-      <SiteFooter />
-      {after}
-      <MessagePill />
+      <SiteTop />
+      <main id="main">
+        {children}
+        {reply && <Reply />}
+      </main>
+      <SiteFooter connected={connected} />
+      <Dock connected={connected} />
     </>
   )
 }

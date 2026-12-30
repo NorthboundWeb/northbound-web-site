@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { briefNow, setBrief } from '@/lib/brief'
+import type { PlanId } from '@/lib/services'
 
 /**
  * Everything that moves on the plan comparison. It works on the server-drawn
@@ -8,10 +10,12 @@ import { useEffect, useRef } from 'react'
  * its reflection trails down the table, and pressing a feature (or resting the
  * mouse on it for two seconds) lets its explanation flow on from the words, in reading order.
  * One explanation is open at a time and the page is never scrolled under you.
+ * The plan and how it is paid go into the visitor's message (lib/brief.ts), and
+ * a plan circled on another page is the one the sun comes up over.
  */
-type Props = { summaries: string[][]; names: string[]; links: string[][]; children: React.ReactNode }
+type Props = { ids: PlanId[]; summaries: string[][]; children: React.ReactNode }
 
-export function PlansStage({ summaries, names, links, children }: Props) {
+export function PlansStage({ ids, summaries, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -36,9 +40,11 @@ export function PlansStage({ summaries, names, links, children }: Props) {
     const glints = $$('.pl-t.pl-r')
 
     /* pos is where the sun stands: 0 Pro, 1 Ultimate, 2 Custom, and anything between */
-    let pos = 1, vel = 0, goal = 1, cur = 2, born = 0, last = 0, raf = 0
+    const was = briefNow()
+    const at = Math.max(0, was.plan ? ids.indexOf(was.plan) : 1)
+    let pos = at, vel = 0, goal = at, cur = at + 1, born = 0, last = 0, raf = 0
     let drag: { x: number; from: number; w: number; at: number; moved: boolean } | null = null
-    const lag = glints.map(() => 1)
+    const lag = glints.map(() => at)
     const height = (p: number) => Math.min(0.9, 0.56 + 0.14 * p)
     const place = (el: HTMLElement, p: number, extra = '') => {
       el.style.transform = `translateX(${((p - 1) * 100).toFixed(2)}%)${extra}`
@@ -94,21 +100,21 @@ export function PlansStage({ summaries, names, links, children }: Props) {
 
     /* paying monthly (0) or annually (1) */
     let annual = 0
-    const say = () => {
-      fade($('.pl-sum'), () => summaries[cur - 1][annual])
-      fade($('.pl-fsum'), () => summaries[cur - 1][annual])
-      $<HTMLAnchorElement>('.pl-go').href = links[cur - 1][annual]
+    const say = () => fade($('.pl-sum'), () => summaries[cur - 1][annual])
+    const bills = $$<HTMLButtonElement>('.pl-bill button')
+    const pay = (i: number) => {
+      annual = i
+      root.classList.toggle('pl-annual', i === 1)
+      bills.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
     }
-    const bill = $('.pl-bill')
-    $$<HTMLButtonElement>('button', bill).forEach((b, i, all) => {
+    bills.forEach((b, i) => {
       b.addEventListener(
         'click',
         () => {
           if (i === annual) return
-          annual = i
-          root.classList.toggle('pl-annual', i === 1)
-          all.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)))
+          pay(i)
           say()
+          setBrief({ plan: ids[cur - 1], yearly: i === 1 })
         },
         { signal },
       )
@@ -120,12 +126,17 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       goal = n - 1
       table.dataset.s = String(n)
       heads.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)))
-      if (changed) {
-        fade($('.pl-who'), () => names[cur - 1])
-        say()
-      }
+      if (changed) say()
+      setBrief({ plan: ids[n - 1], yearly: annual === 1 })
       if (!calm) $('strong', heads[n - 1]).animate?.([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 300, easing: 'ease-out' })
       run()
+    }
+    // Something was circled before they got here: start there, without the fades.
+    if (was.plan || was.yearly) {
+      if (was.yearly) pay(1)
+      table.dataset.s = String(cur)
+      heads.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === cur)))
+      $('.pl-sum').textContent = summaries[cur - 1][annual]
     }
     table.addEventListener(
       'click',
@@ -273,31 +284,6 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       )
     })
 
-    /* the message button: small until pressed */
-    const float = $('.pl-float')
-    const fbtn = $<HTMLButtonElement>('.pl-fbtn')
-    const setFloat = (open: boolean) => {
-      float.classList.toggle('pl-open', open)
-      fbtn.setAttribute('aria-expanded', String(open))
-    }
-    fbtn.addEventListener('click', () => setFloat(!float.classList.contains('pl-open')), { signal })
-    /* pressing elsewhere closes it, but choosing a plan just changes what it says */
-    document.addEventListener(
-      'click',
-      (e) => {
-        const t = e.target as Element
-        if (!t.closest('.pl-float, .pl-tb, .pl-sky')) setFloat(false)
-      },
-      { signal },
-    )
-    document.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key === 'Escape') setFloat(false)
-      },
-      { signal },
-    )
-
     /* the little sun beside Work system comes up when you reach it */
     const small = $('.pl-sunny')
     const seen = new IntersectionObserver(
@@ -330,7 +316,7 @@ export function PlansStage({ summaries, names, links, children }: Props) {
       document.documentElement.style.overflowAnchor = anchorBefore
       document.body.style.minHeight = ''
     }
-  }, [summaries, names, links])
+  }, [summaries, ids])
 
   return (
     <div className="pl" ref={ref}>

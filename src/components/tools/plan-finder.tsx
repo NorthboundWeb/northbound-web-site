@@ -2,15 +2,16 @@
 
 import Link from '@/components/turn-link'
 import { useState } from 'react'
-import { whatsappHref } from '@/lib/contact'
-import { Ring, Tally } from './pen'
+import { Ring, Tally } from '@/components/pen'
+import { openMessage, setBrief } from '@/lib/brief'
+import type { PlanId } from '@/lib/services'
 
 /**
  * Two small tools that share one answer: circle an answer to three questions
  * and it circles a plan, then tallies how many jobs pay for its first year.
  * Prices come in from src/lib/services.ts through the page.
  */
-export type PlanFacts = { slug: string; name: string; monthly: number; setup: number | null }
+export type PlanFacts = { slug: PlanId; name: string; monthly: number; setup: number | null }
 
 /** Each answer knows the smallest plan that covers it (0 Pro, 1 Ultimate, 2 Custom), how to say why, and how it reads in a message. */
 type Answer = { t: string; needs: number; why: string; say: string }
@@ -52,6 +53,13 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
 
   const answers = ASK.map((x, i) => x.a[picked[i]])
   const level = Math.max(...answers.map((c) => c.needs))
+  /** What they have circled goes into the message, along with the plan it leads to. */
+  const tell = (all: Answer[]) => setBrief({ plan: plans[Math.max(...all.map((c) => c.needs))].slug, wants: `I need ${all[0].say}, ${all[1].say} and ${all[2].say}.` })
+  const pick = (i: number, k: number) => {
+    const next = picked.map((v, j) => (j === i ? k : v))
+    setPicked(next)
+    tell(ASK.map((x, j) => x.a[next[j]]))
+  }
   const plan = plans[level]
   const reasons = answers.filter((c) => c.needs === level && c.why).map((c) => c.why)
   const why = level === 0 ? 'It covers all of that, so there is no need to pay for more.' : `Because ${reasons.length > 1 ? `${reasons.slice(0, -1).join(', ')} and ${reasons[reasons.length - 1]}` : reasons[0]}.`
@@ -62,7 +70,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
   const most = Math.max(...plans.map((p) => Math.ceil(year(p) / STOPS[0])))
 
   return (
-    <div className="tm wrap">
+    <div className="tm pg">
       <section className="tm-band" id="plan" aria-labelledby="tm-plan-h">
         <h2 id="tm-plan-h">Circle your answers. I’ll circle a plan.</h2>
         <div className="tm-sheet">
@@ -72,7 +80,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
               <div>
                 {x.a.map((a, k) => (
                   <label key={a.t}>
-                    <input type="radio" name={`tm-a${i}`} checked={picked[i] === k} onChange={() => setPicked((p) => p.map((v, j) => (j === i ? k : v)))} />
+                    <input type="radio" name={`tm-a${i}`} checked={picked[i] === k} onChange={() => pick(i, k)} />
                     <span>{a.t}</span>
                     <Ring on={picked[i] === k} />
                   </label>
@@ -95,10 +103,19 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
             {gbp(plan.monthly)} a month{plan.setup === null ? ', setup quoted.' : `, after ${gbp(plan.setup)} to set up.`} <span>{why}</span>
           </p>
           <div className="tm-acts">
-            <a className="btn solid" href={whatsappHref(`Hi Che, your site says ${plan.name} fits me. I need ${answers[0].say}, ${answers[1].say}, and ${answers[2].say}.`)} target="_blank" rel="noopener noreferrer">
+            <button
+              type="button"
+              className="btn solid"
+              onClick={() => {
+                tell(answers)
+                openMessage()
+              }}
+            >
               Message me about {plan.name}
-            </a>
-            <Link href="/services">Compare the plans</Link>
+            </button>
+            <Link href="/services" className="go">
+              Compare the plans
+            </Link>
           </div>
         </div>
       </section>
