@@ -4,7 +4,7 @@
  * itself is src/lib/team/analyse.ts, run by src/app/tools/check/route.ts.
  *
  * The checks are sorted into the five questions a customer has, in order. The
- * page asks them like a test paper and marks the answers in pen.
+ * page asks them one at a time and boxes what needs fixing in red.
  */
 import type { SpeedResult } from '@/lib/team/pagespeed'
 

@@ -23,7 +23,7 @@ const sections = [
   },
   {
     title: 'Cookies',
-    body: 'Only the ones the site needs to work: one that keeps you signed in to the client area, one that remembers your chosen language, and your light or dark choice for the visit. What you circle on the site, and the message it writes, stay in your browser tab until you send them yourself. There is no advertising and no tracking across other sites.',
+    body: 'Only the ones the site needs to work: one that keeps you signed in to the client area, one that remembers your chosen language, and the time of day you set the street to. What you choose on the site, and the message it writes, stay in your browser tab until you send them yourself. There is no advertising and no tracking across other sites.',
   },
   {
     title: 'What I do not do',

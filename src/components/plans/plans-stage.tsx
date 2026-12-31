@@ -11,7 +11,7 @@ import type { PlanId } from '@/lib/services'
  * mouse on it for two seconds) lets its explanation flow on from the words, in reading order.
  * One explanation is open at a time and the page is never scrolled under you.
  * The plan and how it is paid go into the visitor's message (lib/brief.ts), and
- * a plan circled on another page is the one the sun comes up over.
+ * a plan chosen on another page is the one the sun comes up over.
  */
 type Props = { ids: PlanId[]; summaries: string[][]; children: React.ReactNode }
 
@@ -131,7 +131,7 @@ export function PlansStage({ ids, summaries, children }: Props) {
       if (!calm) $('strong', heads[n - 1]).animate?.([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 300, easing: 'ease-out' })
       run()
     }
-    // Something was circled before they got here: start there, without the fades.
+    // Something was chosen before they got here: start there, without the fades.
     if (was.plan || was.yearly) {
       if (was.yearly) pay(1)
       table.dataset.s = String(cur)

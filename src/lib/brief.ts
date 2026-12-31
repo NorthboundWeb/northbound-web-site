@@ -4,10 +4,11 @@ import { useSyncExternalStore } from 'react'
 import { whatsappHref } from './contact'
 import { NEEDS, TRADES, type NeedId } from './models'
 import { buildPackages, type PlanId } from './services'
+import { PAINTS, type PaintId } from './street'
 
 /**
- * What a visitor has circled so far, and the message it adds up to. Every page
- * writes into the same brief, so circling a trade on the home page and a plan
+ * What a visitor has chosen so far, and the message it adds up to. Every page
+ * writes into the same brief, so choosing a trade on the home page and a plan
  * on the plans page ends up as one message to Che. It lasts for the browser
  * tab and goes nowhere until the visitor presses send in WhatsApp themselves.
  */
@@ -16,6 +17,9 @@ export type Brief = {
   trade: string
   /** What they do, in their words, when `trade` is 'own'. */
   own: string
+  /** What the business is called, and the colour its shop is painted (home page). */
+  name: string
+  paint: PaintId | ''
   needs: NeedId[]
   plan: PlanId | ''
   yearly: boolean
@@ -26,7 +30,7 @@ export type Brief = {
   text: string | null
 }
 
-const EMPTY: Brief = { trade: '', own: '', needs: [], plan: '', yearly: false, wants: '', marks: '', text: null }
+const EMPTY: Brief = { trade: '', own: '', name: '', paint: '', needs: [], plan: '', yearly: false, wants: '', marks: '', text: null }
 const KEY = 'nb-brief'
 
 /** What they do, as the start of a sentence. Blank if they have not said. */
@@ -40,7 +44,7 @@ export function whoLine(b: Brief): string {
   return t ? `I’m ${t.am}` : ''
 }
 
-/** A piece of the message. `hit` marks the words that came from something they circled. */
+/** A piece of the message. `hit` marks the words that came from something they chosen. */
 export type Part = { s: string; hit?: boolean }
 
 export function partsOf(b: Brief): Part[] {
@@ -48,10 +52,12 @@ export function partsOf(b: Brief): Part[] {
   const own = b.trade === 'own' ? whoLine(b) : ''
   const needs = NEEDS.filter((n) => b.needs.includes(n.id))
   const plan = buildPackages.find((p) => p.slug === b.plan)
-  if (!t && !own && !needs.length && !plan && !b.wants && !b.marks) return [{ s: 'Hi Che, I’d like to talk about a website for my business.' }]
+  const name = b.name.trim()
+  if (!t && !own && !name && !needs.length && !plan && !b.wants && !b.marks) return [{ s: 'Hi Che, I’d like to talk about a website for my business.' }]
   const out: Part[] = [{ s: 'Hi Che. ' }]
   if (t) out.push({ s: `I’m ${/^an? /.exec(t.am)![0]}` }, { s: t.am.replace(/^an? /, ''), hit: true }, { s: '. ' })
   else if (own) out.push({ s: own, hit: true }, { s: '. ' })
+  if (name) out.push({ s: 'My business is called ' }, { s: name, hit: true }, { s: /[.!?]$/.test(name) ? ' ' : '. ' })
   if (needs.length) {
     out.push({ s: 'I’d like a website that can ' })
     needs.forEach((n, i) => {
@@ -84,6 +90,8 @@ function load(): Brief {
       now = {
         trade: v.trade === 'own' || TRADES.some((t) => t.slug === v.trade) ? v.trade! : '',
         own: typeof v.own === 'string' ? v.own.slice(0, 120) : '',
+        name: typeof v.name === 'string' ? v.name.slice(0, 40) : '',
+        paint: PAINTS.some((p) => p.id === v.paint) ? v.paint! : '',
         needs: NEEDS.map((n) => n.id).filter((id) => v.needs?.includes(id)),
         plan: buildPackages.some((p) => p.slug === v.plan) ? v.plan! : '',
         yearly: v.yearly === true,

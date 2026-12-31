@@ -1,0 +1,28 @@
+/* A building from the street (scripts/street): five photographs of it on top of each other, one for each kind of light. */
+.bd { position: absolute; inset: 0; }
+.bd img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.bd[data-light="night"] { opacity: var(--night); z-index: var(--night-z); }
+.bd[data-light="dusk"] { opacity: var(--dusk); z-index: var(--dusk-z); }
+.bd[data-light="am"] { opacity: var(--am); z-index: var(--am-z); }
+.bd[data-light="noon"] { opacity: var(--noon); z-index: var(--noon-z); }
+.bd[data-light="pm"] { opacity: var(--pm); z-index: var(--pm-z); }
+
+/* where the window and the sign are in the picture (scripts/street/geo.py) */
+.bd-win { position: absolute; z-index: 3; left: 6.15%; top: 55.62%; width: 69.23%; height: 19.37%; overflow: hidden; }
+.bd-sign { position: absolute; z-index: 3; left: 4.8%; top: 48.5%; width: 90.4%; height: 5.2%; }
+
+/* the empty one, with your name on it */
+.ys { position: absolute; inset: 0; container-type: inline-size; }
+.ys-in { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
+.ys-in[data-on] { opacity: 1; }
+.ys-paint { mix-blend-mode: multiply; background: var(--paint); }
+.ys-name { display: flex; align-items: center; justify-content: center; color: var(--paint-ink); font-family: var(--sign); line-height: 1; white-space: nowrap; letter-spacing: 0; text-shadow: 0 .04em .06em rgba(0, 0, 0, .35); }
+.ys-ghost { color: #1c1a16; opacity: 0; font-size: 4.3cqw; text-shadow: none; transition: opacity .3s; }
+.ys-ghost[data-on] { opacity: .34; }
+.ys-web { display: flex; flex-direction: column; padding: 3.2cqw 4cqw; background: var(--paint); color: var(--paint-ink); }
+.ys-web i { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; font: 600 2.4cqw/1.1 var(--font); font-style: normal; white-space: nowrap; }
+.ys-web i b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.ys-web i u { display: flex; gap: 2.4cqw; text-decoration: none; opacity: .85; }
+.ys-web strong { margin-top: auto; font: 400 6.6cqw/1.02 var(--sign); letter-spacing: -.01em; text-wrap: balance; }
+.ys-web em { align-self: flex-start; margin-top: 2.6cqw; padding: 1.5cqw 2.6cqw; border-radius: 1cqw; background: var(--paint-ink); color: var(--paint); font: 600 2.4cqw/1 var(--font); }
+@media (prefers-reduced-motion: reduce) { .ys-in { transition: none; } }

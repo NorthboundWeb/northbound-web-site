@@ -21,9 +21,9 @@ export function pageName(path: string): string {
 
 /** The line that rolls in under the name. Each is said on the page it belongs to. */
 const LINES: Record<string, string> = {
-  '/': 'Circle what you need.',
+  '/': 'One shop’s still empty.',
   '/services': 'One price on each.',
-  '/work': 'Twelve websites you can use.',
+  '/work': 'Every window opens.',
   '/about': 'Small on purpose.',
   '/tools': 'See what to fix.',
   '/start': 'Tell me what you need.',

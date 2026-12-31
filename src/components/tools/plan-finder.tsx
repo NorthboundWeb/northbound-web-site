@@ -2,13 +2,13 @@
 
 import Link from '@/components/turn-link'
 import { useState } from 'react'
-import { Ring, Tally } from '@/components/pen'
+import { Lit, Tally } from '@/components/mark'
 import { openMessage, setBrief } from '@/lib/brief'
 import type { PlanId } from '@/lib/services'
 
 /**
- * Two small tools that share one answer: circle an answer to three questions
- * and it circles a plan, then tallies how many jobs pay for its first year.
+ * Two small tools that share one answer: switch on an answer to three questions
+ * and it lights up a plan, then counts how many jobs pay for its first year.
  * Prices come in from src/lib/services.ts through the page.
  */
 export type PlanFacts = { slug: PlanId; name: string; monthly: number; setup: number | null }
@@ -53,7 +53,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
 
   const answers = ASK.map((x, i) => x.a[picked[i]])
   const level = Math.max(...answers.map((c) => c.needs))
-  /** What they have circled goes into the message, along with the plan it leads to. */
+  /** What they have chosen goes into the message, along with the plan it leads to. */
   const tell = (all: Answer[]) => setBrief({ plan: plans[Math.max(...all.map((c) => c.needs))].slug, wants: `I need ${all[0].say}, ${all[1].say} and ${all[2].say}.` })
   const pick = (i: number, k: number) => {
     const next = picked.map((v, j) => (j === i ? k : v))
@@ -72,7 +72,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
   return (
     <div className="tm pg">
       <section className="tm-band" id="plan" aria-labelledby="tm-plan-h">
-        <h2 id="tm-plan-h">Circle your answers. I’ll circle a plan.</h2>
+        <h2 id="tm-plan-h">Which plan fits?</h2>
         <div className="tm-sheet">
           {ASK.map((x, i) => (
             <fieldset key={x.q}>
@@ -82,7 +82,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
                   <label key={a.t}>
                     <input type="radio" name={`tm-a${i}`} checked={picked[i] === k} onChange={() => pick(i, k)} />
                     <span>{a.t}</span>
-                    <Ring on={picked[i] === k} />
+                    <Lit on={picked[i] === k} />
                   </label>
                 ))}
               </div>
@@ -94,7 +94,7 @@ export function PlanFinder({ plans }: { plans: PlanFacts[] }) {
             {plans.map((p, i) => (
               <span key={p.slug} className="tm-mark" data-on={i === level ? '' : undefined} aria-hidden={i !== level}>
                 {p.name}
-                <Ring on={i === level} wait={150} />
+                <Lit on={i === level} wait={150} />
               </span>
             ))}
           </p>

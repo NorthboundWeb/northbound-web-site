@@ -31,7 +31,7 @@ import {
 } from '@/lib/start/options'
 import { goWithCurtain } from '../curtain'
 import { LogoLink } from '../logo-link'
-import { Ring, Tick } from '../pen'
+import { Lit, Tick } from '@/components/mark'
 import { SWIPE_BACK_EVENT } from '../swipe-back'
 import { EmailFallback } from './email-fallback'
 import '../site.css'
@@ -39,9 +39,9 @@ import './start.css'
 
 /**
  * "Start a project": the request form, one question to a screen. Answers are
- * circled, dates included, and the request writes itself on the blue page as
+ * switched on, dates included, and the request writes itself on the board as
  * they go: beside the question on a computer, as the last screen on a phone.
- * Anything on the blue page can be pressed to change it.
+ * Anything on the board can be pressed to change it.
  *
  * Each screen is a history entry (?step=photos and so on), so back, the phone's
  * edge swipe and the site's swipe gesture go back one question.
@@ -64,7 +64,7 @@ type Group = (typeof BUILD_GROUPS)[number]
 const vague = (g: Group) => buildValue(g, g.items.find((i) => i.startsWith('Not sure')))
 const inGroup = (g: Group) => (v: string) => v === g.title || v.startsWith(`${g.title}: `)
 
-/** What they circled around the site, put into the answers it belongs to. */
+/** What they chose around the site, put into the answers it belongs to. */
 function fromBrief(b: Brief): Partial<StartForm> {
   const needs = NEEDS.filter((n) => b.needs.includes(n.id))
   const plan = buildPackages.find((p) => p.slug === b.plan)
@@ -75,14 +75,14 @@ function fromBrief(b: Brief): Partial<StartForm> {
     b.wants,
     b.marks,
   ].filter(Boolean)
-  if (!who && !details.length) return {}
+  if (!who && !details.length && !b.name.trim()) return {}
   const has = (id: (typeof NEEDS)[number]['id']) => b.needs.includes(id)
   const build = [buildValue(BUILD_GROUPS[0], 'Business or services site')]
   if (has('class')) build.push(buildValue(BUILD_GROUPS[2], 'Classes or timetable'))
   else if (has('bookings')) build.push(buildValue(BUILD_GROUPS[2], 'Appointments'))
   if (has('orders')) build.push(vague(BUILD_GROUPS[3]))
   const trade = who.replace(/^I’m an? /, '').replace(/^What I do: /, '')
-  return { build, trade: trade.charAt(0).toUpperCase() + trade.slice(1), details: details.join('\n') }
+  return { ...(b.name.trim() ? { business: b.name.trim() } : {}), build, trade: trade.charAt(0).toUpperCase() + trade.slice(1), details: details.join('\n') }
 }
 
 async function compress(file: File): Promise<Photo | null> {
@@ -139,11 +139,11 @@ export function StartFlow({ connected }: { connected: boolean }) {
   const [canShare, setCanShare] = useState(false)
   const [today, setToday] = useState('')
   const [openGroup, setOpenGroup] = useState('')
-  /** The month on show. Until they turn the page it is the one with the day they circled, or the first day they could. */
+  /** The month on show. Until they turn the page it is the one with the day they chose, or the first day they could. */
   const [turned, setTurned] = useState<number | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saved, setSaved] = useState(false)
-  /** The form as we filled it in from what they circled. Nothing is worth saving until they add to it. */
+  /** The form as we filled it in from what they chose. Nothing is worth saving until they add to it. */
   const [given, setGiven] = useState('')
 
   const heading = useRef<HTMLHeadingElement>(null)
@@ -153,7 +153,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
   const sentRef = useRef(sent)
   const ready = useRef(false)
 
-  /** Start from what they circled around the site, if they have circled anything. */
+  /** Start from what they chose around the site, if they have chosen anything. */
   const fillIn = () => {
     const got = fromBrief(briefNow())
     if (!got.build) return
@@ -528,7 +528,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
   const soonest = today ? addDays(today, 4) : ''
 
   return (
-    <div className="rq" data-blue={step === 'review' ? '' : undefined}>
+    <div className="rq" data-first={isOffer ? '' : undefined} data-blue={step === 'review' ? '' : undefined}>
       <header className="rq-top">
         <LogoLink />
         <span>{isOffer ? '' : step === 'review' ? 'Check it over' : `${at} of ${STEPS.length - 2}`}</span>
@@ -566,7 +566,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
               </h1>
               {given && !draft && (
                 <p className="rq-given">
-                  <Tick wait={500} /> What you’ve circled is already filled in.
+                  <Tick wait={500} /> What you’ve chosen is already filled in.
                 </p>
               )}
               <ol className="rq-how">
@@ -588,7 +588,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
               <h1 tabIndex={-1} ref={heading}>
                 What should I build?
               </h1>
-              <p className="more">Circle as many as you like.</p>
+              <p className="more">Switch on as many as you like.</p>
               <ul className="rq-build" id="sf-build" tabIndex={-1}>
                 {BUILD_GROUPS.map((g) => {
                   const open = openGroup === g.id
@@ -597,7 +597,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
                     <li key={g.id} data-open={open ? '' : undefined}>
                       <button type="button" className="pick" aria-pressed={mine.length > 0} aria-expanded={g.items.length ? open : undefined} onClick={() => pickGroup(g)}>
                         {g.title}
-                        <Ring on={mine.length > 0} />
+                        <Lit on={mine.length > 0} />
                       </button>
                       {g.items.length > 0 && (
                         <div className="rq-more" inert={!open}>
@@ -606,7 +606,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
                               {g.items.map((item) => (
                                 <button key={item} type="button" className="pick" aria-pressed={f.build.includes(buildValue(g, item))} onClick={() => pickItem(g, item)}>
                                   {item}
-                                  <Ring on={open && f.build.includes(buildValue(g, item))} />
+                                  <Lit on={open && f.build.includes(buildValue(g, item))} />
                                 </button>
                               ))}
                             </p>
@@ -634,7 +634,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
                     <span>
                       <button type="button" className="pick" aria-pressed={f.details.includes(`${p.line}: `)} onClick={() => addPrompt(p.line)}>
                         {p.say}
-                        <Ring on={f.details.includes(`${p.line}: `)} />
+                        <Lit on={f.details.includes(`${p.line}: `)} />
                       </button>
                       {i < PROMPTS.length - 2 && ','}
                       {i === PROMPTS.length - 1 && '.'}
@@ -766,7 +766,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
           {step === 'date' && (
             <>
               <h1 tabIndex={-1} ref={heading}>
-                Circle the day you want it.
+                Which day do you want it?
               </h1>
               <p className="more">
                 I take up to a day to read your request and about three to build, so {soonest ? fmtDay(soonest, { weekday: 'long', day: 'numeric', month: 'long' }) : 'the fifth day'} is the earliest. Dotted days could slip on a big job.
@@ -801,7 +801,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
                         <button key={iso} type="button" data-kind={k} disabled={!ok} aria-pressed={ok ? f.date === iso : undefined} aria-label={`${fmtDay(iso, { weekday: 'long', day: 'numeric', month: 'long' })}${why}`} onClick={() => set('date', iso)}>
                           <span>
                             {Number(iso.slice(8))}
-                            <Ring on={f.date === iso} />
+                            <Lit on={f.date === iso} />
                           </span>
                         </button>
                       )
@@ -828,7 +828,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
                     {REPLY_OPTIONS.map((r) => (
                       <button key={r.id} type="button" className="pick" aria-pressed={f.replyVia === r.id} onClick={() => set('replyVia', r.id)}>
                         {r.label}
-                        <Ring on={f.replyVia === r.id} />
+                        <Lit on={f.replyVia === r.id} />
                       </button>
                     ))}
                   </p>

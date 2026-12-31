@@ -4,10 +4,9 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import Link from '@/components/turn-link'
 import { messageOf, partsOf, sendHref, setBrief, useBrief } from '@/lib/brief'
 import { useT } from './lang-provider'
-import { Ring } from './pen'
 import './reply.css'
 
-/** The end of every page is the visitor's side of it: their message to Che, already written from what they have circled. */
+/** The end of every page is the visitor's side of it: their message to Che, already written from what they have switched on. */
 export function Reply() {
   const t = useT()
   const brief = useBrief()
@@ -33,10 +32,9 @@ export function Reply() {
           <p className="say">
             {brief.text === null
               ? partsOf(brief).map((x, i) =>
-                  x.hit && x.s.length < 24 ? (
+                  x.hit ? (
                     <span key={i} className="re-hit">
                       {x.s}
-                      <Ring />
                     </span>
                   ) : (
                     <span key={i}>{x.s}</span>

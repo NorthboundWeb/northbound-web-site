@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STEPS, goodLine, report, type Check, type CheckReply, type Seen, type Step } from '@/lib/check'
 import { openMessage, setBrief } from '@/lib/brief'
-import { Ring, Tick } from '@/components/pen'
+import { Tick } from '@/components/mark'
 
 type Found = { host: string; url: string; unsure: boolean; checks: Check[]; seen: Seen }
 type Google = 'waiting' | 'in' | 'none'
@@ -20,12 +20,15 @@ const ask = async (body: object, signal: AbortSignal) => {
 
 /* ---- what a customer sees, with the marks on ---- */
 
-/** Something on the page: ringed if it needs fixing, plain if it is fine. */
+/** A red line round something that needs fixing. */
+const Flag = ({ on, wait }: { on: boolean; wait: number }) => <span className="tm-flag" data-on={on ? '' : undefined} style={{ '--wait': `${wait}ms` } as React.CSSProperties} aria-hidden="true" />
+
+/** Something on the page: boxed in red if it needs fixing, plain if it is fine. */
 function Mark({ bad, on, wait = 0, className = '', children }: { bad: boolean; on: boolean; wait?: number; className?: string; children: React.ReactNode }) {
   return (
     <span className={`tm-mark ${className}`}>
       {children}
-      {bad && <Ring on={on} wait={300 + wait} />}
+      {bad && <Flag on={on} wait={300 + wait} />}
     </span>
   )
 }
@@ -166,7 +169,7 @@ function Ways({ seen, bad, on }: Look) {
             {w}
           </span>
         ))}
-        {bad('contact') && <Ring on={on} wait={600} />}
+        {bad('contact') && <Flag on={on} wait={600} />}
       </span>
     </div>
   )
@@ -182,7 +185,7 @@ function Question({ id, q, step, found, google, order }: { id: string; q: string
   useEffect(() => {
     const el = ref.current
     if (!el || !ready) return
-    // the pen starts on a question when you get to it
+    // the marks go on when you get to a question
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setOn(true), { rootMargin: '0px 0px -22% 0px' })
     io.observe(el)
     return () => {
@@ -255,7 +258,7 @@ export function Checker() {
   const [url, setUrl] = useState('')
   const [stage, setStage] = useState<Stage>({ is: 'idle' })
   const [error, setError] = useState('')
-  /* how many times it has been marked: the pen goes round the address again each time */
+  /* how many times it has been looked at */
   const [goes, setGoes] = useState(0)
   const running = useRef<AbortController | null>(null)
   const box = useRef<HTMLInputElement>(null)
@@ -319,12 +322,10 @@ export function Checker() {
   }
 
   return (
-    <div className="tm pg">
-      <section className="tm-top">
-        <h1>
-          Type your website.
-          <span>I’ll mark it.</span>
-        </h1>
+    <>
+      <section className="pg head tm tm-top">
+        <h1>Would you walk in?</h1>
+        <p className="more">Your website is your shop window. Type its address and I’ll look at it the way a customer does.</p>
         <form onSubmit={run} noValidate>
           <label className="sr" htmlFor="tm-url">
             Your website address
@@ -350,23 +351,23 @@ export function Checker() {
                 setError('')
               }}
             />
-            <Ring take={goes} wait={goes ? 0 : 500} />
           </div>
           <div className="tm-go">
             <button type="submit" className="btn solid" disabled={stage.is === 'busy'}>
-              {stage.is === 'busy' ? 'Reading your page' : stage.is === 'done' ? 'Mark it again' : 'Mark my website'}
+              {stage.is === 'busy' ? 'Reading your page' : stage.is === 'done' ? 'Look again' : 'Look at my website'}
             </button>
             {error ? (
               <p className="tm-err" id="tm-err" role="alert">
                 {error}
               </p>
             ) : (
-              <p id="tm-say">I read the page you type and answer five questions a customer would ask. Nothing is saved.</p>
+              <p id="tm-say">Five questions a customer would ask, answered. Nothing is saved.</p>
             )}
           </div>
         </form>
       </section>
 
+      <div className="tm pg">
       {stage.is === 'stop' && (
         <section className="tm-stop" role="status">
           <h2>{stage.title}</h2>
@@ -384,7 +385,6 @@ export function Checker() {
           <p className="tm-num" role="status">
             <span className="tm-mark">
               <b>{result.score}</b>
-              <Ring wait={250} />
             </span>
             <span>out of 100</span>
           </p>
@@ -425,6 +425,7 @@ export function Checker() {
           ))}
         </ol>
       )}
-    </div>
+      </div>
+    </>
   )
 }

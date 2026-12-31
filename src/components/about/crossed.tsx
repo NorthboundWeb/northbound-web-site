@@ -1,7 +1,7 @@
 'use client'
 
 import { OnSight } from '../on-sight'
-import { Stroke, Tick } from '../pen'
+import { Stroke, Tick } from '@/components/mark'
 
 /** Things to do without, each struck through as it comes into view. */
 export function Crossed({ items }: { items: string[] }) {

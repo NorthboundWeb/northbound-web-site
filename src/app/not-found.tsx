@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PageShell } from '@/components/page-shell'
-import { Stroke } from '@/components/pen'
+import { Stroke } from '@/components/mark'
 import Link from '@/components/turn-link'
 
 export const metadata: Metadata = { title: 'Page not found' }

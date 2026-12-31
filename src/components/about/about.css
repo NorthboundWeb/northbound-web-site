@@ -1,24 +1,23 @@
 /* The About page: what you do without, crossed out; what you can count on, ticked; and how a website gets made. */
 .ab-in { margin-top: clamp(28px, 4vw, 56px); }
-.head .ab-in .say { font-size: clamp(25px, 6.6vw, 36px); line-height: 1.24; letter-spacing: -.035em; }
+.head .ab-in .say { font-family: var(--font); font-weight: 600;  font-size: clamp(25px, 6.6vw, 36px); line-height: 1.26; letter-spacing: -.022em; }
 @media (min-width: 760px) { .head .ab-in .say { max-width: 21em; font-size: clamp(32px, 3.5vw, 58px); line-height: 1.2; } }
 .ab-part { margin-top: clamp(84px, 11vw, 170px); }
 .ab-part > h2 { font: 600 clamp(22px, 2.2vw, 30px)/1.2 var(--display); letter-spacing: -.03em; color: var(--muted); }
 .ab-no, .ab-yes, .ab-how { list-style: none; margin: 22px 0 0; padding: 0; }
-.ab-no { font-size: clamp(36px, 10.6vw, 58px); line-height: 1.2; }
-@media (min-width: 760px) { .ab-no { font-size: clamp(56px, 7vw, 116px); line-height: 1.12; margin-top: 26px; } }
+.ab-no { font-family: var(--sign); font-size: clamp(27px, 7.8vw, 44px); line-height: 1.32; letter-spacing: -.012em; }
+@media (min-width: 760px) { .ab-no { font-size: clamp(42px, 4.6vw, 78px); line-height: 1.2; margin-top: 26px; } }
 .ab-no s { position: relative; display: inline-block; color: var(--ink); text-decoration: none; transition: color .5s .35s; }
 .ab-no s[data-on] { color: var(--dim); }
-.ab-no .pen-stroke { stroke-width: clamp(4px, .085em, 9px); }
 .ab-yes { display: grid; gap: 30px; margin-top: 30px; }
-.ab-yes h3 { position: relative; display: flex; align-items: baseline; gap: 14px; font: 600 clamp(24px, 6.2vw, 30px)/1.2 var(--display); letter-spacing: -.035em; }
-.ab-yes .pen-tick { width: 26px; height: 24px; }
+.ab-yes h3 { position: relative; display: flex; align-items: baseline; gap: 14px; font: 600 clamp(24px, 6.2vw, 30px)/1.2 var(--display); letter-spacing: -.022em; }
+.ab-yes .mk-tick { width: 26px; height: 24px; }
 .ab-yes p { margin-top: 8px; padding-left: 40px; max-width: 34rem; font-size: 17px; line-height: 1.55; color: var(--muted); }
-@media (min-width: 760px) { .ab-yes { grid-template-columns: 1fr 1fr; gap: 56px 64px; margin-top: 46px; } .ab-yes h3 { font-size: clamp(27px, 2.7vw, 42px); gap: 18px; } .ab-yes .pen-tick { width: 34px; height: 31px; } .ab-yes p { padding-left: 52px; } }
+@media (min-width: 760px) { .ab-yes { grid-template-columns: 1fr 1fr; gap: 56px 64px; margin-top: 46px; } .ab-yes h3 { font-size: clamp(27px, 2.7vw, 42px); gap: 18px; } .ab-yes .mk-tick { width: 34px; height: 31px; } .ab-yes p { padding-left: 52px; } }
 .ab-how { counter-reset: s; }
 .ab-how li { counter-increment: s; display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0 14px; padding: 20px 0; border-top: 1px solid var(--line); }
 .ab-how li:last-child { border-bottom: 1px solid var(--line); }
-.ab-how li::before { content: counter(s); grid-row: 1 / 3; font: 600 clamp(24px, 2.7vw, 42px)/1.15 var(--display); letter-spacing: -.04em; color: var(--pen); }
+.ab-how li::before { content: counter(s); grid-row: 1 / 3; font: 600 clamp(24px, 2.7vw, 42px)/1.15 var(--display); letter-spacing: -.04em; color: var(--mark); }
 .ab-how h3 { font: 600 clamp(22px, 2.2vw, 32px)/1.25 var(--display); letter-spacing: -.03em; }
 .ab-how p { margin-top: 6px; max-width: 38rem; font-size: 17px; line-height: 1.55; color: var(--muted); }
 @media (min-width: 760px) { .ab-how { margin-top: 34px; } .ab-how li { grid-template-columns: 5rem minmax(0, .8fr) minmax(0, 1.2fr); align-items: baseline; gap: 0 24px; padding: 28px 0; } .ab-how li::before { grid-row: auto; } .ab-how p { margin: 0; } }

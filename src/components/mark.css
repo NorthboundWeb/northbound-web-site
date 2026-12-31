@@ -1,0 +1,20 @@
+/* Chosen means the light is on (components/mark.tsx). */
+:root { --mark: #0f4fc4; }
+html[data-theme="dark"] { --mark: #ffc53d; }
+
+.mk-lit { position: absolute; z-index: -1; inset: -.04em -.22em; border-radius: .14em; background: var(--lamp); box-shadow: 0 0 1.1em rgba(255, 190, 60, .42); opacity: 0; transition: opacity .16s; pointer-events: none; }
+html:not([data-theme="dark"]) .mk-lit { box-shadow: 0 .1em .7em rgba(214, 150, 10, .34); }
+.mk-lit[data-on] { opacity: 1; transition: opacity .3s cubic-bezier(.2, .8, .3, 1) var(--wait, 0ms); }
+
+.mk-stroke { position: absolute; left: -.08em; right: -.08em; top: 53%; height: max(4px, .09em); background: var(--mark); scale: 0 1; transform-origin: 0 50%; pointer-events: none; }
+.mk-stroke[data-on] { scale: 1 1; transition: scale .42s cubic-bezier(.5, .1, .2, 1) var(--wait, 0ms); }
+
+.mk-tick { flex: none; width: 22px; height: 20px; fill: none; stroke: var(--mark); stroke-width: 4; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; }
+.mk-tick path { stroke-dasharray: 1.02 1.1; stroke-dashoffset: 1.06; opacity: 0; }
+.mk-tick[data-on] path { stroke-dashoffset: 0; opacity: 1; transition: opacity 0s var(--wait, 0ms), stroke-dashoffset .34s cubic-bezier(.45, .1, .3, 1) var(--wait, 0ms); }
+
+.mk-tally { display: flex; flex-wrap: wrap; gap: 7px; }
+.mk-tally i { width: 26px; height: 34px; border-radius: 3px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line2); transition: background-color .25s, box-shadow .25s; }
+.mk-tally i[data-on] { background: var(--lamp); box-shadow: 0 0 14px rgba(255, 190, 60, .4); }
+
+@media (prefers-reduced-motion: reduce) { .mk-lit, .mk-stroke, .mk-tick path, .mk-tally i { transition: none !important; } }

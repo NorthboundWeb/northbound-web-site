@@ -19,7 +19,7 @@ import './dock.css'
  * The one bar that stays with you, where a thumb already is: the menu on the
  * left, a message to Che on the right. Pressing either grows the same bar
  * upwards into what you asked for; the buttons themselves never move. The
- * message is whatever has been circled on the site so far (lib/brief.ts), and
+ * message is whatever has been chosen on the site so far (lib/brief.ts), and
  * the button that opened it is the button that sends it.
  */
 type Sheet = '' | 'menu' | 'msg'
@@ -32,7 +32,7 @@ export function Dock({ connected }: { connected: boolean }) {
   const pathname = usePathname()
   const brief = useBrief()
   const [open, setOpen] = useState<Sheet>('')
-  /** The page just chosen: its label rolls to blue at once, before the page has changed. */
+  /** The page just chosen: its label lights up at once, before the page has changed. */
   const [going, setGoing] = useState('')
   const [seen, setSeen] = useState(pathname)
   const box = useRef<HTMLDivElement>(null)
@@ -51,7 +51,7 @@ export function Dock({ connected }: { connected: boolean }) {
   const pill = () => {
     const s = sheet.current!.getBoundingClientRect()
     const r = row.current!.getBoundingClientRect()
-    return `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px round 30px)`
+    return `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px round 16px)`
   }
 
   function show(next: Sheet) {
@@ -65,7 +65,7 @@ export function Dock({ connected }: { connected: boolean }) {
       }
       if (calm()) return end()
       box.current!.dataset.shut = ''
-      const a = el.animate({ clipPath: ['inset(0 0 0 0 round 30px)', pill()] }, { duration: 260, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both' })
+      const a = el.animate({ clipPath: ['inset(0 0 0 0 round 16px)', pill()] }, { duration: 260, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both' })
       a.finished
         .then(() => {
           flushSync(end)
@@ -78,8 +78,8 @@ export function Dock({ connected }: { connected: boolean }) {
     const was = open ? el.offsetHeight : 0
     flushSync(() => setOpen(next))
     if (!calm()) {
-      const from = was ? `inset(${Math.max(0, el.offsetHeight - was)}px 0 0 0 round 30px)` : pill()
-      el.animate({ clipPath: [from, 'inset(0 0 0 0 round 30px)'] }, { duration: 440, easing: GROW })
+      const from = was ? `inset(${Math.max(0, el.offsetHeight - was)}px 0 0 0 round 16px)` : pill()
+      el.animate({ clipPath: [from, 'inset(0 0 0 0 round 16px)'] }, { duration: 440, easing: GROW })
     }
     // A keyboard on a phone would cover what they came to read, so only a real keyboard gets the box straight away.
     if (matchMedia('(hover: hover)').matches) el.querySelector<HTMLElement>(next === 'menu' ? 'a' : 'textarea')?.focus({ preventScroll: true })
@@ -124,14 +124,14 @@ export function Dock({ connected }: { connected: boolean }) {
     }
   }, [open])
 
-  // Something was circled: the message has changed, so its button gives one quiet pulse.
+  // Something was chosen: the message has changed, so its button gives one quiet pulse.
   const text = messageOf(brief)
   const said = useRef(text)
   useEffect(() => {
     if (said.current === text) return
     said.current = text
     if (open || calm()) return
-    send.current?.animate({ boxShadow: ['0 0 0 0 rgba(79, 144, 255, .75)', '0 0 0 14px rgba(79, 144, 255, 0)'] }, { duration: 650, easing: 'ease-out' })
+    send.current?.animate({ boxShadow: ['0 0 0 0 rgba(255, 197, 61, .8)', '0 0 0 14px rgba(255, 197, 61, 0)'] }, { duration: 650, easing: 'ease-out' })
   }, [text, open])
 
   // Among the plans, the button says which one they are asking about.

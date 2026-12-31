@@ -6,14 +6,13 @@
  * the string, and the inline script would be broken.
  */
 export const INTRO_KEY = 'nb-intro-seen'
-export const THEME_KEY = 'nb-theme'
+export const TIME_KEY = 'nb-time'
 
 /**
- * Skip the intro if it already played this session. Every visit opens in dark;
- * a switch to light lasts for this tab's session only. The old saved choice in
- * localStorage is cleared so it can no longer force light.
+ * Skip the intro if it already played this session. The server has already lit
+ * the page for the time it is in the UK; a time chosen in this tab (lib/clock.ts)
+ * replaces it.
  */
 export const bootScript =
   `try{if(sessionStorage.getItem('${INTRO_KEY}'))document.documentElement.dataset.nbIntro='seen'}catch(e){}` +
-  `try{localStorage.removeItem('${THEME_KEY}')}catch(e){}` +
-  `try{document.documentElement.dataset.theme=sessionStorage.getItem('${THEME_KEY}')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}`
+  `try{localStorage.removeItem('nb-theme');var t=JSON.parse(sessionStorage.getItem('${TIME_KEY}')||'null'),h=document.documentElement;if(t&&t.a){h.dataset.theme=t.theme==='light'?'light':'dark';h.dataset.light=t.light;h.style.setProperty('--sky-a',t.a);h.style.setProperty('--sky-b',t.b)}}catch(e){}`

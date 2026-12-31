@@ -6,20 +6,20 @@ import type { DemoSlug } from './showcase'
  * are in components/demos; their pictures are in public/sites (see DEMOS.md).
  */
 
-/** In the order the sentence reads. `am` is how the visitor's own message puts it. */
-export const TRADES: { slug: DemoSlug; who: string; am: string }[] = [
-  { slug: 'bakery', who: 'bakers', am: 'a baker' },
-  { slug: 'barber', who: 'barbers', am: 'a barber' },
-  { slug: 'grooming', who: 'dog groomers', am: 'a dog groomer' },
-  { slug: 'electrician', who: 'electricians', am: 'an electrician' },
-  { slug: 'florist', who: 'florists', am: 'a florist' },
-  { slug: 'heating', who: 'heating engineers', am: 'a heating engineer' },
-  { slug: 'lashes', who: 'lash techs', am: 'a lash tech' },
-  { slug: 'garage', who: 'mechanics', am: 'a mechanic' },
-  { slug: 'personal-trainer', who: 'personal trainers', am: 'a personal trainer' },
-  { slug: 'photographer', who: 'photographers', am: 'a photographer' },
-  { slug: 'tattoo', who: 'tattooists', am: 'a tattooist' },
-  { slug: 'windows', who: 'window cleaners', am: 'a window cleaner' },
+/** `am` is how the visitor's own message puts it. */
+export const TRADES: { slug: DemoSlug; am: string }[] = [
+  { slug: 'bakery', am: 'a baker' },
+  { slug: 'barber', am: 'a barber' },
+  { slug: 'grooming', am: 'a dog groomer' },
+  { slug: 'electrician', am: 'an electrician' },
+  { slug: 'florist', am: 'a florist' },
+  { slug: 'heating', am: 'a heating engineer' },
+  { slug: 'lashes', am: 'a lash tech' },
+  { slug: 'garage', am: 'a mechanic' },
+  { slug: 'personal-trainer', am: 'a personal trainer' },
+  { slug: 'photographer', am: 'a photographer' },
+  { slug: 'tattoo', am: 'a tattooist' },
+  { slug: 'windows', am: 'a window cleaner' },
 ]
 
 /** Each one in a line: what it is and the thing worth trying. */
@@ -38,21 +38,35 @@ export const DOES: Record<DemoSlug, string> = {
   photographer: 'A wedding photographer. Check your date, then build a package.',
 }
 
-/** The order the pen goes round them by itself, best-looking first. */
-export const ROUND: DemoSlug[] = ['heating', 'barber', 'florist', 'garage', 'grooming', 'bakery', 'windows', 'tattoo', 'lashes', 'electrician', 'photographer', 'personal-trainer']
+/** What goes in the window of the empty shop once it is somebody's: the first line of their website, and its button. */
+export const YOURS: Record<DemoSlug, readonly [string, string]> = {
+  bakery: ['Baked before you’re up', 'Order a cake'],
+  barber: ['Walk in or book a chair', 'Join the queue'],
+  grooming: ['Muddy in, fluffy out', 'Book your dog in'],
+  electrician: ['Safe, tested and tidy', 'Get a quote'],
+  florist: ['Cut this morning', 'Send some flowers'],
+  heating: ['Warm again by tonight', 'Tell us what’s wrong'],
+  lashes: ['Lashes that last', 'Book an appointment'],
+  garage: ['Honest work on any car', 'Book it in'],
+  'personal-trainer': ['Stronger by summer', 'Take a space'],
+  photographer: ['Your day, as it was', 'Check your date'],
+  tattoo: ['Drawn for you', 'Start an idea'],
+  windows: ['See out again', 'Get a price'],
+}
 
 /**
- * Jobs a website can do, each one a real part of a model website. `say` is the
- * phrase in the sentence, `ask` is the same thing in the visitor's message.
+ * Jobs a website can do, each one a real part of a model website, at the time
+ * of day somebody would want it. `say` is the job, `ask` is the same thing in
+ * the visitor's message, and `sky` is the colour of that hour.
  */
 export const NEEDS = [
-  { id: 'bookings', say: 'take bookings', ask: 'take bookings', on: 'grooming', at: 'book' },
-  { id: 'orders', say: 'take orders', ask: 'take orders', on: 'bakery', at: 'cakes' },
-  { id: 'price', say: 'give people a price', ask: 'give people a price', on: 'windows', at: 'price' },
-  { id: 'busy', say: 'show how busy you are', ask: 'show how busy I am', on: 'barber', at: 'top' },
-  { id: 'class', say: 'fill a class', ask: 'fill my classes', on: 'personal-trainer', at: 'week' },
-  { id: 'work', say: 'show off your work', ask: 'show off my work', on: 'tattoo', at: 'work' },
-  { id: 'answer', say: 'answer questions', ask: 'answer the questions I get every day', on: 'heating', at: 'top' },
-] as const satisfies readonly { id: string; say: string; ask: string; on: DemoSlug; at: string }[]
+  { id: 'answer', time: 410, say: 'Answer questions', ask: 'answer the questions I get every day', on: 'heating', at: 'top', what: 'Someone wakes up to a cold house. Your website asks what’s wrong and tells them what to check, before you’ve had a coffee.', sky: '#f5b89a', ink: '#0b1638' },
+  { id: 'orders', time: 555, say: 'Take orders', ask: 'take orders', on: 'bakery', at: 'cakes', what: 'A cake for Saturday gets ordered while there’s a queue at the counter. It knows how much notice you need, so nobody asks for tomorrow.', sky: '#bfe0fb', ink: '#0b1638' },
+  { id: 'busy', time: 750, say: 'Show how busy you are', ask: 'show how busy I am', on: 'barber', at: 'top', what: 'They’ve only got a lunch break. They look at how long the wait is and come when it’s quiet.', sky: '#7dbdf5', ink: '#0b1638' },
+  { id: 'price', time: 940, say: 'Give people a price', ask: 'give people a price', on: 'windows', at: 'price', what: 'How much for a three-bed semi? They get an answer while you’re still up the ladder.', sky: '#ffdc8c', ink: '#0b1638' },
+  { id: 'class', time: 1075, say: 'Fill a class', ask: 'fill my classes', on: 'personal-trainer', at: 'week', what: 'Someone drops out of tonight’s session. The space shows up and somebody else takes it.', sky: '#ff9d5c', ink: '#0b1638' },
+  { id: 'work', time: 1230, say: 'Show off your work', ask: 'show off my work', on: 'tattoo', at: 'work', what: 'They’re on the sofa, choosing between you and two others. Yours is the one with the photos.', sky: '#3f43a3', ink: '#ffffff' },
+  { id: 'bookings', time: 1390, say: 'Take bookings', ask: 'take bookings', on: 'grooming', at: 'book', what: 'The dog needs a wash and it’s gone eleven. They book him in. You find out at breakfast.', sky: '#141c56', ink: '#ffffff' },
+] as const satisfies readonly { id: string; time: number; say: string; ask: string; on: DemoSlug; at: string; what: string; sky: string; ink: string }[]
 
 export type NeedId = (typeof NEEDS)[number]['id']
