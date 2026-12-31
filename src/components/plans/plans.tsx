@@ -1,3 +1,4 @@
+import { Stack, TRAYS, type TrayName } from '@/components/machine/tray'
 import Link from '@/components/turn-link'
 import { buildPackages } from '@/lib/services'
 import { PlansStage } from './plans-stage'
@@ -12,6 +13,13 @@ import './plans.css'
 const [pro, ult, custom] = buildPackages
 const PLANS = [pro, ult, custom]
 const IDS = PLANS.map((p) => p.slug)
+
+/* more parts for the bigger plans */
+const STACKS: { parts: readonly TrayName[]; gap: number }[] = [
+  { parts: ['hosting', 'booking', 'photos'], gap: 1 },
+  { parts: TRAYS, gap: 1 },
+  { parts: TRAYS, gap: 1.9 },
+]
 
 type Val = string | true | null
 
@@ -179,6 +187,9 @@ export function Plans() {
           {PLANS.map((p, i) => (
             <div key={p.slug} className={`pl-c pl-c${i + 1}`} role="columnheader">
               <button type="button" aria-pressed={i === 1}>
+                <span className="pl-stack">
+                  <Stack parts={STACKS[i].parts} gap={STACKS[i].gap} front="heating" sizes="(min-width: 820px) 230px, 28vw" />
+                </span>
                 <b>{p.name}</b>
                 <strong>{p.yearly === null ? `£${p.monthly}` : <Swap m={`£${p.monthly}`} y={`£${p.yearly}`} />}</strong>
                 <small>{p.yearly === null ? 'a month or more' : <Swap m="a month" y="a year" />}</small>

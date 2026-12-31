@@ -21,11 +21,11 @@ export function pageName(path: string): string {
 
 /** The line that rolls in under the name. Each is said on the page it belongs to. */
 const LINES: Record<string, string> = {
-  '/': 'One shop’s still empty.',
+  '/': 'Built, then serviced.',
   '/services': 'One price on each.',
-  '/work': 'Every window opens.',
+  '/work': 'Twelve you can use.',
   '/about': 'Small on purpose.',
-  '/tools': 'See what to fix.',
+  '/tools': 'Give it an MOT.',
   '/start': 'Tell me what you need.',
 }
 export const pageLine = (path: string): string => LINES[path] ?? ''

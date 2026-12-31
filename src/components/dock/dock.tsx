@@ -131,7 +131,7 @@ export function Dock({ connected }: { connected: boolean }) {
     if (said.current === text) return
     said.current = text
     if (open || calm()) return
-    send.current?.animate({ boxShadow: ['0 0 0 0 rgba(255, 197, 61, .8)', '0 0 0 14px rgba(255, 197, 61, 0)'] }, { duration: 650, easing: 'ease-out' })
+    send.current?.animate({ boxShadow: ['0 0 0 0 rgba(255, 90, 56, .8)', '0 0 0 14px rgba(255, 90, 56, 0)'] }, { duration: 650, easing: 'ease-out' })
   }, [text, open])
 
   // Among the plans, the button says which one they are asking about.

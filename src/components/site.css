@@ -1,11 +1,11 @@
-/* What every page of the site shares: the margin, the lettering, things you can switch on, the sky at the top and the end. */
-:root { --gut: clamp(20px, 4.4vw, 76px); --dim: #66718f; }
-html[data-theme="dark"] { --dim: #8e9ac4; }
+/* What every page of the site shares: the margin, the lettering, things you can switch on, the top and the end. */
+:root { --gut: clamp(20px, 4.4vw, 76px); --dim: #46584d; }
+html[data-theme="dark"] { --dim: #8aa598; }
 .pg { max-width: 1640px; margin-inline: auto; padding-inline: max(var(--gut), env(safe-area-inset-left, 0px)) max(var(--gut), env(safe-area-inset-right, 0px)); }
 
-/* sign lettering for the lines that matter, plain bold for sentences */
-.big { font: 400 clamp(29px, 8.1vw, 44px)/1.08 var(--sign); letter-spacing: -.012em; text-wrap: balance; }
-@media (min-width: 760px) { .big { font-size: clamp(38px, 4vw, 68px); line-height: 1.04; max-width: 17em; } }
+/* tall lettering for the lines that matter, plain bold for sentences */
+.big { font: 900 clamp(44.08px, 12.31vw, 66.88px)/0.94 var(--sign); letter-spacing: -.012em; text-wrap: balance; }
+@media (min-width: 760px) { .big { font-size: clamp(66px, 7.4vw, 132px); line-height: .88; max-width: 11em; } }
 .say { font: 600 clamp(27px, 7.6vw, 40px)/1.2 var(--font); letter-spacing: -.024em; text-wrap: pretty; }
 @media (min-width: 760px) { .say { font-size: clamp(36px, 3.8vw, 62px); line-height: 1.16; } }
 .more { font-size: 18px; line-height: 1.55; color: var(--muted); max-width: 36rem; }
@@ -14,17 +14,14 @@ html[data-theme="dark"] { --dim: #8e9ac4; }
 .go:hover { text-decoration-thickness: 5px; }
 .more .go { font-size: inherit; }
 
-/* how a page opens: the sky as it is now, over the rooftops */
-.head { position: relative; margin-top: -84px; padding-top: calc(84px + clamp(26px, 4vw, 70px)); padding-bottom: calc(var(--roof) + clamp(48px, 5vw, 84px)); border-image: linear-gradient(var(--sky-a), var(--sky-b)) fill 0 / 0 / 0 100vw; --roof: clamp(76px, 9.4vw, 150px); }
-.head::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: var(--roof); translate: -50% 0; background: var(--roofs) 0 100% / auto 100% repeat-x; pointer-events: none; }
-.head .say, .head h1 { font: 400 clamp(37px, 10.4vw, 58px)/1.03 var(--sign); letter-spacing: -.016em; text-wrap: balance; }
-.head .more { margin-top: 20px; color: var(--ink); }
-@media (min-width: 760px) { .head .say, .head h1 { font-size: clamp(48px, 6.1vw, 104px); max-width: 13em; line-height: .99; } .head .more { margin-top: 26px; } }
-html { --roofs: url(/street/roofs-noon.webp); }
-html[data-light="night"] { --roofs: url(/street/roofs-night.webp); }
-html[data-light="dusk"] { --roofs: url(/street/roofs-dusk.webp); }
-html[data-light="am"] { --roofs: url(/street/roofs-am.webp); }
-html[data-light="pm"] { --roofs: url(/street/roofs-pm.webp); }
+/* how a page opens: big words, with the part it is about sitting beside them */
+.head { position: relative; padding-top: clamp(14px, 3vw, 54px); }
+.head .say, .head h1 { font: 900 clamp(60px, 18.6vw, 92px)/.86 var(--sign); letter-spacing: -.012em; text-wrap: balance; }
+.head .more { margin-top: 18px; color: var(--ink); }
+.head-part img { display: block; width: 100%; height: auto; }
+.head-part { display: block; width: min(86%, 420px); margin: 26px calc(var(--gut) * -.6) 0 auto; }
+@media (min-width: 760px) { .head .say, .head h1 { font-size: clamp(92px, 11.4vw, 196px); max-width: 7.4em; } .head .more { margin-top: 26px; } }
+@media (min-width: 900px) { .head:has(.head-part) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 4vw; align-items: center; } .head:has(.head-part) > :not(.head-part) { grid-column: 1; } .head-part { grid-column: 2; grid-row: 1 / span 6; width: 100%; margin: 0; } }
 
 /* pages that are just there to be read */
 .doc { display: grid; gap: 40px; margin-top: clamp(44px, 6vw, 84px); }
@@ -34,7 +31,7 @@ html[data-light="pm"] { --roofs: url(/street/roofs-pm.webp); }
 .doc h2 + p { margin-top: 10px; }
 .doc ul { list-style: disc; margin: 14px 0 0; padding-left: 1.1em; }
 .doc li + li { margin-top: 10px; }
-.doc li::marker { color: var(--mark); }
+.doc li::marker { color: var(--mark-text); }
 .doc a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .doc .doc-date { font-size: 15px; }
 .lost s { position: relative; display: inline-block; color: var(--dim); text-decoration: none; }
@@ -56,7 +53,7 @@ html[data-light="pm"] { --roofs: url(/street/roofs-pm.webp); }
 .top-site nav a:hover, .top-site nav a[aria-current] { color: var(--ink); }
 .top-site nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2.5px; text-underline-offset: 7px; }
 @media (min-width: 900px) { .top-site nav { display: flex; } }
-@media (max-width: 759.98px) { .top-site { min-height: 72px; } .head { margin-top: -72px; padding-top: 98px; } }
+@media (max-width: 759.98px) { .top-site { min-height: 72px; } }
 
 /* the end of the page */
 .end { margin-top: clamp(90px, 12vw, 170px); padding: 44px 0 calc(118px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }

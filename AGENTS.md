@@ -12,27 +12,22 @@ deprecation notices.
 
 ## Look
 
-**A high street that knows what time it is.** The home page is a street of shops
-with a model website in every window, lit for the real time in the UK. One shop is
-empty: it is the visitor's. The sky, the light and light or dark follow the clock
-on every page.
+**A website is a machine: built once, then serviced every month.** The home page
+opens on one, takes it apart as you scroll, and puts it back together. It is made of
+seven parts, photographed from a 3D model, and the same parts turn up on every page.
 
-- Colours (`globals.css`): navy ink, a To let board's blue (`--board`,
-  `--accent`), and lamplight (`--lamp`). `--sky-a` and `--sky-b` are the sky as it
-  is now. Lamplight means "on" or "chosen", and the one button that matters. Do not
-  use it to decorate.
-- Chosen things light up (`Lit` in `src/components/mark.tsx`). Jobs on the home
-  page have a real light switch. Something wrong on the Tools page gets a red line
-  round it.
-- Lettering: Special Gothic Expanded One (`--sign`) for lines you would paint on
-  a sign, Special Gothic (`--font`) for everything else. It has one weight, and
-  `font-synthesis: none` stops a browser faking a bold.
-- Pages open under the sky with the rooftops along the bottom (`.head` in
-  `site.css`).
-- No rotation or spinning anywhere, and nothing scrolls the page under somebody.
-  Opening a strip or a row keeps what was pressed exactly where it was.
-- No cards, small capitals above headings, icons in circles, or gradients as
-  filler.
+- Colours (`globals.css`): the pale green British workshops used to be painted
+  (`--bg`), near-black green ink, cream plates (`--plate`) and red enamel (`--lamp`).
+  Red means the button that matters, or something that has been chosen. Do not use it
+  to decorate. The dark version is deep green. Every visit opens light.
+- Chosen things are painted red (`Lit` in `src/components/mark.tsx`). Jobs on the
+  home page are chunky keys that stay down. Something wrong on the Tools page gets a
+  red line round it.
+- Lettering: Sofia Sans Extra Condensed at 900 (`--sign`) for anything said loudly,
+  Sofia Sans (`--font`) for the rest.
+- No rotation or spinning anywhere, and nothing scrolls the page under somebody. The
+  machine only follows the scroll.
+- No cards, small capitals above headings, icons in circles, or gradients as filler.
 - Northbound's own mark and opening (`src/components/intro.tsx`, art in
   `public/brand/`) are used exactly as they are. The opening plays once per
   browser session.
@@ -62,31 +57,24 @@ the logo plays the curtain (`src/components/curtain.tsx`) and goes home.
   the message by hand their words are kept, and only our part is swapped when
   they choose something else. The message is always in English, because Che reads
   it.
-- `src/lib/day.ts` — the time in the UK, how high the sun is (real sunrise and
-  sunset), the colours of the sky, which two of the five lights to mix, and the
-  headline for each part of the day. `src/lib/clock.ts` keeps it going in the
-  browser and sets it on `<html>`; the server draws the page already lit
-  (`layout.tsx`). Dragging the sun, or the light switch in the menu, sets another
-  time for that tab only (`sessionStorage` `nb-time`).
-- `src/components/street/` — a building in its five lights (`shop.tsx`) and the
-  empty shop with somebody's name on it (`your-shop.tsx`). Which light shows is CSS
-  variables, so dragging the sun redraws nothing. The pictures are in
-  `public/street/`, rendered from a 3D model: `scripts/street/README.md`. The order
-  of the shops and the paint colours are in `src/lib/street.ts`.
-- `src/lib/models.ts` — trades, what goes in the empty shop's window for each, and
-  the seven jobs a website can do with the hour each belongs to.
+- `src/components/machine/tray.tsx` — the parts: one tray, a front with a model
+  website laid on its glass, and a stack of them. Pictures are in `public/machine/`,
+  made by `scripts/machine/` (see its README).
+- `src/lib/models.ts` — trades, the seven jobs a website can do, and the order the
+  twelve fronts are shown in.
 - `src/components/dock/` — the bar at the bottom of every page: Menu and Message
   me. The same bar grows into the menu (pages, search, language, light or dark)
   or the message. On a plan it says "Ask about Ultimate".
-- `src/components/reply.tsx` — the lamplit end of a page: the message, already
+- `src/components/reply.tsx` — the red end of a page: the message, already
   written, with what they chose picked out in it.
-- `src/components/home/` — `street.tsx`, `yours.tsx` (name the empty shop),
-  `hours.tsx` (a day of customers, one strip of sky open at a time), `boards.tsx`
-  (prices on To let boards), `opening-day.tsx` (a real date, as an estimate).
-- `src/components/work/terrace.tsx` — the twelve shopfronts close up.
+- `src/components/home/` — `story.tsx` (the machine and its seven parts: `STOPS` is
+  how much scroll each one gets), `fronts.tsx`, `panel.tsx` (the keys),
+  `service.tsx` (a real year of what gets done on each plan; its numbers must agree
+  with `src/lib/services.ts`; also on each plan's own page), `steps.tsx` (real dates,
+  as estimates).
 - `public/sites/` — photographs of the model websites. When one changes, retake
-  them (`scripts/photograph-models.mjs`) and render its shop again.
-- `src/components/page-shell.tsx` wraps every page. `reply` adds the lamplit ending.
+  them: see `scripts/photograph-models.mjs`.
+- `src/components/page-shell.tsx` wraps every page. `reply` adds the red ending.
   Email me and Client login only appear once `scriptReady()` says they are
   connected, so nothing leads nowhere.
 - Languages: English is the source; `t('…')` swaps in French, Spanish or Polish
@@ -211,11 +199,11 @@ the logo plays the curtain (`src/components/curtain.tsx`) and goes home.
   line roll away letter by letter as the next ones roll in (words from
   `pageName()` and `pageLine()` in `src/lib/nav.ts`; add new pages there). A link
   beside a model website's picture (`data-window="<slug>"`) opens the picture out
-  into the page instead, and marks that website's own way in as seen, so the two
+  into the page instead (from a front, it stands up off the glass), and marks that website's own way in as seen, so the two
   join without a jump. `turnTo()` in `src/lib/turn.ts` starts one from code.
   Reduced motion, new tabs and the browser's own back button change page
   normally; the logo keeps its curtain; `/team` and `/portal` do not use it.
-- `theme-toggle.tsx` (day or night: it moves the site's clock, with a circle reveal). `aurora.tsx` is the canvas
+- `theme-toggle.tsx` (light or dark for that tab, with a circle reveal). `aurora.tsx` is the canvas
   behind the store's request strip.
 - `pointer.tsx` — the mouse pointer: a plain black arrow that grows over
   anything clickable, squeezes while the button is held and pops back on

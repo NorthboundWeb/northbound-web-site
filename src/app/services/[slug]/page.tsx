@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { ServiceCard } from '@/components/home/service'
 import { PageShell } from '@/components/page-shell'
 import { AskAbout } from '@/components/plans/ask-about'
 import Link from '@/components/turn-link'
 import { TIMELINE_TERMS, buildPackages, everyPlan, priceLine } from '@/lib/services'
+import { todayUK } from '@/lib/start/options'
 import '@/components/plans/plans.css'
 
 export function generateStaticParams() {
@@ -43,6 +45,9 @@ export default async function PlanPage({ params }: Props) {
           {p.name} is {p.setup === null ? `quoted, from £${p.monthly} a month.` : `£${p.monthly} a month.`}
         </h1>
         <p className="more">{p.summary}</p>
+      </section>
+      <section className="pg pl-year">
+        <ServiceCard today={todayUK()} plan={p.slug} />
       </section>
       <section className="pg">
         <div className="pl-one">

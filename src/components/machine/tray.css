@@ -1,0 +1,14 @@
+/* The parts of the machine (scripts/machine): every picture is taken from the same place, so they stack by sliding up and down. */
+.ty { position: relative; display: block; width: 100%; aspect-ratio: 1440 / 982; }
+.ty > img, .ty > picture > img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+/* the website on the front: drawn flat, then laid down onto the glass */
+.ty-web { position: absolute; left: 30.988%; top: 14.074%; width: 100%; aspect-ratio: 1440 / 860; overflow: hidden; border-radius: 1.6%; transform-origin: 0 0; transform: matrix(0.58035,0.21538,-0.33506,0.37304, 0, 0); background: #101814; }
+.ty-web img { display: block; width: 100%; height: auto; }
+.ty-web::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .05) 24%, transparent 40%); }
+.ty-web i { position: absolute; width: 0; height: 0; }
+.ty-web i:nth-of-type(1) { left: 0; top: 0; } .ty-web i:nth-of-type(2) { left: 100%; top: 0; } .ty-web i:nth-of-type(3) { left: 0; top: 100%; }
+
+/* a stack of them */
+.mc { position: relative; width: 100%; }
+.mc > .ty { position: absolute; left: 0; bottom: 0; }
+.mc-shade { position: absolute; left: 0; bottom: 0; width: 100%; opacity: .5; }

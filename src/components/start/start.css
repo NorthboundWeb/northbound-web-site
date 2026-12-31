@@ -1,8 +1,8 @@
 /* Start a project (components/start/flow.tsx): one question to a screen, answers that light up, and a board the request writes itself on. */
-.rq { --page: var(--bg); --blue: #0f4fc4; --side: 0px; position: relative; min-height: 100dvh; background: var(--page); color: var(--ink); }
+.rq { --page: var(--bg); --blue: #16513f; --side: 0px; position: relative; min-height: 100dvh; background: var(--page); color: var(--ink); }
 .rq[data-blue], .rq-side { --page: var(--blue); --ink: #fff; --muted: rgba(255, 255, 255, .88); --dim: rgba(255, 255, 255, .66); --line: rgba(255, 255, 255, .26); --line2: rgba(255, 255, 255, .5); --mark: #fff; --bad: #ffd3cc; }
 html[data-theme="dark"] :is(.rq[data-blue], .rq-side) { --mark: #fff; }
-html:has(.rq[data-blue]), html:has(.rq[data-blue]) body { background: #0f4fc4; }
+html:has(.rq[data-blue]), html:has(.rq[data-blue]) body { background: #16513f; }
 .rq[data-blue] .logo img { filter: none; }
 @media (min-width: 1000px) { .rq:has(.rq-side) { --side: clamp(360px, 36vw, 620px); } }
 
@@ -14,13 +14,13 @@ html:has(.rq[data-blue]), html:has(.rq[data-blue]) body { background: #0f4fc4; }
 .rq-in { margin-right: var(--side); }
 .rq-q { max-width: 58rem; padding: clamp(30px, 4.4vw, 64px) var(--gut) 190px; outline: none; animation: rq-in .3s ease; }
 @keyframes rq-in { from { opacity: 0; filter: blur(6px); } }
-.rq h1 { font: 400 clamp(31px, 8.7vw, 46px)/1.06 var(--sign); letter-spacing: -.016em; text-wrap: balance; outline: none; }
-@media (min-width: 760px) { .rq h1 { font-size: clamp(38px, 4vw, 66px); line-height: 1.02; max-width: 13em; } }
+.rq h1 { font: 900 clamp(47.12px, 13.22vw, 69.92px)/0.922 var(--sign); letter-spacing: -.016em; text-wrap: balance; outline: none; }
+@media (min-width: 760px) { .rq h1 { font-size: clamp(66px, 7vw, 120px); line-height: .9; max-width: 9em; } }
 .rq .more { margin-top: 18px; }
 .rq .err { margin-top: 16px; color: var(--bad); font-size: 16px; font-weight: 500; }
 html[data-theme="dark"] .rq .err { color: #ff9c8f; }
 .rq .btn { min-height: 58px; padding-inline: 32px; border-color: var(--lamp); background: var(--lamp); color: var(--lamp-ink); font-size: 18px; font-weight: 600; }
-.rq .btn:hover:not(:disabled) { border-color: #ffd469; background: #ffd469; }
+.rq .btn:hover:not(:disabled) { border-color: var(--lamp-up); background: var(--lamp-up); }
 .rq button.go { padding: 8px 0; border: 0; background: none; }
 
 /* the first screen */
@@ -29,7 +29,7 @@ html[data-theme="dark"] .rq .err { color: #ff9c8f; }
 .rq-how { counter-reset: h; list-style: none; margin: clamp(30px, 4vw, 52px) 0 0; padding: 0; max-width: 40rem; }
 .rq-how li { counter-increment: h; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); padding: 17px 0; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.5; }
 .rq-how li:last-child { border-bottom: 1px solid var(--line); }
-.rq-how li::before { content: counter(h); color: var(--mark); font: 600 23px/1.2 var(--display); }
+.rq-how li::before { content: counter(h); color: var(--mark-text); font: 600 23px/1.2 var(--display); }
 .rq-back { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
 .rq-back p { flex: 1 1 100%; font-size: 18px; line-height: 1.5; color: var(--muted); }
 .rq-back b { color: var(--ink); font-weight: 600; }
@@ -101,7 +101,7 @@ html[data-theme="dark"] .rq .err { color: #ff9c8f; }
 .rq-days button[aria-pressed="true"] { color: var(--lamp-ink); }
 .rq-days button > span { z-index: 0; }
 .rq-days .mk-lit { inset: 0; border-radius: 7px; }
-@media (hover: hover) { .rq-days button:not(:disabled, [aria-pressed="true"]):hover { color: var(--mark); } }
+@media (hover: hover) { .rq-days button:not(:disabled, [aria-pressed="true"]):hover { color: var(--mark-text); } }
 
 /* the blue page */
 .rq-slip { list-style: none; margin: 30px 0 0; padding: 0; }
@@ -141,8 +141,8 @@ html[data-theme="dark"] .rq .err { color: #ff9c8f; }
 
 @media (prefers-reduced-motion: reduce) { .rq *, .rq { animation: none !important; transition: none !important; } }
 
-/* the first screen stands outside, under the sky */
-.rq[data-first] { background: linear-gradient(var(--sky-a), var(--sky-b)); }
-.rq[data-first]::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: clamp(150px, 15vw, 240px); background: linear-gradient(transparent 55%, rgba(6, 11, 38, .5)), var(--roofs) 0 100% / auto 100% repeat-x; pointer-events: none; }
+/* the first screen has the parts waiting on it */
+.rq-parts { position: absolute; z-index: 0; right: 14px; top: 84px; width: 27vw; max-width: 130px; pointer-events: none; }
 .rq[data-first] .rq-in { position: relative; z-index: 1; }
 .rq[data-first] .rq-foot { background: none; }
+@media (min-width: 760px) { .rq-parts { right: calc(var(--side, 0px) + 3vw); top: auto; bottom: 9vh; max-width: none; width: min(36vw, 58svh); } }

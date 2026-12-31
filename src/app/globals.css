@@ -7,28 +7,31 @@
   src/components/site.css and beside each page's parts.
 */
 :root {
-  --bg: #f4f8fd;
-  --soft: #e6eef8;
-  --ink: #0b1638;
-  --muted: #47526f;
-  --faint: #5b6684;
-  --line: #d9e3f0;
-  --line2: #bccadd;
-  /* the blue of a To let board */
-  --accent: #0f4fc4;
-  --accent-deep: #0f4fc4;
+  /* the pale green every British workshop used to be painted */
+  --bg: #c9decf;
+  --soft: #b8d1c1;
+  --ink: #12261d;
+  --muted: #37493f;
+  --faint: #465a4f;
+  --line: #a9c6b4;
+  --line2: #86a895;
+  --accent: #12513d;
+  --accent-deep: #12513d;
   --accent-ink: #ffffff;
-  --wash: #dfeafb;
-  /* a light that is on: whatever has been chosen */
-  --lamp: #ffc53d;
-  --lamp-ink: #1d1503;
-  --board: #0f4fc4;
-  --ok: #12704a;
-  --ok-wash: #e0f3ea;
-  --bad: #b3322a;
-  --font: var(--nb-gothic), 'Special Gothic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --wash: #b8d1c1;
+  /* red enamel: the button that matters, and whatever has been chosen */
+  --lamp: #ff5a38;
+  --lamp-up: #ff7354;
+  --lamp-ink: #1c0b05;
+  --mark: #ff5a38;
+  --mark-text: #a92a16;
+  --plate: #f6f1e2;
+  --ok: #12603f;
+  --ok-wash: #ddf0e2;
+  --bad: #a92a16;
+  --font: var(--nb-text), 'Sofia Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display: var(--font);
-  --sign: var(--nb-sign), 'Special Gothic Expanded One', 'Arial Black', var(--font);
+  --sign: var(--nb-sign), 'Sofia Sans Extra Condensed', 'Arial Narrow', Impact, var(--font);
   --mono: var(--nb-mono), 'JetBrains Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: light;
@@ -77,7 +80,7 @@ button { font: inherit; color: inherit; --nbp-click: 1; cursor: var(--nbp, point
 .field label i { font-style: normal; color: var(--faint); margin-left: 8px; font-weight: 400; }
 input[type=text], input[type=email], input[type=tel], input[type=url], input[type=password], textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 13px 16px; min-height: 48px; transition: border-color .15s, box-shadow .15s; }
 input::placeholder, textarea::placeholder { color: var(--faint); }
-input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 197, 61, .35); }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 90, 56, .3); }
 input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bad); }
 textarea { resize: vertical; }
 .err { margin-top: 10px; font-size: 13px; color: var(--bad); }
@@ -93,7 +96,7 @@ textarea { resize: vertical; }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .6; cursor: wait; }
 .btn.solid { background: var(--lamp); border-color: var(--lamp); color: var(--lamp-ink); font-weight: 600; }
-.btn.solid:hover:not(:disabled) { background: #ffd469; border-color: #ffd469; }
+.btn.solid:hover:not(:disabled) { background: var(--lamp-up); border-color: var(--lamp-up); }
 .btn.small { min-height: 40px; padding: 0 16px; font-size: 13px; }
 .back { background: none; border: 0; padding: 12px 10px; min-height: 44px; font-size: 14px; color: var(--ink); }
 .back:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -139,7 +142,7 @@ html:not([data-nb-intro="seen"]) body { overflow: hidden; }
 /* the mark at the foot of the page */
 .foot-mark { display: block; height: 40px; width: auto; filter: brightness(0); }
 /* Changing page (page-turn.tsx): a plain sheet with the two pages' names on it */
-.nb-roll { position: fixed; inset: 0; z-index: 99990; overflow: hidden; contain: strict; background: var(--r-bg, linear-gradient(var(--sky-a), var(--sky-b))); color: var(--r-ink, var(--ink)); font-family: var(--sign); font-weight: 400; letter-spacing: -.02em; will-change: transform; }
+.nb-roll { position: fixed; inset: 0; z-index: 99990; overflow: hidden; contain: strict; background: var(--r-bg, var(--lamp)); color: var(--r-ink, var(--lamp-ink)); font-family: var(--sign); font-weight: 900; letter-spacing: -.01em; will-change: transform; }
 .nb-roll[hidden] { display: none; }
 .nb-roll-word { position: absolute; left: max(5vw, 20px); top: 15%; }
 .nb-roll-word p { width: max-content; margin: 0; padding: .04em .08em .16em 0; line-height: 1; white-space: nowrap; overflow: hidden; overflow: clip; }
@@ -159,6 +162,8 @@ html:not([data-theme="dark"]) .rl > span + span { color: var(--accent); }
 /* the picture on its way to being the page (page-turn.tsx) */
 .nb-open { position: fixed; inset: 0; z-index: 99990; overflow: hidden; pointer-events: none; will-change: clip-path; }
 .nb-open::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 2; height: 40px; background: #0c1220; }
+.nb-laid::before { content: none; }
+.nb-laid > div { position: absolute; inset: 0; overflow: hidden; will-change: transform, clip-path; }
 .nb-open img { position: absolute; max-width: none; height: auto; transform-origin: 0 0; will-change: transform; }
 
 .nb-curtain { position: fixed; inset: 0; z-index: 99998; background: #000; display: grid; place-items: center; }
@@ -188,7 +193,7 @@ html:not([data-theme="dark"]) .rl > span + span { color: var(--accent); }
 .demo-pitch { position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 25; translate: 0 calc(100% + 60px); transition: translate .55s cubic-bezier(.2, .8, .2, 1); }
 .demo-pitch[data-on], .demo-pitch:focus-within { translate: none; }
 .demo-pitch a { display: block; padding: 17px 24px; border-radius: 30px; background: var(--lamp); color: var(--lamp-ink); font: 600 16px/1.1 var(--font); letter-spacing: -.01em; text-decoration: none; box-shadow: 0 12px 34px -10px rgba(0, 0, 0, .6); transition: background-color .15s, scale .15s; }
-.demo-pitch a:hover { background: #ffd469; }
+.demo-pitch a:hover { background: var(--lamp-up); }
 .demo-pitch a:active { scale: .97; }
 
 /* ===== Theme switch + dark theme ===== */
@@ -196,8 +201,8 @@ html:not([data-theme="dark"]) .rl > span + span { color: var(--accent); }
 .theme-btn:hover { background: rgba(255,255,255,.1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-theme="dark"] {
-  --bg: #0a1030; --soft: #131c49; --ink: #fff7e6; --muted: #b9c2e0; --faint: #98a3c8;
-  --line: #212c62; --line2: #36427d; --wash: rgba(255, 197, 61, .13); --accent: #ffc53d; --accent-deep: #ffd67a; --accent-ink: #1d1503;
+  --bg: #0e1f18; --soft: #17322a; --ink: #f3f1e2; --muted: #b3c8bb; --faint: #94ad9f;
+  --line: #24433a; --line2: #3a5d51; --wash: rgba(255, 90, 56, .14); --accent: #ff5a38; --accent-deep: #ff8a6d; --mark-text: #ff8a6d; --accent-ink: #1c0b05;
   color-scheme: dark;
 }
 html[data-theme="dark"] .logo img, html[data-theme="dark"] .foot-mark { filter: none; }

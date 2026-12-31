@@ -1,7 +1,7 @@
-/* The bar at the bottom of every page, and the sheet it grows into (components/dock). Dark whatever the time of day, so the lit button in it always stands out. */
-.dk { --d-bg: #0b1638; --d-ink: #fff7e6; --d-dim: #b3bddc; --d-line: rgba(255, 255, 255, .16); --d-soft: rgba(255, 255, 255, .1); --mark: #ffc53d; position: fixed; z-index: 70; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--kb, 0px)); width: min(100vw - 24px, 440px); translate: -50% 0; color: var(--d-ink); pointer-events: none; }
-html[data-theme="dark"] .dk { --d-bg: #202d6e; }
-.dk-dim { position: fixed; inset: 0; z-index: 69; background: rgba(4, 8, 28, .7); opacity: 0; pointer-events: none; touch-action: none; transition: opacity .3s; }
+/* The bar at the bottom of every page, and the sheet it grows into (components/dock). Dark whatever the time of day, so the red button in it always stands out. */
+.dk { --d-bg: #12261d; --d-ink: #f6f1e2; --d-dim: #b3c8bb; --d-line: rgba(255, 255, 255, .16); --d-soft: rgba(255, 255, 255, .1); --mark: #ff5a38; position: fixed; z-index: 70; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--kb, 0px)); width: min(100vw - 24px, 440px); translate: -50% 0; color: var(--d-ink); pointer-events: none; }
+html[data-theme="dark"] .dk { --d-bg: #24473b; }
+.dk-dim { position: fixed; inset: 0; z-index: 69; background: rgba(8, 20, 15, .62); opacity: 0; pointer-events: none; touch-action: none; transition: opacity .3s; }
 .dk-dim[data-on] { opacity: 1; pointer-events: auto; }
 .dk-dim[data-on]:has(+ .dk[data-shut]) { opacity: 0; }
 
@@ -14,7 +14,7 @@ html[data-theme="dark"] .dk { --d-bg: #202d6e; }
 .dk-b > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 10px; transition: opacity .22s, filter .22s, scale .22s; }
 .dk-b > span:not([data-on]) { opacity: 0; filter: blur(6px); scale: .84; }
 .dk-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-@media (hover: hover) { .dk-b:not(.dk-send):hover { background: var(--d-soft); } .dk-send:hover { background: #ffd469; } }
+@media (hover: hover) { .dk-b:not(.dk-send):hover { background: var(--d-soft); } .dk-send:hover { background: var(--lamp-up); } }
 .dk-b:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 @media (max-width: 359.98px) { .dk-b { padding: 0 12px; font-size: 15px; } .dk-b > span { gap: 7px; } }
 
@@ -26,7 +26,7 @@ html[data-theme="dark"] .dk { --d-bg: #202d6e; }
 @keyframes dk-in { from { opacity: 0; filter: blur(5px); } }
 
 .dk-menu ul { list-style: none; margin: 0; padding: 0; }
-.dk-pages a { display: block; padding: 4px 0; color: var(--d-ink); font: 400 28px/1.36 var(--sign); letter-spacing: -.01em; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.dk-pages a { display: block; padding: 4px 0; color: var(--d-ink); font: 900 42.56px/1.18 var(--sign); letter-spacing: -.01em; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 html .dk .rl > span + span { color: var(--lamp); }
 .dk-found a { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--d-line); color: var(--d-ink); font-size: 17px; font-weight: 600; text-decoration: none; }
 .dk-found small { flex: none; color: var(--d-dim); font-size: 14px; font-weight: 400; }

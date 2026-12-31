@@ -179,6 +179,49 @@ export function PageTurn() {
       return r.bottom > 60 && r.top < window.innerHeight - 60 ? [pane, pic] : null
     }
 
+    /** The same, from a front lying at an angle (machine/tray.tsx): the website lifts off the glass and squares up to the screen. */
+    async function standUp(go: Turn, [pane, pic]: [HTMLElement, HTMLImageElement]) {
+      const slug = pic.dataset.still!
+      const W = document.documentElement.clientWidth
+      const kind = W < 760 ? 'phone' : 'wide'
+      const [a, b, c] = [...pane.querySelectorAll('i')].map((i) => i.getBoundingClientRect())
+      const tall = (W * 860) / 1440
+      const over = document.createElement('div')
+      over.className = 'nb-open nb-laid'
+      over.setAttribute('aria-hidden', 'true')
+      const card = document.createElement('div')
+      card.style.background = demoBySlug(slug)?.c.bg ?? ''
+      card.style.transformOrigin = `0 ${DEMO_BAR}px`
+      over.append(card)
+      const add = (img: HTMLImageElement) => {
+        img.alt = ''
+        Object.assign(img.style, { left: '0', top: `${DEMO_BAR}px`, width: `${W}px` })
+        card.append(img)
+        return img
+      }
+      const big = add(Object.assign(new Image(), { sizes: '100vw', srcset: stillSet(slug, kind, 'webp') }))
+      const was = add(Object.assign(new Image(), { src: pic.currentSrc }))
+      await Promise.race([big.decode().catch(() => {}), wait(350)])
+      document.body.append(over)
+      const run = { duration: OPEN + 80, easing: 'cubic-bezier(.62, .02, .16, 1)', fill: 'both' as const }
+      const laid = `matrix(${(b.left - a.left) / W}, ${(b.top - a.top) / W}, ${(c.left - a.left) / tall}, ${(c.top - a.top) / tall}, ${a.left}, ${a.top - DEMO_BAR})`
+      card.animate({ clipPath: [`inset(${DEMO_BAR}px 0 ${Math.max(0, window.innerHeight - DEMO_BAR - tall)}px 0 round ${W * 0.016}px)`, 'inset(0 0 0 0 round 0px)'] }, run)
+      if (kind === 'phone') was.animate({ opacity: [1, 0] }, { duration: OPEN * 0.6, delay: OPEN * 0.12, easing: 'ease', fill: 'both' })
+      const up = card.animate({ transform: [laid, 'matrix(1, 0, 0, 1, 0, 0)'] }, run)
+      try {
+        sessionStorage.setItem(slug === 'bakery' ? 'hb-in' : `demo-in-${slug}`, '1')
+      } catch {}
+      const here = land()
+      await up.finished
+      leave(go)
+      await Promise.race([here, wait(GIVE_UP)])
+      toTop(go)
+      over.style.opacity = '.99'
+      await painted()
+      await over.animate({ opacity: [0.99, 0] }, { duration: 220, easing: 'ease-out', fill: 'both' }).finished
+      over.remove()
+    }
+
     async function open(go: Turn, [pane, pic]: [HTMLElement, HTMLImageElement]) {
       const slug = pic.dataset.still!
       const W = document.documentElement.clientWidth
@@ -238,7 +281,7 @@ export function PageTurn() {
       }
       busy.current = true
       const pair = windowFor(t)
-      ;(pair ? open(t, pair) : letters(t))
+      ;(pair ? (pair[0].dataset.laid === undefined ? open(t, pair) : standUp(t, pair)) : letters(t))
         .catch(() => {
           clearSheet()
           document.querySelectorAll('.nb-open').forEach((n) => n.remove())

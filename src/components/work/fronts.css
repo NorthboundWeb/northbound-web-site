@@ -1,0 +1,10 @@
+/* The Work page: all twelve fronts, laid out like parts on a bench. */
+.wf { list-style: none; margin-block: clamp(34px, 5vw, 80px) 0; padding-block: 0; display: grid; gap: 34px 0; }
+.wf a { display: block; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.wf .ty { width: 104%; margin-left: -2%; }
+.wf b { display: block; margin-top: 6px; font: 900 clamp(42px, 11.6vw, 54px)/.9 var(--sign); }
+.wf .wf-does { display: block; margin-top: 8px; max-width: 24em; font-size: 18px; line-height: 1.45; color: var(--muted); }
+.wf a:focus-visible { outline: 3px solid var(--mark); outline-offset: 6px; border-radius: 12px; }
+@media (min-width: 700px) { .wf { grid-template-columns: 1fr 1fr; gap: 70px clamp(24px, 4vw, 70px); } }
+@media (min-width: 1200px) { .wf { grid-template-columns: repeat(3, 1fr); } .wf b { font-size: 58px; } }
+@media (hover: hover) { .wf .ty { transition: translate .3s var(--ease); } .wf a:hover .ty { translate: 0 -10px; } .wf a:hover b { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 4px; text-underline-offset: 5px; } }

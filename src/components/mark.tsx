@@ -1,8 +1,8 @@
 import './mark.css'
 
 /**
- * How the site shows that something has been chosen: it lights up, like a
- * window with the light on. A lit panel sits behind the words and stays on.
+ * How the site shows that something has been chosen: it is painted
+ * red. The panel sits behind the words and stays there.
  * Ticks and a painted-out line are the only other marks. Whatever holds a `Lit`
  * needs `position: relative` and a stacking context of its own (`z-index: 0`).
  */

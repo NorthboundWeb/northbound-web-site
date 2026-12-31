@@ -1,0 +1,47 @@
+/* A year on a card (home/service.tsx): what gets done in each month on the chosen plan. */
+.sc { container-type: inline-size; }
+.sc-pick { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px; border-radius: 15px; background: #12261d; }
+html[data-theme="dark"] .sc-pick { background: #1d3a30; }
+.sc-pick > i { position: absolute; inset: 6px auto 6px 6px; width: calc((100% - 12px) / 3); border-radius: 10px; background: var(--lamp); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -3px 0 rgba(120, 30, 10, .4); translate: calc(var(--at) * 100%) 0; transition: translate .38s cubic-bezier(.3, 1.3, .5, 1); }
+.sc-pick button { position: relative; min-height: 54px; padding: 0; border: 0; background: none; color: #f6f1e2; font: 900 clamp(23px, 6.4vw, 30px)/1 var(--sign); transition: color .2s; -webkit-tap-highlight-color: transparent; }
+.sc-pick button[aria-pressed="true"] { color: #1c0b05; }
+.sc-pick button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; border-radius: 10px; }
+.sc-card { margin-top: 12px; padding: 20px 16px 18px; border-radius: 15px; background: #f6f1e2; color: #12261d; --ink: #12261d; }
+.sc-price { display: flex; align-items: flex-end; gap: 12px; }
+.sc-price b { font: 900 clamp(84px, 25vw, 124px)/.76 var(--sign); letter-spacing: -.02em; }
+.sc-price > span { font-size: 19px; font-weight: 600; line-height: 1.25; }
+.sc-price span small { display: block; font-size: 16px; font-weight: 500; color: #4a5a50; }
+.sc-price b small { font-size: .3em; letter-spacing: 0; }
+.sc-year { margin-top: 24px; }
+.sc-row { padding: 10px 0 11px; border-top: 1.5px solid #d3cbb4; transition: opacity .25s; }
+.sc-months { padding: 0 0 6px; border: 0; } .sc-months span { display: none; }
+.sc-row > span { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.sc-row > span small { flex: none; font-size: 15px; font-weight: 500; color: #4a5a50; }
+.sc-row > div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.sc-months > div { margin: 0; } .sc-months i { font: 600 14px/1 var(--font); text-align: center; color: #4a5a50; }
+.sc-row > div > i { font-style: normal; }
+.sc-bar { grid-column: 1 / -1; height: 13px; border-radius: 4px; background: #16513f; }
+.sc-row:not(.sc-months, [data-bar]) > div > i { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 9px; gap: 2px; min-height: 9px; align-content: start; }
+.sc-row u { border-radius: 2.5px; background: #ff5a38; scale: 0; transition: scale .26s cubic-bezier(.3, 1.4, .5, 1) calc(var(--i) * 16ms); }
+.sc-row u:not([data-on]) { grid-area: auto; }
+.sc-row u[data-on] { scale: 1; }
+.sc-row i > u[data-on]:first-child:not(:has(+ u[data-on])) { grid-column: 1 / -1; }
+.sc-row u:not([data-on]):nth-child(n + 3) { display: none; }
+.sc-row u[data-agreed] { background: none; box-shadow: inset 0 0 0 2px #ff5a38; }
+.sc-row[data-off] > span { color: #58645a; } .sc-row[data-off] > span small { color: #58645a; }
+.sc-row[data-off] > div { background: linear-gradient(#d3cbb4, #d3cbb4) 0 50% / 100% 1.5px no-repeat; }
+.sc-end { padding-top: 14px; border-top: 1.5px solid #d3cbb4; font-size: 17px; font-weight: 600; line-height: 1.4; }
+@container (max-width: 759.98px) { .sc-row[data-off] > div { display: none; } }
+@container (min-width: 760px) {
+  .sc-pick { width: 460px; } .sc-pick button { font-size: 30px; }
+  .sc-card { margin-top: 16px; padding: 40px 44px 34px; border-radius: 22px; }
+  .sc-price b { font-size: 170px; } .sc-price > span { font-size: 24px; } .sc-price span small { font-size: 19px; }
+  .sc-year { margin-top: 38px; }
+  .sc-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 30px; align-items: center; padding: 14px 0; }
+  .sc-row > span { display: block; font-size: 19px; } .sc-row > span small { display: block; font-size: 16px; }
+  .sc-months span { display: block; } .sc-months i { font-size: 17px; }
+  .sc-row > div { margin: 0; gap: 10px; } .sc-bar { height: 18px; border-radius: 6px; }
+  .sc-row:not(.sc-months, [data-bar]) > div > i { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 14px; gap: 3px; min-height: 14px; } .sc-row u { border-radius: 4px; }
+  .sc-end { font-size: 21px; padding-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-pick > i, .sc-row u { transition: none; } }

@@ -324,8 +324,8 @@ export function Checker() {
   return (
     <>
       <section className="pg head tm tm-top">
-        <h1>Would you walk in?</h1>
-        <p className="more">Your website is your shop window. Type its address and I’ll look at it the way a customer does.</p>
+        <h1>Give your website an MOT.</h1>
+        <p className="more">Type its address. I’ll test the five things a customer notices and tell you what needs fixing.</p>
         <form onSubmit={run} noValidate>
           <label className="sr" htmlFor="tm-url">
             Your website address
@@ -354,14 +354,14 @@ export function Checker() {
           </div>
           <div className="tm-go">
             <button type="submit" className="btn solid" disabled={stage.is === 'busy'}>
-              {stage.is === 'busy' ? 'Reading your page' : stage.is === 'done' ? 'Look again' : 'Look at my website'}
+              {stage.is === 'busy' ? 'Reading your page' : stage.is === 'done' ? 'Test it again' : 'Test my website'}
             </button>
             {error ? (
               <p className="tm-err" id="tm-err" role="alert">
                 {error}
               </p>
             ) : (
-              <p id="tm-say">Five questions a customer would ask, answered. Nothing is saved.</p>
+              <p id="tm-say">It takes a few seconds and nothing is saved.</p>
             )}
           </div>
         </form>

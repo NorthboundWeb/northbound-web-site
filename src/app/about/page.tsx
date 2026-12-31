@@ -33,6 +33,12 @@ export default function AboutPage() {
     <PageShell reply>
       <section className="pg head">
         <h1 className="say">Small on purpose.</h1>
+        <span className="head-part" aria-hidden="true">
+          <picture>
+            <source type="image/avif" srcSet="/machine/spanner-720.avif 720w, /machine/spanner-1200.avif 1200w" sizes="(min-width: 900px) 40vw, 86vw" />
+            <img src="/machine/spanner-720.webp" width={1200} height={582} alt="" />
+          </picture>
+        </span>
         <div className="ab-in">
           <p className="say">Northbound Web is me, Che. I design your website, build it and look after it. When you send a message, I’m the one who reads it.</p>
         </div>

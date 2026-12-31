@@ -31,7 +31,8 @@ import {
 } from '@/lib/start/options'
 import { goWithCurtain } from '../curtain'
 import { LogoLink } from '../logo-link'
-import { Lit, Tick } from '@/components/mark'
+import { Stack, TRAYS } from '../machine/tray'
+import { Lit, Tick } from '../mark'
 import { SWIPE_BACK_EVENT } from '../swipe-back'
 import { EmailFallback } from './email-fallback'
 import '../site.css'
@@ -39,9 +40,9 @@ import './start.css'
 
 /**
  * "Start a project": the request form, one question to a screen. Answers are
- * switched on, dates included, and the request writes itself on the board as
+ * picked, dates included, and the request writes itself on a job card as
  * they go: beside the question on a computer, as the last screen on a phone.
- * Anything on the board can be pressed to change it.
+ * Anything on the job card can be pressed to change it.
  *
  * Each screen is a history entry (?step=photos and so on), so back, the phone's
  * edge swipe and the site's swipe gesture go back one question.
@@ -75,14 +76,14 @@ function fromBrief(b: Brief): Partial<StartForm> {
     b.wants,
     b.marks,
   ].filter(Boolean)
-  if (!who && !details.length && !b.name.trim()) return {}
+  if (!who && !details.length) return {}
   const has = (id: (typeof NEEDS)[number]['id']) => b.needs.includes(id)
   const build = [buildValue(BUILD_GROUPS[0], 'Business or services site')]
   if (has('class')) build.push(buildValue(BUILD_GROUPS[2], 'Classes or timetable'))
   else if (has('bookings')) build.push(buildValue(BUILD_GROUPS[2], 'Appointments'))
   if (has('orders')) build.push(vague(BUILD_GROUPS[3]))
   const trade = who.replace(/^I’m an? /, '').replace(/^What I do: /, '')
-  return { ...(b.name.trim() ? { business: b.name.trim() } : {}), build, trade: trade.charAt(0).toUpperCase() + trade.slice(1), details: details.join('\n') }
+  return { build, trade: trade.charAt(0).toUpperCase() + trade.slice(1), details: details.join('\n') }
 }
 
 async function compress(file: File): Promise<Photo | null> {
@@ -529,6 +530,11 @@ export function StartFlow({ connected }: { connected: boolean }) {
 
   return (
     <div className="rq" data-first={isOffer ? '' : undefined} data-blue={step === 'review' ? '' : undefined}>
+      {isOffer && (
+        <span className="rq-parts">
+          <Stack parts={TRAYS} front="heating" gap={2.3} sizes="(min-width: 760px) 38vw, 74vw" />
+        </span>
+      )}
       <header className="rq-top">
         <LogoLink />
         <span>{isOffer ? '' : step === 'review' ? 'Check it over' : `${at} of ${STEPS.length - 2}`}</span>
@@ -588,7 +594,7 @@ export function StartFlow({ connected }: { connected: boolean }) {
               <h1 tabIndex={-1} ref={heading}>
                 What should I build?
               </h1>
-              <p className="more">Switch on as many as you like.</p>
+              <p className="more">Pick as many as you like.</p>
               <ul className="rq-build" id="sf-build" tabIndex={-1}>
                 {BUILD_GROUPS.map((g) => {
                   const open = openGroup === g.id
